@@ -86,7 +86,12 @@ public final class BestReplayRoutes {
         ctx.json(currentInfo());
     }
 
-    private static synchronized ObjectNode currentInfo() {
+    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+    private static final java.util.concurrent.atomic.AtomicBoolean REFRESHING =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    private static ObjectNode currentInfo() {
         long now = System.currentTimeMillis();
         ObjectNode cached = cachedInfo;
 
@@ -96,12 +101,32 @@ public final class BestReplayRoutes {
             if (now - cachedAt < (ready ? INFO_TTL_READY_MS : INFO_TTL_PENDING_MS)) {
                 return cached;
             }
+
+            if (REFRESHING.compareAndSet(false, true)) {
+                Thread.ofVirtual().name("best-replay-refresh").start(() -> {
+                    try {
+                        ObjectNode fresh = build();
+                        cachedInfo = fresh;
+                        cachedAt = System.currentTimeMillis();
+                    } finally {
+                        REFRESHING.set(false);
+                    }
+                });
+            }
+            return cached;
         }
 
-        ObjectNode fresh = build();
-        cachedInfo = fresh;
-        cachedAt = now;
-        return fresh;
+        if (REFRESHING.compareAndSet(false, true)) {
+            try {
+                ObjectNode fresh = build();
+                cachedInfo = fresh;
+                cachedAt = System.currentTimeMillis();
+                return fresh;
+            } finally {
+                REFRESHING.set(false);
+            }
+        }
+        return state("rendering");
     }
 
     private static ObjectNode build() {
@@ -150,7 +175,7 @@ public final class BestReplayRoutes {
     }
 
     private static ObjectNode state(String status) {
-        ObjectNode node = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
+        ObjectNode node = MAPPER.createObjectNode();
         node.put("status", status);
         return node;
     }
@@ -208,7 +233,7 @@ public final class BestReplayRoutes {
 
                 out.write(buf, 0, n);
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             Files.deleteIfExists(partial);
             throw e;
         }
@@ -343,7 +368,12 @@ public final class BestReplayRoutes {
 
             // streamed from disk: a whole clip must not be held in memory for every visitor
             FileChannel channel = FileChannel.open(path, StandardOpenOption.READ);
-            channel.position(start);
+            try {
+                channel.position(start);
+            } catch (IOException e) {
+                channel.close();
+                throw e;
+            }
             ctx.result(new LimitedStream(Channels.newInputStream(channel), length));
         } catch (IOException e) {
             logger.warn("Could not read the cached video {}: {}", file, e.getMessage());

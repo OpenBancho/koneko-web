@@ -105,7 +105,12 @@ public final class AudioRoutes {
                 Path made = future.join();
 
                 if (made == null) {
-                    MISSING.put(setId, System.currentTimeMillis());
+                    long now = System.currentTimeMillis();
+                    if (MISSING.size() >= 4096) {
+                        MISSING.entrySet().removeIf(e -> now - e.getValue() >= MISSING_TTL_MS);
+                        if (MISSING.size() >= 4096) MISSING.clear();
+                    }
+                    MISSING.put(setId, now);
                     ctx.status(404);
                     return;
                 }

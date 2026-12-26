@@ -179,6 +179,7 @@ public final class KonekoVue {
      */
     private static void renderTurbo(Context ctx, String component, int status) throws IOException {
         String html = turboComponents(ctx, component);
+        html = versionAssets(html);
         html = HTML_COMMENT.matcher(html).replaceAll("");
         html = MULTI_NEWLINES.matcher(html).replaceAll("\n\n");
 
@@ -461,14 +462,22 @@ public final class KonekoVue {
         return file.substring(start, end);
     }
 
-    private static String stripComments(String text) {
+    static String stripComments(String text) {
         if (text == null || text.isEmpty()) {
             return "";
         }
-        String stripped = HTML_COMMENT.matcher(text).replaceAll("");
-        stripped = BLOCK_COMMENT.matcher(stripped).replaceAll("");
-        stripped = LINE_COMMENT.matcher(stripped).replaceAll("");
-        return MULTI_NEWLINES.matcher(stripped).replaceAll("\n\n");
+        // Only strip HTML comments outside <script> blocks; regex JS comment stripping corrupts URLs and literals.
+        java.util.regex.Matcher scriptMatcher = java.util.regex.Pattern
+                .compile("(?is)<script\\b[^>]*>.*?</script>").matcher(text);
+        StringBuilder out = new StringBuilder(text.length());
+        int pos = 0;
+        while (scriptMatcher.find()) {
+            out.append(HTML_COMMENT.matcher(text.substring(pos, scriptMatcher.start())).replaceAll(""));
+            out.append(scriptMatcher.group());
+            pos = scriptMatcher.end();
+        }
+        out.append(HTML_COMMENT.matcher(text.substring(pos)).replaceAll(""));
+        return MULTI_NEWLINES.matcher(out.toString()).replaceAll("\n\n");
     }
 
     private static void appendFile(StringBuilder builder, String file) throws IOException {

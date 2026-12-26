@@ -535,7 +535,12 @@ public final class SpectateRoutes {
                         .whenComplete((p, e) -> INFLIGHT.remove(key)).join();
 
                 if (fetched == null) {
-                    MISSING.put(key, System.currentTimeMillis());
+                    long now = System.currentTimeMillis();
+                    if (MISSING.size() >= 4096) {
+                        MISSING.entrySet().removeIf(e -> now - e.getValue() >= MISSING_TTL_MS);
+                        if (MISSING.size() >= 4096) MISSING.clear();
+                    }
+                    MISSING.put(key, now);
                     ctx.status(404);
                     return;
                 }

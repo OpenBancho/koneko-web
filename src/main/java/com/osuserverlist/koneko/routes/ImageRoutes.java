@@ -130,7 +130,12 @@ public final class ImageRoutes {
                 Path made = future.join();
 
                 if (made == null) {
-                    MISSING.put(key, System.currentTimeMillis());
+                    long now = System.currentTimeMillis();
+                    if (MISSING.size() >= 4096) {
+                        MISSING.entrySet().removeIf(e -> now - e.getValue() >= MISSING_TTL_MS);
+                        if (MISSING.size() >= 4096) MISSING.clear();
+                    }
+                    MISSING.put(key, now);
                     ctx.status(404);
                     return;
                 }

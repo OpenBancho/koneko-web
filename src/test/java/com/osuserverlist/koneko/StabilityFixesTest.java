@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import com.osuserverlist.koneko.api.FastCache;
+import com.osuserverlist.koneko.vue.KonekoVue;
 
 class StabilityFixesTest {
 
@@ -71,5 +72,17 @@ class StabilityFixesTest {
         assertTrue(content.contains("id=\"players-view\""));
         assertTrue(content.contains("app.component(\"players-view\""));
         assertTrue(content.contains("search_players"));
+    }
+
+    @Test
+    void stripCommentsPreservesScriptLiteralsAndUrls() throws Exception {
+        var method = KonekoVue.class.getDeclaredMethod("stripComments", String.class);
+        method.setAccessible(true);
+        String input = "<!-- remove me --><template><div>hi</div></template>\n"
+                + "<script>const u = \"https://example.com\"; const s = \"/* keep */\";</script>";
+        String out = (String) method.invoke(null, input);
+        assertTrue(!out.contains("remove me"), "HTML comment outside script should be stripped");
+        assertTrue(out.contains("https://example.com"), "URL inside script must be preserved");
+        assertTrue(out.contains("/* keep */"), "Block-comment-like string inside script must be preserved");
     }
 }

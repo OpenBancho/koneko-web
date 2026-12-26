@@ -153,12 +153,22 @@
                         const tag = document.createElement("script");
                         tag.src = "/js/spectate-player.js?v=spectate-3";
                         tag.onload = resolve;
-                        tag.onerror = reject;
+                        tag.onerror = () => {
+                            window.__konekoSpectateLoading = null;
+                            reject(new Error("Could not load spectate player script"));
+                        };
                         document.head.appendChild(tag);
                     });
                 }
 
                 return window.__konekoSpectateLoading;
+            },
+            safeJson(raw) {
+                try {
+                    return JSON.parse(raw);
+                } catch (e) {
+                    return null;
+                }
             },
             connect() {
                 if (this.events) this.events.close();
@@ -170,9 +180,13 @@
                 // EventSource reconnects by itself; only the banner says so meanwhile
                 events.onerror = () => { this.connected = events.readyState === EventSource.OPEN; };
 
-                events.addEventListener("state", e => this.onState(JSON.parse(e.data)));
-                events.addEventListener("frames", e => this.onFrames(JSON.parse(e.data)));
-                events.addEventListener("end", e => this.onEnd(JSON.parse(e.data)));
+                events.addEventListener("state", e => { const d = this.safeJson(e.data); if (d) this.onState(d); });
+                events.addEventListener("frames", e => { const d = this.safeJson(e.data); if (d) this.onFrames(d); });
+                events.addEventListener("end", e => { const d = this.safeJson(e.data); if (d) this.onEnd(d); });
+                events.addEventListener("error", () => {
+                    this.connected = false;
+                    events.close();
+                });
             },
             /** The server to follow: the one the player is in gameplay on, else the one they are online on. */
             pickSource() {

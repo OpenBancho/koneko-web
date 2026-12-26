@@ -240,6 +240,7 @@
                     this.loading = true;
                 }
 
+                const gen = (this._loadGen = (this._loadGen || 0) + 1);
                 try {
                     // Rows and the country filter both come from the API on
                     // this origin, asked for at the same time. This used to be
@@ -255,6 +256,7 @@
                         }),
                         this.apiQuietly("get_countries", { mode: this.mode })
                     ]);
+                    if (gen !== this._loadGen) return;
 
                     const body = { leaderboard: leaderboard, countries: countries };
 
@@ -263,7 +265,7 @@
                 } catch (e) {
                     // The cached page stays up when the API is unreachable.
                 } finally {
-                    this.loading = false;
+                    if (gen === this._loadGen) this.loading = false;
                 }
             }
         },

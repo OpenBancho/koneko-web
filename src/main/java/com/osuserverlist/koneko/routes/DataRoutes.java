@@ -98,6 +98,7 @@ public final class DataRoutes {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("user", VueState.user(ctx));
 
+        ctx.header("Cache-Control", "private, no-store");
         ctx.json(body);
     }
 

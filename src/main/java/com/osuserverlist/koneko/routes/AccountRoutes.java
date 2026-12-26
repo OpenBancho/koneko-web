@@ -95,13 +95,14 @@ public final class AccountRoutes {
         }
 
         String contentType = ctx.contentType();
-        if (contentType == null || !contentType.equalsIgnoreCase("image/png")) {
+        String mime = contentType == null ? "" : contentType.toLowerCase().split(";")[0].trim();
+        if (!mime.equals("image/png")) {
             ctx.status(415).json(Map.of("status", "The cropped avatar must be a PNG image."));
             return;
         }
 
         long declared = ctx.contentLength();
-        if (declared <= 0 || declared > MAX_AVATAR_BYTES) {
+        if (declared > MAX_AVATAR_BYTES) {
             ctx.status(413).json(Map.of("status", "The avatar is too large (4 MB maximum)."));
             return;
         }
@@ -143,13 +144,14 @@ public final class AccountRoutes {
         }
 
         String contentType = ctx.contentType();
-        if (contentType == null || !contentType.equalsIgnoreCase("image/png")) {
+        String mime = contentType == null ? "" : contentType.toLowerCase().split(";")[0].trim();
+        if (!mime.equals("image/png")) {
             ctx.status(415).json(Map.of("status", "The badge picture must be a PNG image."));
             return;
         }
 
         long declared = ctx.contentLength();
-        if (declared <= 0 || declared > MAX_BADGE_BYTES) {
+        if (declared > MAX_BADGE_BYTES) {
             ctx.status(413).json(Map.of("status", "The badge picture is too large (2 MB maximum)."));
             return;
         }
@@ -190,13 +192,14 @@ public final class AccountRoutes {
         }
 
         String contentType = ctx.contentType();
-        if (contentType == null || !contentType.equalsIgnoreCase("image/png")) {
+        String mime = contentType == null ? "" : contentType.toLowerCase().split(";")[0].trim();
+        if (!mime.equals("image/png")) {
             ctx.status(415).json(Map.of("status", "The banner must be a PNG image."));
             return;
         }
 
         long declared = ctx.contentLength();
-        if (declared <= 0 || declared > MAX_BANNER_BYTES) {
+        if (declared > MAX_BANNER_BYTES) {
             ctx.status(413).json(Map.of("status", "The banner is too large (4 MB maximum)."));
             return;
         }
@@ -244,7 +247,7 @@ public final class AccountRoutes {
         }
 
         long declared = ctx.contentLength();
-        if (declared <= 0 || declared > MAX_BACKGROUND_BYTES) {
+        if (declared > MAX_BACKGROUND_BYTES) {
             ctx.status(413).json(Map.of("status", "The background is too large (4 MB maximum)."));
             return;
         }

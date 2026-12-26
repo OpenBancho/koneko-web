@@ -228,19 +228,21 @@
 
                 this.loading = !cached;
 
+                const gen = (this._loadGen = (this._loadGen || 0) + 1);
                 try {
                     // The listing is asked of the API on this origin instead
                     // of being proxied through /data/beatmaps.
                     const body = {
                         beatmapsets: await this.api("search_beatmapsets", this.params())
                     };
+                    if (gen !== this._loadGen) return;
 
                     this.apply(body);
                     this.fastSave("beatmaps:" + search, body);
                 } catch (e) {
                     // Whatever was on screen stays there.
                 } finally {
-                    this.loading = false;
+                    if (gen === this._loadGen) this.loading = false;
                 }
             },
             reload() {

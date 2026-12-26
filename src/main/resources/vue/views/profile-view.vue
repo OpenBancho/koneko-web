@@ -1102,6 +1102,7 @@ app.component("profile-view", {
         }
     },
     beforeUnmount() {
+        this.generation++;
         if (this.liveTimer) clearInterval(this.liveTimer);
     },
     created() {

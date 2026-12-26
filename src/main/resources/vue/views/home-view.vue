@@ -350,7 +350,7 @@
 
                 const status = this.bestReplay && this.bestReplay.status;
 
-                if (status === "rendering") {
+                if (status === "rendering" && !this.unmounted) {
                     this.replayTimer = setTimeout(() => this.loadBestReplay(), 5000);
                 }
             },
@@ -361,6 +361,7 @@
             }
         },
         beforeUnmount() {
+            this.unmounted = true;
             clearTimeout(this.replayTimer);
         },
         async created() {
