@@ -1,23 +1,17 @@
 package com.osuserverlist.koneko.theme;
 
-import java.net.InetAddress;
-import java.net.URI;
-import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.List;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * The checks a theme has to pass before it reaches a browser.
  *
- * <p>A theme is data fetched from somewhere else, so everything here treats it as hostile
- * input rather than as configuration. Three separate questions are asked, and they are
- * separate because they fail for different reasons: may this URL be fetched at all, is this
- * payload still the one somebody approved, and is this CSS safe to put on a real page.
+ * <p>A theme comes from somewhere else, so everything here treats it as hostile input rather
+ * than as configuration. Two separate questions are asked: is this payload still the one
+ * somebody approved, and is this CSS safe to put on a real page.
  *
  * <p>The one thing deliberately not here is the custom JavaScript. It is not sanitised,
  * because sanitising a language is not a thing that works; it is confined instead, in a
@@ -75,102 +69,10 @@ public final class ThemeSecurity {
     }
 
     /**
-     * Whether a theme source URL may be fetched.
-     *
-     * <p>Two rules, and the second is the one that matters. The scheme has to be https, so a
-     * payload cannot be rewritten in transit by anybody on the path - the theme is code, and
-     * plain http would mean the approval covers whatever a network hop decides to substitute.
-     * The host has to be on the operator's allowlist, because the alternative is a form in the
-     * staff panel that fetches any address the server can reach, including everything behind
-     * it that has no authentication precisely because it is not reachable from outside.
-     *
-     * <p>Localhost is allowed only when the operator names it, which keeps the documented
-     * development workflow working without leaving the door open by default.
-     *
-     * @throws IllegalArgumentException with a message meant for a staff member to read
-     */
-    public static void requireFetchableUrl(String rawUrl, List<String> allowedHosts) {
-        if (rawUrl == null || rawUrl.isBlank()) {
-            throw new IllegalArgumentException("A theme source URL is required.");
-        }
-
-        URI uri;
-
-        try {
-            uri = URI.create(rawUrl.trim());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("That is not a valid URL.");
-        }
-
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
-        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-
-        if (host.isEmpty()) {
-            throw new IllegalArgumentException("The theme source URL needs a host name.");
-        }
-
-        boolean loopbackName = host.equals("localhost") || host.equals("127.0.0.1") || host.equals("[::1]");
-
-        // http is tolerated for a named loopback host only: there is no network hop to
-        // intercept, and refusing it would break local theme development for no gain.
-        if (!scheme.equals("https") && !(scheme.equals("http") && loopbackName)) {
-            throw new IllegalArgumentException("Theme sources must use https.");
-        }
-
-        if (allowedHosts == null || allowedHosts.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "No theme source hosts are allowed. Set THEME_SOURCE_HOSTS in .env first.");
-        }
-
-        boolean allowed = allowedHosts.stream()
-                .map(entry -> entry.trim().toLowerCase(Locale.ROOT))
-                .anyMatch(entry -> !entry.isEmpty() && host.equals(entry));
-
-        if (!allowed) {
-            throw new IllegalArgumentException(
-                    "Host <" + host + "> is not in THEME_SOURCE_HOSTS.");
-        }
-
-        // The allowlist is by name, so a name that resolves inward still has to be refused:
-        // a host somebody controls can point at 169.254.169.254 or at a database on the same
-        // machine. Checked here rather than trusted from the name alone.
-        if (!loopbackName) {
-            requirePublicAddress(host);
-        }
-    }
-
-    /**
-     * Refuses a host name that resolves to an address inside the deployment.
-     *
-     * <p>This is checked before the request and cannot be airtight: the name may resolve
-     * differently a moment later, which is the classic rebinding race. It removes the easy
-     * case, and the allowlist above is what actually carries the weight.
-     */
-    private static void requirePublicAddress(String host) {
-        InetAddress[] addresses;
-
-        try {
-            addresses = InetAddress.getAllByName(host);
-        } catch (UnknownHostException e) {
-            throw new IllegalArgumentException("Host <" + host + "> does not resolve.");
-        }
-
-        for (InetAddress address : addresses) {
-            if (address.isLoopbackAddress() || address.isAnyLocalAddress()
-                    || address.isLinkLocalAddress() || address.isSiteLocalAddress()
-                    || address.isMulticastAddress()) {
-                throw new IllegalArgumentException(
-                        "Host <" + host + "> resolves inside the network and cannot be fetched.");
-            }
-        }
-    }
-
-    /**
      * The fingerprint an approval is attached to.
      *
-     * <p>Consent is given for a payload, not for an address. A source that keeps serving new
-     * code under the same URL would otherwise inherit an approval given once, months ago, for
-     * something else entirely. The hash is what makes "I trust this source" expire by itself.
+     * <p>Consent is given for a payload, not for a name. A new version of a theme would
+     * otherwise inherit an approval given once, months ago, for something else entirely.
      */
     public static String fingerprint(String canonicalJson) {
         try {

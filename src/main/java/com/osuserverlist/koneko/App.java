@@ -128,8 +128,8 @@ public final class App {
             // plugins so no plugin can take over an /admin path.
             // The marketplace goes first: /admin/api/{action} would take its address.
             MarketplaceRoutes.register(config, new Marketplace(java.nio.file.Path.of(env.getPluginsDir()),
-                    java.nio.file.Path.of(Env.CONFIG_DIR, "marketplace.json"), env.getMarketplaceUrl(),
-                    env.getMarketplacePublicKey(), Marketplace.http()));
+                    java.nio.file.Path.of(Env.CONFIG_DIR, "marketplace.json"),
+                    com.osuserverlist.koneko.theme.ThemeService.installed(), env.getMarketplaceUrl(), env.getMarketplacePublicKey(), Marketplace.http()));
             AdminRoutes.register(config);
 
             // Last, so a plugin can never shadow a core route.

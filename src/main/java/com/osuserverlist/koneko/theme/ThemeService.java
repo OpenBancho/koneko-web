@@ -1,13 +1,8 @@
 package com.osuserverlist.koneko.theme;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -25,29 +20,21 @@ import com.osuserverlist.koneko.App;
 import com.osuserverlist.koneko.config.Env;
 
 /**
- * Event themes: fetched from an operator-named source, approved by a staff member, and then
- * applied to every page of the site.
+ * The look of the site: one of the installed themes, or the default.
  *
- * <p>A theme is not configuration. It arrives from another server, it can carry CSS and
+ * <p>A theme is not configuration. It comes from somebody else, it can carry CSS and
  * JavaScript, and it ends up in front of every visitor - so it is handled as untrusted input
- * from the moment it arrives until a browser confines it. Three things divide the work:
- * {@link ThemeSecurity} decides what may be fetched and what CSS may be applied, this class
- * decides what is stored and what a browser is told, and the frontend's theme runtime confines
- * the JavaScript in a frame with an opaque origin.
+ * until a browser confines it. {@link ThemeSecurity} decides what CSS may be applied, this
+ * class decides what is active and what a browser is told, and the frontend's theme runtime
+ * confines the JavaScript in a frame with an opaque origin.
  *
  * <h2>Why the approval carries a hash</h2>
  *
- * <p>Approving a URL would be approving whatever that URL serves next. The consent recorded
- * here names a payload fingerprint instead, so a source that changes its code loses the
- * approval it was given and the theme deactivates itself rather than shipping something nobody
- * looked at.
- *
- * <h2>Reading state is never blocked by fetching it</h2>
+ * <p>Approving a theme's JavaScript records a fingerprint of the theme. A later version of the
+ * same theme loses that approval instead of shipping something nobody looked at.
  *
  * <p>{@link #getPublicBootstrap()} runs on the render path of every page. It reads an immutable
- * snapshot out of an {@link AtomicReference} and takes no lock, so a theme source that has
- * stopped answering delays nobody: the fetch happens under a lock that the render path never
- * touches.
+ * snapshot out of an {@link AtomicReference} and takes no lock.
  */
 public final class ThemeService {
 
@@ -55,15 +42,7 @@ public final class ThemeService {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final Path CONFIG_PATH = Path.of(Env.CONFIG_DIR, "theme-settings.json");
 
-    /** Refuses a theme source that answers with something enormous. */
-    private static final int MAX_PAYLOAD_BYTES = 2 * 1024 * 1024;
-
-    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(6))
-            // A theme source that answers with a redirect to somewhere else would walk
-            // straight around the host allowlist, so redirects are not followed.
-            .followRedirects(HttpClient.Redirect.NEVER)
-            .build();
+    private static final InstalledThemes INSTALLED = new InstalledThemes(Path.of(Env.CONFIG_DIR, "themes"));
 
     /**
      * Everything a page needs to know, as one immutable object.
@@ -72,21 +51,20 @@ public final class ThemeService {
      * a half-applied change - an active theme whose CSS has already been swapped, for instance.
      */
     private record State(
-            boolean engineEnabled,
-            String sourceUrl,
             String activeThemeId,
             Map<String, Object> activeTheme,
             String activeFingerprint,
             String approvedBy,
             String approvedAt,
             boolean jsApproved,
-            List<Map<String, Object>> availableThemes,
-            String lastFetched,
             String lastError) {
 
         static State initial() {
-            return new State(true, "", null, null, null, null, null, false,
-                    List.of(), null, null);
+            return new State(null, null, null, null, null, false, null);
+        }
+
+        State withError(String error) {
+            return new State(activeThemeId, activeTheme, activeFingerprint, approvedBy, approvedAt, jsApproved, error);
         }
     }
 
@@ -98,7 +76,7 @@ public final class ThemeService {
     private ThemeService() {
     }
 
-    /** Reads the stored settings. Nothing is fetched here: startup does not wait on a network. */
+    /** Reads the stored settings. */
     public static void init() {
         synchronized (WRITE_LOCK) {
             loadConfig();
@@ -106,8 +84,7 @@ public final class ThemeService {
 
         State state = STATE.get();
 
-        logger.info("ThemeService ready. Engine: {}, active theme: <{}>, custom JS allowed: {}",
-                state.engineEnabled(),
+        logger.info("ThemeService ready. Active theme: <{}>, custom JS allowed: {}",
                 state.activeThemeId() == null ? "none" : state.activeThemeId(),
                 App.env.isThemeCustomJsAllowed());
 
@@ -129,7 +106,7 @@ public final class ThemeService {
         State state = STATE.get();
 
         Map<String, Object> bootstrap = new LinkedHashMap<>();
-        boolean live = state.engineEnabled() && state.activeTheme() != null;
+        boolean live = state.activeTheme() != null;
 
         bootstrap.put("enabled", live);
         bootstrap.put("activeThemeId", live ? state.activeThemeId() : null);
@@ -154,123 +131,58 @@ public final class ThemeService {
         return bootstrap;
     }
 
-    /** The full picture, for the staff panel only. */
-    public static Map<String, Object> getAdminState() {
+    /** The installed themes, for {@code Marketplace}. */
+    public static InstalledThemes installed() {
+        return INSTALLED;
+    }
+
+    /** What the staff panel shows: every theme there is to choose from, and which one is active. */
+    public static Map<String, Object> getAdminState() throws IOException {
         State state = STATE.get();
 
+        List<Map<String, Object>> themes = new ArrayList<>(INSTALLED.list());
+        // Its file may have been deleted by hand. It still styles the site, so it stays visible.
+        if (state.activeTheme() != null
+                && themes.stream().noneMatch(theme -> theme.get("id").equals(state.activeThemeId()))) {
+            themes.add(state.activeTheme());
+        }
+
         Map<String, Object> view = new LinkedHashMap<>();
-        view.put("enabled", state.engineEnabled());
-        view.put("sourceUrl", state.sourceUrl());
         view.put("activeThemeId", state.activeThemeId());
-        view.put("activeTheme", state.activeTheme());
-        view.put("activeFingerprint", state.activeFingerprint());
-        view.put("approvedBy", state.approvedBy());
-        view.put("approvedAt", state.approvedAt());
-        view.put("jsApproved", state.jsApproved());
-        view.put("availableThemes", state.availableThemes());
-        view.put("lastFetched", state.lastFetched());
+        view.put("themes", themes.stream().map(ThemeService::summary).toList());
         view.put("error", state.lastError());
-
-        // So the panel can explain why a JS-carrying theme is running without its JS,
-        // instead of leaving a staff member to guess.
-        view.put("customJsAllowedByServer", App.env.isThemeCustomJsAllowed());
-        view.put("allowedHosts", App.env.getThemeSourceHosts());
-
         return view;
     }
 
-    /**
-     * Fetches the theme list from a source.
-     *
-     * @throws IllegalArgumentException when the URL is not one this deployment may fetch
-     * @throws IOException when the source cannot be read
-     */
-    public static List<Map<String, Object>> fetchThemes(String url) throws IOException {
-        String candidate = url == null || url.isBlank() ? STATE.get().sourceUrl() : url.trim();
-
-        // Checked before the lock is taken and before anything is sent: a refused URL should
-        // cost nothing and block nobody.
-        ThemeSecurity.requireFetchableUrl(candidate, App.env.getThemeSourceHosts());
-
-        String body = get(candidate, Duration.ofSeconds(8));
-        List<Map<String, Object>> themes = parseThemeList(body);
-
-        synchronized (WRITE_LOCK) {
-            State current = STATE.get();
-
-            // The active theme is refreshed from the new list only when the payload still
-            // matches the approved fingerprint. A changed theme keeps running as approved
-            // until somebody approves the new version.
-            Map<String, Object> active = current.activeTheme();
-            boolean jsApproved = current.jsApproved();
-
-            if (current.activeThemeId() != null) {
-                for (Map<String, Object> theme : themes) {
-                    if (!current.activeThemeId().equals(theme.get("id"))) {
-                        continue;
-                    }
-
-                    String fingerprint = fingerprintOf(theme);
-
-                    if (fingerprint.equals(current.activeFingerprint())) {
-                        active = theme;
-                    } else {
-                        logger.warn("Theme <{}> changed at the source. Keeping the approved "
-                                + "version; a staff member has to approve the new one.",
-                                current.activeThemeId());
-                    }
-
-                    break;
-                }
-            }
-
-            STATE.set(new State(current.engineEnabled(), candidate, current.activeThemeId(),
-                    active, current.activeFingerprint(), current.approvedBy(),
-                    current.approvedAt(), jsApproved, List.copyOf(themes),
-                    Instant.now().toString(), null));
-
-            saveConfig();
+    private static Map<String, Object> summary(Map<String, Object> theme) {
+        Map<String, Object> summary = new LinkedHashMap<>();
+        for (String key : List.of("id", "name", "description", "author", "version", "accent_color", "css_variables")) {
+            summary.put(key, theme.get(key));
         }
 
-        logger.info("Fetched {} themes from <{}>", themes.size(), candidate);
-        return themes;
+        String id = String.valueOf(theme.get("id"));
+        summary.put("image", INSTALLED.image(id) != null ? "/admin/api/themes/image/" + id : theme.get("preview_image"));
+        // Only worth a question when the answer changes something.
+        summary.put("scripts", theme.get("custom_js") != null && App.env.isThemeCustomJsAllowed());
+        return summary;
     }
 
     /**
-     * Approves a theme and puts it live.
+     * Puts an installed theme live.
      *
      * <p>{@code jsConsent} is the record of a staff member accepting what a theme's JavaScript
-     * can still do from inside its sandbox. It is required for the JS to run and it is bound to
-     * this payload's fingerprint, so it does not carry over to a different version of the same
-     * theme. Without it the theme is applied without its JavaScript rather than refused.
+     * can still do from inside its sandbox. It is bound to this payload's fingerprint, so it
+     * does not carry over to a different version of the same theme. Without it the theme is
+     * applied without its JavaScript rather than refused.
      *
-     * @param themeId  which theme, as the source names it
      * @param jsConsent whether the staff member accepted the JavaScript risk
      * @param staffName who approved it, for the log
      */
-    public static Map<String, Object> activateTheme(String themeId, boolean jsConsent, String staffName) {
-        if (themeId == null || themeId.isBlank()) {
-            throw new IllegalArgumentException("A theme id is required.");
-        }
-
+    public static void activateTheme(String themeId, boolean jsConsent, String staffName) throws IOException {
         synchronized (WRITE_LOCK) {
-            State current = STATE.get();
-
-            Map<String, Object> target = null;
-
-            for (Map<String, Object> theme : current.availableThemes()) {
-                if (themeId.equals(theme.get("id"))) {
-                    target = theme;
-                    break;
-                }
-            }
-
+            Map<String, Object> target = INSTALLED.get(themeId);
             if (target == null) {
-                // Deliberately not fetched from a guessed single-theme URL here. The old code
-                // built one out of the source URL and the id, which let the id steer the
-                // request; a theme has to come from the list that was fetched and checked.
-                throw new IllegalArgumentException("Theme <" + themeId
-                        + "> is not in the fetched list. Fetch the source again first.");
+                throw new IllegalArgumentException("This theme is not installed.");
             }
 
             // Validated before anything is stored, so a theme with unusable CSS fails here
@@ -278,11 +190,9 @@ public final class ThemeService {
             Map<String, Object> sanitised = sanitise(target);
             String fingerprint = fingerprintOf(sanitised);
             boolean carriesJs = sanitised.get("custom_js") != null;
-            boolean jsApproved = carriesJs && jsConsent;
 
-            STATE.set(new State(true, current.sourceUrl(), themeId, sanitised, fingerprint,
-                    staffName, Instant.now().toString(), jsApproved,
-                    current.availableThemes(), current.lastFetched(), null));
+            STATE.set(new State(themeId, sanitised, fingerprint, staffName, Instant.now().toString(),
+                    carriesJs && jsConsent, null));
 
             saveConfig();
 
@@ -296,165 +206,38 @@ public final class ThemeService {
                 logger.info("Staff <{}> activated theme <{}>. Fingerprint: {}",
                         staffName, themeId, fingerprint);
             }
-
-            return sanitised;
-        }
-    }
-
-    /** Applies a theme pasted straight into the panel, bypassing the source entirely. */
-    public static Map<String, Object> activateDirect(Map<String, Object> theme, boolean jsConsent,
-            String staffName) {
-        if (theme == null || theme.get("id") == null) {
-            throw new IllegalArgumentException("The pasted theme needs an id.");
-        }
-
-        String themeId = String.valueOf(theme.get("id"));
-
-        synchronized (WRITE_LOCK) {
-            State current = STATE.get();
-
-            Map<String, Object> sanitised = sanitise(theme);
-            String fingerprint = fingerprintOf(sanitised);
-            boolean carriesJs = sanitised.get("custom_js") != null;
-
-            STATE.set(new State(true, current.sourceUrl(), themeId, sanitised, fingerprint,
-                    staffName, Instant.now().toString(), carriesJs && jsConsent,
-                    current.availableThemes(), current.lastFetched(), null));
-
-            saveConfig();
-
-            logger.warn("Staff <{}> imported theme <{}> directly. Carries JS: {}, consent: {}. "
-                    + "Fingerprint: {}", staffName, themeId, carriesJs, jsConsent, fingerprint);
-
-            return sanitised;
         }
     }
 
     public static void deactivateTheme(String staffName) {
         synchronized (WRITE_LOCK) {
-            State current = STATE.get();
-
-            STATE.set(new State(current.engineEnabled(), current.sourceUrl(), null, null, null,
-                    null, null, false, current.availableThemes(), current.lastFetched(), null));
-
+            STATE.set(State.initial());
             saveConfig();
         }
 
-        logger.info("Staff <{}> deactivated the event theme.", staffName);
+        logger.info("Staff <{}> went back to the default look.", staffName);
     }
 
-    /**
-     * Changes the source URL, the engine switch, or both.
-     *
-     * <p>A new source URL is checked here rather than at the next fetch, so an address this
-     * deployment may not reach is refused while somebody is looking at the form.
-     */
-    public static void updateSettings(String newSourceUrl, Boolean engineEnabled, String staffName) {
-        // Checked before the lock, because the check resolves a host name: a slow or hanging
-        // DNS answer would otherwise hold the lock and stall every other theme write behind it.
-        if (newSourceUrl != null && !newSourceUrl.isBlank()) {
-            ThemeSecurity.requireFetchableUrl(newSourceUrl, App.env.getThemeSourceHosts());
-        }
+    /** Installs or updates a theme. An active one changes on the site right away, without any scripts it carries. */
+    public static void install(Map<String, Object> theme, byte[] image, String imageType, String staffName) throws IOException {
+        sanitise(theme);
 
         synchronized (WRITE_LOCK) {
-            State current = STATE.get();
-            String sourceUrl = current.sourceUrl();
-
-            if (newSourceUrl != null && !newSourceUrl.isBlank()) {
-                sourceUrl = newSourceUrl.trim();
+            INSTALLED.save(theme, image, imageType);
+            if (theme.get("id").equals(STATE.get().activeThemeId())) {
+                activateTheme(String.valueOf(theme.get("id")), false, staffName);
             }
-
-            boolean enabled = engineEnabled == null ? current.engineEnabled() : engineEnabled;
-
-            STATE.set(new State(enabled, sourceUrl, current.activeThemeId(),
-                    current.activeTheme(), current.activeFingerprint(), current.approvedBy(),
-                    current.approvedAt(), current.jsApproved(), current.availableThemes(),
-                    current.lastFetched(), null));
-
-            saveConfig();
         }
-
-        logger.info("Staff <{}> updated theme settings. Source: <{}>, engine enabled: {}",
-                staffName, STATE.get().sourceUrl(), STATE.get().engineEnabled());
     }
 
-    /** Records why the last fetch failed, so the panel can show it after a reload. */
-    public static void recordError(String message) {
+    /** Removes an installed theme. If it is active, the site goes back to the default look. */
+    public static void remove(String themeId, String staffName) throws IOException {
         synchronized (WRITE_LOCK) {
-            State current = STATE.get();
-
-            STATE.set(new State(current.engineEnabled(), current.sourceUrl(),
-                    current.activeThemeId(), current.activeTheme(), current.activeFingerprint(),
-                    current.approvedBy(), current.approvedAt(), current.jsApproved(),
-                    current.availableThemes(), current.lastFetched(), message));
-        }
-    }
-
-    private static String get(String url, Duration timeout) throws IOException {
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .header("Accept", "application/json")
-                .timeout(timeout)
-                .GET()
-                .build();
-
-        HttpResponse<String> response;
-
-        try {
-            response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
-        } catch (InterruptedException e) {
-            // Restored rather than swallowed: whoever interrupted this thread meant it.
-            Thread.currentThread().interrupt();
-            throw new IOException("The theme fetch was interrupted.", e);
-        }
-
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw new IOException("The theme source answered HTTP " + response.statusCode() + ".");
-        }
-
-        String body = response.body();
-
-        if (body == null || body.isBlank()) {
-            throw new IOException("The theme source answered with an empty body.");
-        }
-
-        if (body.length() > MAX_PAYLOAD_BYTES) {
-            throw new IOException("The theme source answered with more than 2 MB.");
-        }
-
-        return body;
-    }
-
-    private static List<Map<String, Object>> parseThemeList(String body) throws IOException {
-        JsonNode root;
-
-        try {
-            root = MAPPER.readTree(body);
-        } catch (Exception e) {
-            throw new IOException("The theme source did not answer with valid JSON.", e);
-        }
-
-        JsonNode array = root.isArray() ? root
-                : root.path("themes").isArray() ? root.get("themes")
-                : null;
-
-        List<Map<String, Object>> themes = new ArrayList<>();
-
-        if (array != null) {
-            for (JsonNode item : array) {
-                if (item.isObject() && item.hasNonNull("id")) {
-                    themes.add(MAPPER.convertValue(item, new TypeReference<>() {}));
-                }
+            INSTALLED.remove(themeId);
+            if (themeId.equals(STATE.get().activeThemeId())) {
+                deactivateTheme(staffName);
             }
-        } else if (root.isObject() && root.hasNonNull("id")) {
-            themes.add(MAPPER.convertValue(root, new TypeReference<>() {}));
         }
-
-        if (themes.isEmpty()) {
-            throw new IOException("The theme source returned no theme with an id.");
-        }
-
-        return themes;
     }
 
     /**
@@ -517,7 +300,7 @@ public final class ThemeService {
         return Math.min(max, Math.max(min, number.doubleValue()));
     }
 
-    /** The fingerprint of a theme as the source wrote it, before any of it is dropped. */
+    /** The fingerprint a script approval belongs to. */
     private static String fingerprintOf(Map<String, Object> theme) {
         try {
             // Sorted keys, so the same theme hashes the same way whatever order it arrived in.
@@ -537,13 +320,10 @@ public final class ThemeService {
         try {
             JsonNode root = MAPPER.readTree(Files.readString(CONFIG_PATH));
 
-            Map<String, Object> activeTheme = root.path("activeTheme").isObject()
+            // Older versions had a switch that kept a chosen theme from being shown.
+            Map<String, Object> activeTheme = root.path("enabled").asBoolean(true) && root.path("activeTheme").isObject()
                     ? MAPPER.convertValue(root.get("activeTheme"), new TypeReference<>() {})
                     : null;
-
-            List<Map<String, Object>> available = root.path("cachedThemes").isArray()
-                    ? MAPPER.convertValue(root.get("cachedThemes"), new TypeReference<>() {})
-                    : List.of();
 
             String storedFingerprint = root.path("activeFingerprint").asText(null);
             boolean jsApproved = root.path("jsApproved").asBoolean(false);
@@ -570,20 +350,38 @@ public final class ThemeService {
                 jsApproved = false;
             }
 
-            STATE.set(new State(
-                    root.path("enabled").asBoolean(true),
-                    root.path("sourceUrl").asText(""),
-                    activeTheme == null ? null : root.path("activeThemeId").asText(null),
+            STATE.set(activeTheme == null ? State.initial() : new State(
+                    root.path("activeThemeId").asText(null),
                     activeTheme,
                     storedFingerprint,
                     root.path("approvedBy").asText(null),
                     root.path("approvedAt").asText(null),
                     jsApproved,
-                    available,
-                    root.path("lastFetched").asText(null),
                     null));
+
+            if (root.has("cachedThemes")) {
+                installOlderThemes(root.get("cachedThemes"), activeTheme);
+                saveConfig();
+            }
         } catch (Exception e) {
             logger.warn("Could not read theme settings from {}: {}", CONFIG_PATH, e.getMessage());
+        }
+    }
+
+    /** Versions before the marketplace kept the themes of a web address in the settings. They become installed themes. */
+    private static void installOlderThemes(JsonNode cached, Map<String, Object> activeTheme) throws IOException {
+        List<Map<String, Object>> themes = new ArrayList<>(MAPPER.convertValue(cached, new TypeReference<List<Map<String, Object>>>() {}));
+        if (activeTheme != null) {
+            // Last, because the version that is live is the one somebody approved.
+            themes.add(activeTheme);
+        }
+
+        for (Map<String, Object> theme : themes) {
+            try {
+                INSTALLED.save(theme, null, null);
+            } catch (IllegalArgumentException e) {
+                logger.warn("Did not keep the theme <{}>: {}", theme.get("id"), e.getMessage());
+            }
         }
     }
 
@@ -607,16 +405,12 @@ public final class ThemeService {
             Files.createDirectories(CONFIG_PATH.getParent());
 
             Map<String, Object> data = new LinkedHashMap<>();
-            data.put("enabled", state.engineEnabled());
-            data.put("sourceUrl", state.sourceUrl());
             data.put("activeThemeId", state.activeThemeId());
             data.put("activeTheme", state.activeTheme());
             data.put("activeFingerprint", state.activeFingerprint());
             data.put("approvedBy", state.approvedBy());
             data.put("approvedAt", state.approvedAt());
             data.put("jsApproved", state.jsApproved());
-            data.put("cachedThemes", state.availableThemes());
-            data.put("lastFetched", state.lastFetched());
 
             Path tmp = CONFIG_PATH.resolveSibling(CONFIG_PATH.getFileName() + ".tmp");
             Files.writeString(tmp,
@@ -632,26 +426,15 @@ public final class ThemeService {
             // callers so that the banner cannot outlive the problem it describes if a future
             // caller forgets to reset it.
             if (state.lastError() != null) {
-                State latest = STATE.get();
-
-                STATE.set(new State(latest.engineEnabled(), latest.sourceUrl(),
-                        latest.activeThemeId(), latest.activeTheme(), latest.activeFingerprint(),
-                        latest.approvedBy(), latest.approvedAt(), latest.jsApproved(),
-                        latest.availableThemes(), latest.lastFetched(), null));
+                STATE.set(state.withError(null));
             }
         } catch (Exception e) {
             logger.error("Could not save theme settings to {}. The change is live now but will "
                     + "be lost when the service restarts.", CONFIG_PATH, e);
 
-            State latest = STATE.get();
-
-            STATE.set(new State(latest.engineEnabled(), latest.sourceUrl(), latest.activeThemeId(),
-                    latest.activeTheme(), latest.activeFingerprint(), latest.approvedBy(),
-                    latest.approvedAt(), latest.jsApproved(), latest.availableThemes(),
-                    latest.lastFetched(),
-                    "This change is live but could not be written to " + CONFIG_PATH
-                            + " (" + e.getClass().getSimpleName() + ": " + e.getMessage()
-                            + "), so it will be lost when the service restarts."));
+            STATE.set(state.withError("This change is live but could not be written to " + CONFIG_PATH
+                    + " (" + e.getClass().getSimpleName() + ": " + e.getMessage()
+                    + "), so it will be lost when the service restarts."));
         }
     }
 }

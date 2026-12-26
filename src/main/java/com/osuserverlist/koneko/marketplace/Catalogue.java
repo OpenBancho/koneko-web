@@ -22,16 +22,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public record Catalogue(List<Entry> plugins, String themesSha256) {
 
     static final String ID = "[a-z0-9][a-z0-9-]{1,40}";
+    /** The name of a picture is the checksum of its content, so the signed name is all it takes to check the file. */
+    static final String IMAGE = "[0-9a-f]{64}\\.(webp|png|jpg)";
     static final String VERSION = "[0-9A-Za-z][0-9A-Za-z.-]{0,30}";
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     /**
      * @param file   where the jar is, relative to the index
+     * @param details a longer text for the plugin's own page, may be empty
+     * @param images names of its pictures in {@code images/}, the main one first
      * @param source where the source archive is, relative to the index, or null for a closed plugin
      */
-    public record Entry(String id, String name, String version, String author, String description, List<String> servers,
-            int api, boolean free, String file, String source, String sha256, int size) {
+    public record Entry(String id, String name, String version, String author, String description, String details,
+            List<String> images, List<String> servers, int api, boolean free, String file, String source, String sha256, int size) {
     }
 
     /** @throws IOException when the index was not signed with the key, or makes no sense */
@@ -61,12 +65,25 @@ public record Catalogue(List<Entry> plugins, String themesSha256) {
         return new Catalogue(plugins, themes.isEmpty() ? null : themes);
     }
 
+    /** The pictures of a plugin or theme. */
+    static List<String> images(JsonNode json) throws IOException {
+        List<String> images = new ArrayList<>();
+        for (JsonNode image : json.path("images")) {
+            if (!image.asText().matches(IMAGE)) {
+                throw new Marketplace.Problem("The catalogue contains an invalid entry.");
+            }
+            images.add(image.asText());
+        }
+        return images;
+    }
+
     private static Entry entry(JsonNode json) throws IOException {
         List<String> servers = new ArrayList<>();
         json.path("servers").forEach(server -> servers.add(server.asText()));
 
         Entry entry = new Entry(json.path("id").asText(), json.path("name").asText(), json.path("version").asText(),
-                json.path("author").asText(), json.path("description").asText(), servers, json.path("api").asInt(),
+                json.path("author").asText(), json.path("description").asText(), json.path("details").asText(),
+                images(json), servers, json.path("api").asInt(),
                 json.path("access").asText().equals("free"), json.path("file").asText(),
                 json.path("source").isTextual() ? json.path("source").asText() : null,
                 json.path("sha256").asText(), json.path("size").asInt());

@@ -70,10 +70,7 @@ public final class Env {
     private final int fastLoadStaleSeconds;
     private final int fastLoadClientTtlSeconds;
 
-    /**
-     * Hosts a theme may be fetched from. Empty means the theme engine cannot fetch anything,
-     * which is the default: an operator who has not named a source has not chosen one.
-     */
+    /** Not used any more: themes come from the marketplace. Kept because plugins may still call the getter. */
     private final List<String> themeSourceHosts;
 
     /**

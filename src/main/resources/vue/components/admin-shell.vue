@@ -64,7 +64,7 @@
                 const all = [
                     { id: "overview", label: "Overview", href: "/admin" },
                     { id: "marketplace", label: "Marketplace", href: "/admin/marketplace" },
-                    { id: "themes", label: "Event Themes", href: "/admin/themes" },
+                    { id: "themes", label: "Themes", href: "/admin/themes" },
                     { id: "daily", label: "Daily Challenge", href: "/admin/daily" },
                     { id: "requests", label: "Requests", href: "/admin/requests" },
                     { id: "moderation", label: "Moderation", href: "/admin/moderation" },

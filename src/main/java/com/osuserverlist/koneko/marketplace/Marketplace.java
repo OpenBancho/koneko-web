@@ -38,9 +38,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.osuserverlist.koneko.plugin.PluginFolder;
 import com.osuserverlist.koneko.plugin.PluginState;
+import com.osuserverlist.koneko.theme.InstalledThemes;
 
 /**
  * Installs plugins and themes from the OpenBancho marketplace into the plugins folder the three servers share.
@@ -77,6 +79,7 @@ public final class Marketplace {
 
     private static final int MAX_INDEX_BYTES = 1024 * 1024;
     private static final int MAX_THEMES_BYTES = 2 * 1024 * 1024;
+    private static final int MAX_IMAGE_BYTES = 2 * 1024 * 1024;
     private static final int MAX_JAR_BYTES = 32 * 1024 * 1024;
     private static final long CACHE_NANOS = Duration.ofMinutes(5).toNanos();
 
@@ -84,8 +87,21 @@ public final class Marketplace {
     private record Offer(Catalogue.Entry entry, URI base) {
     }
 
+    /** @param images its pictures, the main one first */
+    private record ThemeOffer(Map<String, Object> theme, List<String> images) {
+    }
+
+    /**
+     * A theme with its main picture, ready to be installed.
+     *
+     * @param image     null when the theme has no picture
+     * @param imageType the ending of the picture's name
+     */
+    public record ThemeDownload(Map<String, Object> theme, byte[] image, String imageType) {
+    }
+
     /** What both catalogues said. The errors are for the page; what could be read stays usable next to them. */
-    private record Offers(Map<String, Offer> plugins, List<Map<String, Object>> themes, String error, String keyError) {
+    private record Offers(Map<String, Offer> plugins, Map<String, ThemeOffer> themes, String error, String keyError) {
     }
 
     private record Installed(String id, String version, Path jar) {
@@ -93,6 +109,7 @@ public final class Marketplace {
 
     private final Path folder;
     private final Path settings;
+    private final InstalledThemes installedThemes;
     private final URI base;
     private final PublicKey publicKey;
     private final Fetcher fetcher;
@@ -103,11 +120,13 @@ public final class Marketplace {
     /**
      * @param folder   the plugins folder
      * @param settings where the server's access key is kept
+     * @param themes   the installed themes
      * @param url      the address of the marketplace, or empty to turn downloads off
      */
-    public Marketplace(Path folder, Path settings, String url, String publicKeyBase64, Fetcher fetcher) {
+    public Marketplace(Path folder, Path settings, InstalledThemes themes, String url, String publicKeyBase64, Fetcher fetcher) {
         this.folder = folder;
         this.settings = settings;
+        this.installedThemes = themes;
         this.fetcher = fetcher;
         this.base = url.isBlank() ? null : address(url);
         this.publicKey = base == null ? null : parseKey(publicKeyBase64);
@@ -190,6 +209,8 @@ public final class Marketplace {
                 plugin.put("version", entry.version());
                 plugin.put("author", entry.author());
                 plugin.put("description", entry.description());
+                plugin.put("details", entry.details());
+                plugin.put("images", addresses(entry.images()));
                 plugin.put("free", entry.free());
                 plugin.put("compatible", entry.api() <= PluginFolder.API);
                 plugin.put("source", entry.source() == null ? null : offer.base().resolve(entry.source()).toString());
@@ -197,12 +218,25 @@ public final class Marketplace {
             plugins.add(plugin);
         }
 
+        Map<String, Map<String, Object>> localThemes = new TreeMap<>();
+        installedThemes.list().forEach(theme -> localThemes.put((String) theme.get("id"), theme));
+        Set<String> themeIds = new TreeSet<>(localThemes.keySet());
+        themeIds.addAll(offers.themes().keySet());
+
         List<Map<String, Object>> themes = new ArrayList<>();
-        for (Map<String, Object> theme : offers.themes()) {
+        for (String id : themeIds) {
+            ThemeOffer offer = offers.themes().get(id);
+            Map<String, Object> local = localThemes.get(id);
+            Map<String, Object> theme = offer == null ? local : offer.theme();
+
             Map<String, Object> summary = new LinkedHashMap<>();
-            for (String key : List.of("id", "name", "description", "author", "version", "accent_color", "css_variables")) {
+            for (String key : List.of("id", "name", "description", "details", "author", "accent_color", "css_variables")) {
                 summary.put(key, theme.get(key));
             }
+            summary.put("version", offer == null ? null : theme.get("version"));
+            summary.put("installed", local == null ? null : String.valueOf(local.getOrDefault("version", "")));
+            summary.put("images", offer != null ? addresses(offer.images())
+                    : installedThemes.image(id) == null ? List.of() : List.of("/admin/api/themes/image/" + id));
             themes.add(summary);
         }
 
@@ -214,6 +248,11 @@ public final class Marketplace {
         view.put("plugins", plugins);
         view.put("themes", themes);
         return view;
+    }
+
+    /** Pictures go through this website: the address of a closed plugin's picture contains the access key. */
+    private static List<String> addresses(List<String> images) {
+        return images.stream().map(image -> "/admin/api/marketplace/image/" + image).toList();
     }
 
     /** What each server does with a plugin: running, failed, off, restart needed or not reporting. */
@@ -328,10 +367,51 @@ public final class Marketplace {
         PluginState.write(folder, new PluginFolder.State(disabled, state.removed()));
     }
 
-    /** @return the whole theme, for {@code ThemeService} to check and activate */
-    public synchronized Map<String, Object> theme(String id) throws IOException {
-        return offers().themes().stream().filter(theme -> id.equals(theme.get("id"))).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("The marketplace does not have this theme."));
+    /** @return the theme, for {@code ThemeService} to check and install */
+    public ThemeDownload theme(String id) throws IOException {
+        ThemeOffer offer;
+        synchronized (this) {
+            offer = offers().themes().get(id);
+        }
+        if (offer == null) {
+            throw new IllegalArgumentException("The marketplace does not have this theme.");
+        }
+        if (offer.images().isEmpty()) {
+            return new ThemeDownload(offer.theme(), null, null);
+        }
+
+        String image = offer.images().getFirst();
+        return new ThemeDownload(offer.theme(), image(image), image.substring(image.indexOf('.') + 1));
+    }
+
+    /**
+     * Downloads a picture of the catalogue.
+     *
+     * @throws NotFound when nothing in the catalogue has this picture
+     */
+    public byte[] image(String name) throws IOException {
+        URI address = null;
+        // Not held during the download: a page asks for all its pictures at once.
+        synchronized (this) {
+            Offers offers = offers();
+            for (Offer offer : offers.plugins().values()) {
+                if (offer.entry().images().contains(name)) {
+                    address = offer.base().resolve("images/" + name);
+                }
+            }
+            if (offers.themes().values().stream().anyMatch(theme -> theme.images().contains(name))) {
+                address = base.resolve("images/" + name);
+            }
+        }
+        if (address == null) {
+            throw new NotFound();
+        }
+
+        byte[] image = fetcher.get(address, MAX_IMAGE_BYTES);
+        if (!name.startsWith(sha256(image) + ".")) {
+            throw new Problem("A picture does not match the catalogue.");
+        }
+        return image;
     }
 
     /** Stores the key that opens this server's closed plugins. An empty one forgets the current key. */
@@ -384,7 +464,7 @@ public final class Marketplace {
         }
 
         Map<String, Offer> plugins = new TreeMap<>();
-        List<Map<String, Object>> themes = List.of();
+        Map<String, ThemeOffer> themes = new TreeMap<>();
         String error = null;
         String keyError = null;
 
@@ -398,7 +478,12 @@ public final class Marketplace {
                     if (!sha256(json).equals(catalogue.themesSha256())) {
                         throw new Problem("The themes do not match the catalogue, so they are not used.");
                     }
-                    themes = MAPPER.readValue(json, new TypeReference<>() { });
+                    for (JsonNode theme : MAPPER.readTree(json)) {
+                        List<String> images = Catalogue.images(theme);
+                        Map<String, Object> content = MAPPER.convertValue(theme, new TypeReference<>() { });
+                        content.remove("images");
+                        themes.put(theme.path("id").asText(), new ThemeOffer(content, images));
+                    }
                 }
             } catch (IOException e) {
                 error = problem("The marketplace cannot be reached right now.", e);

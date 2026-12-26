@@ -26,7 +26,9 @@ java -Xms256m -Xmx512m -jar build\libs\koneko-web-shaded.jar
 - **Flat `/css/` & `/js/` asset cache-busting:** `KonekoVue.ASSET_REFERENCE` hashes `/(css|js)/[A-Za-z0-9._-]+\.(css|js)?v=...` automatically, so keep stylesheets and scripts flat under `public/css/` and `public/js/`.
 - **CSS cascade order:** `koneko.css` was split contiguously (byte-for-byte identical) into `koneko-base.css`, `koneko-pages.css`, `koneko-settings.css`, `koneko-admin.css`, `koneko-features.css`, and `koneko-responsive.css`. Keep that exact `<link>` order in `layout.html` and `preview-diffs.html`. `koneko.css` remains as an `@import` compatibility shim.
 - **Spectate scripts:** loaded sequentially in `spectate-view.vue`: `spectate-map.js` → `spectate-skin.js` → `spectate-render.js` → `spectate-player.js` (sharing `window.__konekoSpectate`, exposing `window.KonekoSpectate`).
+- **jarsu download:** `/connect` offers one of two files of the latest `OpenBancho/jarsu` release. `LazerRoutes.client` picks it by the `client_mode` lazer.jar reports; the file names must match jarsu's `release.ps1`.
 - **Plugins & Themes:**
   - `plugin/PluginService.java` loads PF4J `.jar` plugins from `PLUGINS_DIR` (shared with bancho.jar and lazer.jar) before `Javalin.create(...)`. `PluginFolder` exists in all three servers; keep the copies the same.
   - `marketplace/` installs signed plugins and themes from `MARKETPLACE_URL` (`/admin/marketplace`, developers with 2FA only). Only koneko-web writes `state.json`.
-  - `theme/ThemeService.java` + `ThemeSecurity.java` fetch remote JSON theme catalogs from `THEME_SOURCE_HOSTS` (HTTPS except `localhost`/`127.0.0.1`, redirects refused, max 2 MB, SHA approval).
+  - `theme/InstalledThemes.java` is the folder `.config/themes/` (`<id>.json` plus one picture); `ThemeService.java` applies one of them (`/admin/themes`), `ThemeSecurity.java` checks its CSS and script. Nothing fetches a theme from a URL except the marketplace.
+  - Marketplace pictures go through `/admin/api/marketplace/image/{name}`: the address of a closed plugin's picture contains the server's access key and must never reach a page.

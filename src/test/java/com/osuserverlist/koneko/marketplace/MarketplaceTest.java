@@ -1,5 +1,6 @@
 package com.osuserverlist.koneko.marketplace;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.osuserverlist.koneko.plugin.PluginFolder;
+import com.osuserverlist.koneko.theme.InstalledThemes;
 
 class MarketplaceTest {
 
@@ -46,6 +48,7 @@ class MarketplaceTest {
 
     private Path folder;
     private KeyPair keys;
+    private InstalledThemes themes;
     private Marketplace marketplace;
 
     /** The web server: address to content. */
@@ -55,8 +58,9 @@ class MarketplaceTest {
     @BeforeEach
     void open() throws Exception {
         folder = temp.resolve("plugins");
+        themes = new InstalledThemes(temp.resolve("themes"));
         keys = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
-        marketplace = new Marketplace(folder, temp.resolve(".config/marketplace.json"), URL,
+        marketplace = new Marketplace(folder, temp.resolve(".config/marketplace.json"), themes, URL,
                 Base64.getEncoder().encodeToString(keys.getPublic().getEncoded()), (uri, maxBytes) -> {
                     if (offline) {
                         throw new IOException("no route to " + uri);
@@ -103,7 +107,9 @@ class MarketplaceTest {
     }
 
     private byte[] publish(String base, Object... plugins) throws Exception {
-        byte[] index = MAPPER.writeValueAsBytes(Map.of("schema", 1, "plugins", plugins));
+        byte[] offered = web.getOrDefault(base + "themes.json", "[]".getBytes());
+        web.put(base + "themes.json", offered);
+        byte[] index = MAPPER.writeValueAsBytes(Map.of("schema", 1, "plugins", plugins, "themes", Map.of("sha256", sha256(offered))));
         Signature signer = Signature.getInstance("Ed25519");
         signer.initSign(keys.getPrivate());
         signer.update(index);
@@ -138,6 +144,64 @@ class MarketplaceTest {
         assertEquals("1.0.0", plugin("hello").get("installed"));
         assertEquals(Map.of("koneko", "not reporting", "bancho", "not reporting"), plugin("hello").get("servers"));
         assertThrows(IllegalArgumentException.class, () -> marketplace.install("other"));
+    }
+
+    /** Puts the picture on the web server and returns the name it has in the catalogue. */
+    private String picture(String base, byte[] content) throws Exception {
+        String name = sha256(content) + ".webp";
+        web.put(base + "images/" + name, content);
+        return name;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> theme(String id) throws IOException {
+        List<Map<String, Object>> all = (List<Map<String, Object>>) marketplace.view(true).get("themes");
+        return all.stream().filter(theme -> theme.get("id").equals(id)).findFirst().orElse(null);
+    }
+
+    @Test
+    void picturesAreCheckedAndNeverShowTheKey() throws Exception {
+        String secret = URL + "private/" + ACCESS_KEY + "/";
+        String name = picture(secret, new byte[] { 1, 2 });
+        Map<String, Object> closed = offer(secret, "closed", "1.0.0");
+        closed.put("images", List.of(name));
+        publish(URL);
+        publish(secret, closed);
+
+        assertThrows(Marketplace.NotFound.class, () -> marketplace.image(name));
+        marketplace.setAccessKey(ACCESS_KEY);
+        assertArrayEquals(new byte[] { 1, 2 }, marketplace.image(name));
+        assertEquals(List.of("/admin/api/marketplace/image/" + name), plugin("closed").get("images"));
+        assertThrows(Marketplace.NotFound.class, () -> marketplace.image("../index.json"));
+
+        web.put(secret + "images/" + name, new byte[] { 6, 6 });
+        assertThrows(Marketplace.Problem.class, () -> marketplace.image(name));
+
+        closed.put("images", List.of("../../x.png"));
+        byte[] index = publish(secret, closed);
+        String signature = new String(web.get(secret + "index.json.sig"));
+        assertThrows(IOException.class, () -> Catalogue.verify(index, signature, keys.getPublic()));
+    }
+
+    @Test
+    void themesAreInstalledWithTheirPicture() throws Exception {
+        String name = picture(URL, new byte[] { 7 });
+        web.put(URL + "themes.json", MAPPER.writeValueAsBytes(List.of(
+                Map.of("id", "night", "name", "Night", "version", "1.0.0", "images", List.of(name)))));
+        publish(URL);
+
+        assertNull(theme("night").get("installed"));
+        Marketplace.ThemeDownload download = marketplace.theme("night");
+        assertFalse(download.theme().containsKey("images"));
+        themes.save(download.theme(), download.image(), download.imageType());
+        assertEquals("1.0.0", theme("night").get("installed"));
+
+        // A theme of the operator's own, and the marketplace being away, hide nothing that is installed.
+        themes.save(Map.of("id", "mine", "name", "Mine"), null, null);
+        offline = true;
+        assertEquals("Mine", theme("mine").get("name"));
+        assertEquals(List.of("/admin/api/themes/image/night"), theme("night").get("images"));
+        assertThrows(IllegalArgumentException.class, () -> marketplace.theme("mine"));
     }
 
     @Test
@@ -286,7 +350,7 @@ class MarketplaceTest {
     @Test
     void addressMustBeSafe() {
         Marketplace.Fetcher none = (URI uri, int maxBytes) -> new byte[0];
-        assertThrows(IllegalArgumentException.class, () -> new Marketplace(folder, temp.resolve("none.json"), "http://market.example", "", none));
-        assertDoesNotThrow(() -> new Marketplace(folder, temp.resolve("none.json"), "", "", none).view(false));
+        assertThrows(IllegalArgumentException.class, () -> new Marketplace(folder, temp.resolve("none.json"), themes, "http://market.example", "", none));
+        assertDoesNotThrow(() -> new Marketplace(folder, temp.resolve("none.json"), themes, "", "", none).view(false));
     }
 }

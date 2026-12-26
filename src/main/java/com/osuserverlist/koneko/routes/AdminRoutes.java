@@ -1,7 +1,9 @@
 package com.osuserverlist.koneko.routes;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import com.osuserverlist.koneko.theme.ThemeService;
@@ -107,10 +109,8 @@ public final class AdminRoutes {
         // Themes. Registered before the {action} routes below, which would otherwise
         // swallow these paths.
         config.routes.get("/admin/api/themes", AdminRoutes::getThemes);
-        config.routes.post("/admin/api/themes/fetch", AdminRoutes::fetchThemes);
+        config.routes.get("/admin/api/themes/image/{id}", AdminRoutes::getThemeImage);
         config.routes.post("/admin/api/themes/select", AdminRoutes::selectTheme);
-        config.routes.post("/admin/api/themes/import", AdminRoutes::importTheme);
-        config.routes.post("/admin/api/themes/settings", AdminRoutes::saveThemeSettings);
         config.routes.post("/admin/api/themes/reset", AdminRoutes::resetTheme);
 
         // The daily challenge lives in lazer.jar; the panel reaches it through here, with the website's own key.
@@ -324,46 +324,39 @@ public final class AdminRoutes {
         return session;
     }
 
-    private static void getThemes(Context ctx) {
-        if (themeSession(ctx) == null) {
-            return;
-        }
-
-        ctx.header("Cache-Control", "private, no-store");
-        ctx.json(ThemeService.getAdminState());
-    }
-
-    private static void fetchThemes(Context ctx) {
+    private static void getThemes(Context ctx) throws IOException {
         UserSession session = themeSession(ctx);
 
         if (session == null) {
             return;
         }
 
-        try {
-            String url = MAPPER.readTree(ctx.body()).path("url").asText(null);
-            List<Map<String, Object>> themes = ThemeService.fetchThemes(url);
+        Map<String, Object> view = ThemeService.getAdminState();
+        // Whether to offer the way to more themes: an administrator would be sent back.
+        view.put("marketplace", mayManagePlugins(session));
+        ctx.header("Cache-Control", "private, no-store");
+        ctx.json(view);
+    }
 
-            Map<String, Object> answer = new LinkedHashMap<>();
-            answer.put("status", "success");
-            answer.put("themes", themes);
-            answer.put("state", ThemeService.getAdminState());
-
-            ctx.header("Cache-Control", "private, no-store");
-            ctx.json(answer);
-        } catch (IllegalArgumentException e) {
-            // The URL is one this deployment refuses. The message names the rule, because a
-            // staff member cannot fix an allowlist they cannot see.
-            ctx.status(400).json(Map.of("status", e.getMessage()));
-        } catch (Exception e) {
-            // The source itself failed. Recorded so the panel still explains it after a
-            // reload, and logged with the cause rather than reduced to its message.
-            String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-
-            ThemeService.recordError(reason);
-            logger.warn("Staff <{}> could not fetch themes: {}", session.getUsername(), reason, e);
-            ctx.status(502).json(Map.of("status", "The theme source could not be read: " + reason));
+    private static void getThemeImage(Context ctx) throws IOException {
+        if (themeSession(ctx) == null) {
+            return;
         }
+
+        Path image = ThemeService.installed().image(ctx.pathParam("id"));
+
+        if (image == null) {
+            ctx.status(404);
+            return;
+        }
+
+        String name = image.getFileName().toString();
+
+        // Asked for again each time: an update of the theme replaces the picture under the same address.
+        ctx.header("Cache-Control", "private, no-cache");
+        ctx.header("X-Content-Type-Options", "nosniff");
+        ctx.contentType("image/" + (name.endsWith(".jpg") ? "jpeg" : name.substring(name.lastIndexOf('.') + 1)));
+        ctx.result(Files.readAllBytes(image));
     }
 
     private static void selectTheme(Context ctx) {
@@ -381,75 +374,13 @@ public final class AdminRoutes {
             // would make it a checkbox that only stops somebody who uses the panel.
             boolean jsConsent = body.path("jsConsent").asBoolean(false);
 
-            Map<String, Object> theme = ThemeService.activateTheme(themeId, jsConsent,
-                    session.getUsername());
-
-            answerWithTheme(ctx, theme);
+            ThemeService.activateTheme(themeId, jsConsent, session.getUsername());
+            ctx.json(Map.of("status", "success"));
         } catch (IllegalArgumentException e) {
             ctx.status(400).json(Map.of("status", e.getMessage()));
         } catch (Exception e) {
             logger.warn("Staff <{}> could not activate a theme", session.getUsername(), e);
             ctx.status(500).json(Map.of("status", "The theme could not be activated."));
-        }
-    }
-
-    /**
-     * Applies a theme pasted into the panel.
-     *
-     * <p>Its own route rather than a {@code data} field on {@code select}, which is what let
-     * the previous version activate an arbitrary payload through the path meant for choosing
-     * one from the fetched list.
-     */
-    private static void importTheme(Context ctx) {
-        UserSession session = themeSession(ctx);
-
-        if (session == null) {
-            return;
-        }
-
-        try {
-            JsonNode body = MAPPER.readTree(ctx.body());
-            JsonNode theme = body.path("theme");
-
-            if (!theme.isObject()) {
-                ctx.status(400).json(Map.of("status", "A theme object is required."));
-                return;
-            }
-
-            Map<String, Object> parsed = MAPPER.convertValue(theme,
-                    new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
-
-            answerWithTheme(ctx, ThemeService.activateDirect(parsed,
-                    body.path("jsConsent").asBoolean(false), session.getUsername()));
-        } catch (IllegalArgumentException e) {
-            ctx.status(400).json(Map.of("status", e.getMessage()));
-        } catch (Exception e) {
-            logger.warn("Staff <{}> could not import a theme", session.getUsername(), e);
-            ctx.status(400).json(Map.of("status", "That theme could not be imported."));
-        }
-    }
-
-    private static void saveThemeSettings(Context ctx) {
-        UserSession session = themeSession(ctx);
-
-        if (session == null) {
-            return;
-        }
-
-        try {
-            JsonNode body = MAPPER.readTree(ctx.body());
-
-            ThemeService.updateSettings(
-                    body.path("sourceUrl").asText(null),
-                    body.has("enabled") ? body.path("enabled").asBoolean() : null,
-                    session.getUsername());
-
-            answerWithState(ctx);
-        } catch (IllegalArgumentException e) {
-            ctx.status(400).json(Map.of("status", e.getMessage()));
-        } catch (Exception e) {
-            logger.warn("Staff <{}> could not save theme settings", session.getUsername(), e);
-            ctx.status(400).json(Map.of("status", "Those settings could not be saved."));
         }
     }
 
@@ -461,7 +392,7 @@ public final class AdminRoutes {
         }
 
         ThemeService.deactivateTheme(session.getUsername());
-        answerWithState(ctx);
+        ctx.json(Map.of("status", "success"));
     }
 
     // ------------------------------------------------------------------
@@ -596,25 +527,6 @@ public final class AdminRoutes {
         }
 
         return list;
-    }
-
-    private static void answerWithTheme(Context ctx, Map<String, Object> theme) {
-        Map<String, Object> answer = new LinkedHashMap<>();
-        answer.put("status", "success");
-        answer.put("theme", theme);
-        answer.put("state", ThemeService.getAdminState());
-
-        ctx.header("Cache-Control", "private, no-store");
-        ctx.json(answer);
-    }
-
-    private static void answerWithState(Context ctx) {
-        Map<String, Object> answer = new LinkedHashMap<>();
-        answer.put("status", "success");
-        answer.put("state", ThemeService.getAdminState());
-
-        ctx.header("Cache-Control", "private, no-store");
-        ctx.json(answer);
     }
 
     /**

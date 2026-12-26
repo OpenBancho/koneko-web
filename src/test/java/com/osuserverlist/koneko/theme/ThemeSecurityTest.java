@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,227 +17,16 @@ import org.junit.jupiter.params.provider.ValueSource;
  *
  * <p>These are written as the attacks they are meant to stop rather than as method coverage,
  * because the thing worth knowing about this class is not that its branches execute - it is
- * that a stylesheet cannot phone home and a staff form cannot be turned into a port scanner.
- * A name like {@code refusesAwsMetadataEndpoint} says what broke when it goes red.
- *
- * <h2>Why nothing here touches the network</h2>
- *
- * <p>{@link ThemeSecurity#requireFetchableUrl} resolves the host as its last step, so the
- * obvious way to test it is with a real domain name. That was tried and rejected: the suite
- * then fails on a machine with no DNS, or when a domain used as a fixture changes hands, and a
- * security test that cries wolf is one that gets commented out. Every case below is arranged
- * so the answer is decided before resolution is reached - by scheme, by allowlist, or by an IP
- * literal, which {@link java.net.InetAddress} parses without a lookup. The happy path uses a
- * loopback name, which is exempt from the resolve step by design. Verified by running the
- * suite against a dead resolver.
+ * that a stylesheet cannot phone home.
  *
  * <h2>Why some cases assert on the message</h2>
  *
  * <p>Several inputs would be refused by more than one rule. A test that only asserts "something
  * was thrown" passes even when the rule it was written for is gone, so where that applies the
- * assertion names the rule that has to do the refusing. This was not a precaution - loosening
- * the allowlist to a suffix match was caught by exactly these assertions and by nothing else.
+ * assertion names the rule that has to do the refusing.
  */
 @DisplayName("ThemeSecurity")
 class ThemeSecurityTest {
-
-    /** A stand-in for what an operator would put in THEME_SOURCE_HOSTS. */
-    private static final List<String> ALLOWED = List.of("themes.example.com", "localhost");
-
-    @Nested
-    @DisplayName("URL admission")
-    class UrlAdmission {
-
-        @Test
-        @DisplayName("allows http on a loopback host the operator named")
-        void allowsNamedLoopback() {
-            // The documented local development workflow, and the one case that reaches no
-            // resolver.
-            ThemeSecurity.requireFetchableUrl("http://localhost:3000/api/themes", ALLOWED);
-        }
-
-        @Test
-        @DisplayName("refuses http on a public host")
-        void refusesPlainHttp() {
-            // A theme is code, so plain http would mean the approval covers whatever a
-            // network hop substitutes in transit.
-            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl("http://themes.example.com/api", ALLOWED));
-
-            assertTrue(e.getMessage().contains("https"), e.getMessage());
-        }
-
-        @Test
-        @DisplayName("refuses a host that is not on the allowlist")
-        void refusesUnlistedHost() {
-            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl("https://evil.example.net/api", ALLOWED));
-
-            assertTrue(e.getMessage().contains("THEME_SOURCE_HOSTS"), e.getMessage());
-        }
-
-        @Test
-        @DisplayName("refuses everything when the allowlist is empty")
-        void refusesWhenAllowlistEmpty() {
-            // Closed by default: a deployment that has not configured this fetches nothing
-            // rather than fetching anything.
-            assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl("https://themes.example.com/api", List.of()));
-
-            assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl("https://themes.example.com/api", null));
-        }
-
-        @Test
-        @DisplayName("refuses the cloud metadata endpoint even when it is allowlisted")
-        void refusesAwsMetadataEndpoint() {
-            // The reason the address check exists at all. 169.254.169.254 hands out
-            // credentials to anything that can reach it, so it stays refused even when an
-            // operator names it - by mistake, or because somebody talked them into it.
-            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(
-                            "https://169.254.169.254/latest/meta-data/", List.of("169.254.169.254")));
-
-            assertTrue(e.getMessage().contains("inside the network"), e.getMessage());
-        }
-
-        @ParameterizedTest(name = "refuses {0}")
-        @DisplayName("refuses an allowlisted address inside the deployment")
-        @ValueSource(strings = {
-            "https://10.0.0.5/api",         // private range
-            "https://192.168.1.10/api",     // private range
-            "https://172.16.0.1/api",       // private range
-            "https://169.254.169.254/api",  // link local, the metadata range
-            "https://0.0.0.0/api",          // wildcard
-            "https://[fe80::1]/api"         // link local, v6
-        })
-        void refusesInternalAddresses(String url) {
-            // Each host is named explicitly in the allowlist, so this proves the address check
-            // is what refuses them rather than the allowlist. IP literals need no resolver.
-            String host = url.substring("https://".length(), url.length() - "/api".length());
-
-            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(url, List.of(host)));
-
-            assertTrue(e.getMessage().contains("inside the network"),
-                    "refused, but not by the address check: " + e.getMessage());
-        }
-
-        @ParameterizedTest(name = "allows {0} only when the operator names it")
-        @DisplayName("allows a loopback host, but only as a deliberate opt-in")
-        @ValueSource(strings = { "localhost", "127.0.0.1", "[::1]" })
-        void allowsLoopbackOnlyWhenAllowlisted(String host) {
-            // Loopback is exempt from the address check on purpose: it is how the documented
-            // local theme workflow works, and reaching the same machine is not the problem the
-            // check exists for. It stays an opt-in, so the exemption is unreachable by default.
-            ThemeSecurity.requireFetchableUrl("https://" + host + "/api", List.of(host));
-
-            assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(
-                            "https://" + host + "/api", List.of("themes.example.com")));
-        }
-
-        @ParameterizedTest(name = "refuses scheme in {0}")
-        @DisplayName("refuses a scheme that is not http(s)")
-        @ValueSource(strings = {
-            "file:///etc/passwd",
-            "ftp://themes.example.com/api",
-            "gopher://themes.example.com/api",
-            "jar:https://themes.example.com/a.jar!/b"
-        })
-        void refusesOtherSchemes(String url) {
-            assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(url, ALLOWED));
-        }
-
-        @Test
-        @DisplayName("refuses a URL with no host")
-        void refusesMissingHost() {
-            assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl("https:///api", ALLOWED));
-        }
-
-        @ParameterizedTest(name = "refuses blank input [{0}]")
-        @DisplayName("refuses blank input")
-        @ValueSource(strings = { "", "   " })
-        void refusesBlank(String url) {
-            assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(url, ALLOWED));
-        }
-
-        @Test
-        @DisplayName("refuses null input")
-        void refusesNull() {
-            assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(null, ALLOWED));
-        }
-
-        @Test
-        @DisplayName("does not let a subdomain inherit its parent's entry")
-        void refusesSubdomainOfAllowedHost() {
-            // Whoever controls example.com controls every name under it, so matching has to be
-            // the whole host and not a suffix.
-            //
-            // The assertion is on the message rather than on the throw alone. A name like this
-            // does not resolve, so the address check would refuse it too - and a test that
-            // accepted either refusal would keep passing if the allowlist were loosened to
-            // endsWith, which is the exact bug it exists to catch.
-            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(
-                            "https://evil.themes.example.com/api", ALLOWED));
-
-            assertTrue(e.getMessage().contains("THEME_SOURCE_HOSTS"),
-                    "refused, but by the address check rather than the allowlist: " + e.getMessage());
-        }
-
-        @Test
-        @DisplayName("does not let a lookalike host end in an allowlisted name")
-        void refusesSuffixLookalike() {
-            // notthemes.example.com ends with the allowlisted string without being a subdomain
-            // of it, so this catches a naive endsWith that forgets the dot.
-            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(
-                            "https://notthemes.example.com/api", ALLOWED));
-
-            assertTrue(e.getMessage().contains("THEME_SOURCE_HOSTS"), e.getMessage());
-        }
-
-        @Test
-        @DisplayName("is not fooled by credentials in front of the host")
-        void refusesUserinfoConfusion() {
-            // https://themes.example.com@evil.example.net/ reads as the allowlisted host to a
-            // human and fetches from evil.example.net. The parse has to disagree with the eye.
-            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                    () -> ThemeSecurity.requireFetchableUrl(
-                            "https://themes.example.com@evil.example.net/api", ALLOWED));
-
-            assertTrue(e.getMessage().contains("THEME_SOURCE_HOSTS"),
-                    "refused for the wrong reason: " + e.getMessage());
-        }
-
-        @Test
-        @DisplayName("compares the host without regard to case")
-        void matchesHostCaseInsensitively() {
-            // Host names are case insensitive, so an uppercase spelling must not be a way
-            // around the allowlist - in either direction.
-            ThemeSecurity.requireFetchableUrl("http://LOCALHOST:3000/api", ALLOWED);
-            ThemeSecurity.requireFetchableUrl("http://localhost:3000/api", List.of("LOCALHOST"));
-        }
-
-        @Test
-        @DisplayName("ignores whitespace around an allowlist entry")
-        void trimsAllowlistEntries() {
-            // THEME_SOURCE_HOSTS is a comma separated string typed by a human, so
-            // "a.com, b.com" must not produce an entry that silently never matches.
-            ThemeSecurity.requireFetchableUrl("http://localhost/api", List.of("  localhost  "));
-        }
-
-        @Test
-        @DisplayName("ignores whitespace around the URL itself")
-        void trimsUrl() {
-            ThemeSecurity.requireFetchableUrl("  http://localhost:3000/api  ", ALLOWED);
-        }
-    }
 
     @Nested
     @DisplayName("CSS admission")

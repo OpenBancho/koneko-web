@@ -133,12 +133,19 @@
                                             <h4>Download the lazer client</h4>
                                             <p class="muted">Regular osu!lazer cannot connect to a private server. Use <strong>jarsu</strong>, a build made for it. Only the Windows version is available for now.</p>
 
-                                            <div class="connect-download-row">
-                                                <a class="button" :href="lazerDownload" target="_blank" rel="noopener">
+                                            <div class="connect-download-row" v-if="lazerClient">
+                                                <a class="button" :href="lazerClient.url">
                                                     <i class="fas fa-download" aria-hidden="true"></i> Download jarsu for Windows
                                                 </a>
-                                                <span class="muted small">win-x64-jarsu.zip, from GitHub Releases</span>
+                                                <span class="muted small">{{ lazerClient.file }}, from GitHub Releases</span>
                                             </div>
+                                            <p class="muted small" role="status" v-else>
+                                                {{ lazerClientFailed ? "The lazer server does not answer right now, so the right download cannot be shown. Please try again in a few minutes." : "Finding the right download\u2026" }}
+                                            </p>
+
+                                            <p class="muted" v-if="lazerClient && lazerClient.anticheat">
+                                                {{ site.name }} uses the OpenWatcher anticheat, so you need this version. Windows asks for administrator rights when you start it.
+                                            </p>
                                         </div>
                                     </div>
 
@@ -209,7 +216,9 @@
         template: "#connect-view",
         data: () => ({
             copied: "",
-            lazerDownload: "https://github.com/OpenBancho/jarsu/releases/tag/main"
+            // Which of the two jarsu downloads this server needs, see LazerRoutes.client.
+            lazerClient: null,
+            lazerClientFailed: false
         }),
         computed: {
             site() {
@@ -232,6 +241,15 @@
             }
         },
         methods: {
+            async loadLazerClient() {
+                try {
+                    const response = await fetch("/data/lazer/client");
+                    if (!response.ok) throw new Error(response.statusText);
+                    this.lazerClient = await response.json();
+                } catch (e) {
+                    this.lazerClientFailed = true;
+                }
+            },
             async copyText(text, key) {
                 const done = () => {
                     this.copied = key;
@@ -256,6 +274,7 @@
         },
         created() {
             this.setTitle("How to connect");
+            if (this.lazerEnabled) this.loadLazerClient();
         }
     });
 </script>

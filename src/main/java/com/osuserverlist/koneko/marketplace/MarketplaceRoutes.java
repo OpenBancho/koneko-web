@@ -47,14 +47,37 @@ public final class MarketplaceRoutes {
             ctx.json(view);
         });
 
+        config.routes.get("/admin/api/marketplace/image/{name}", ctx -> {
+            if (developer(ctx) == null) {
+                return;
+            }
+            String name = ctx.pathParam("name");
+            try {
+                byte[] image = marketplace.image(name);
+                ctx.header("Cache-Control", "private, max-age=31536000, immutable");
+                ctx.header("X-Content-Type-Options", "nosniff");
+                ctx.contentType("image/" + (name.endsWith(".jpg") ? "jpeg" : name.substring(name.indexOf('.') + 1)));
+                ctx.result(image);
+            } catch (Marketplace.NotFound e) {
+                ctx.status(404);
+            } catch (IOException e) {
+                logger.warn("A marketplace picture could not be loaded ({})", e.getClass().getSimpleName());
+                ctx.status(502);
+            }
+        });
+
         config.routes.post("/admin/api/marketplace/install", action("installed", (body, session) ->
                 marketplace.install(body.path("id").asText())));
         config.routes.post("/admin/api/marketplace/remove", action("removed", (body, session) ->
                 marketplace.remove(body.path("id").asText())));
         config.routes.post("/admin/api/marketplace/toggle", action("turned on or off", (body, session) ->
                 marketplace.setEnabled(body.path("id").asText(), body.path("enabled").asBoolean())));
-        config.routes.post("/admin/api/marketplace/theme", action("activated the theme", (body, session) ->
-                ThemeService.activateDirect(marketplace.theme(body.path("id").asText()), false, session.getUsername())));
+        config.routes.post("/admin/api/marketplace/install-theme", action("installed the theme", (body, session) -> {
+            Marketplace.ThemeDownload download = marketplace.theme(body.path("id").asText());
+            ThemeService.install(download.theme(), download.image(), download.imageType(), session.getUsername());
+        }));
+        config.routes.post("/admin/api/marketplace/remove-theme", action("removed the theme", (body, session) ->
+                ThemeService.remove(body.path("id").asText(), session.getUsername())));
         config.routes.post("/admin/api/marketplace/key", action("changed the marketplace key", (body, session) ->
                 marketplace.setAccessKey(body.path("key").asText().trim())));
     }

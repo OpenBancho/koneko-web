@@ -31,7 +31,7 @@
 
 <script>
     /**
-     * Applies the active event theme: custom properties, a stylesheet, particles, and - when
+     * Applies the active theme: custom properties, a stylesheet, particles, and - when
      * the deployment allows it and a staff member approved it - the theme's own JavaScript.
      *
      * <p>The JavaScript is the reason this component is shaped the way it is. Themes come from

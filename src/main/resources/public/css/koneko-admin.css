@@ -860,39 +860,19 @@
     }
 }
 
-/* ---- Marketplace ---- */
+/* ---- Marketplace and themes ---- */
 
-.market-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.market-item {
+.market-bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 12px 16px;
-    padding: 14px 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
 }
 
-.market-item + .market-item {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.market-text {
-    flex: 1 1 260px;
-    min-width: 0;
-}
-
-.market-text p {
-    margin: 4px 0 0;
-}
-
-.market-name {
-    margin: 0;
-}
-
+.market-tabs,
+.market-tools,
 .market-actions {
     display: flex;
     flex-wrap: wrap;
@@ -900,10 +880,251 @@
     gap: 8px;
 }
 
-.market-swatch {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border: 4px solid;
+.market-tab {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.market-tab:hover {
+    border-color: var(--accent);
+}
+
+.market-tab[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+
+.market-count {
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.market-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.market-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
+    background: var(--bg-panel);
+}
+
+.market-card.is-selected {
+    border-color: var(--accent);
+}
+
+.market-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.market-open:hover .market-picture {
+    filter: brightness(1.08);
+}
+
+.market-open:focus-visible,
+.market-tab:focus-visible,
+.market-thumb:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.market-picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+}
+
+.market-picture-none {
+    display: grid;
+    place-items: center;
+    background: var(--picture-page, var(--bg-soft));
+}
+
+.market-picture-letter {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.market-picture-panel {
+    display: grid;
+    gap: 12px;
+    width: 60%;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--picture-panel);
+}
+
+.market-picture-line {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--picture-text);
+}
+
+.market-picture-button {
+    width: 45%;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--picture-accent);
+}
+
+.market-body {
+    flex: 1;
+    padding: 12px 14px 0;
+}
+
+.market-body p {
+    margin: 4px 0 0;
+}
+
+.market-name {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.market-body .market-name {
+    font-size: 1rem;
+}
+
+.market-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.market-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 12px 14px 14px;
+}
+
+/* The large view of one plugin or theme. */
+.market-detail {
+    max-width: min(1100px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 20px;
+    color: var(--text);
+}
+
+.market-detail::backdrop,
+.picture-viewer::backdrop {
+    background: rgba(6, 6, 8, 0.75);
+}
+
+/* Opening it puts the focus on the window itself, which needs no frame. */
+.market-detail:focus-visible,
+.picture-viewer:focus-visible {
+    outline: none;
+}
+
+.market-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.market-gallery .market-picture {
+    border-radius: var(--radius-md);
+}
+
+.market-thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.market-thumb {
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    background: none;
+    cursor: pointer;
+}
+
+.market-thumb[aria-pressed="true"] {
+    border-color: var(--accent);
+}
+
+.market-thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+}
+
+.market-details {
+    white-space: pre-line;
+}
+
+.market-about .market-actions {
+    margin-top: 16px;
+}
+
+.picture-viewer {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.picture-viewer img {
+    display: block;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 92px);
+    border-radius: var(--radius-md);
+    cursor: zoom-out;
+}
+
+.picture-viewer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* On the dark backdrop in every theme. */
+.picture-viewer-title {
+    color: #f2f2f3;
+}
+
+@media (max-width: 760px) {
+    .market-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

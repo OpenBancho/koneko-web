@@ -33,17 +33,47 @@ public final class LazerRoutes {
     /** How the ruleset numbers of this site (plain 0-3, +4 relax, 8 autopilot) are spelled to lazer.jar. */
     private static final String[] MODE_NAMES = { "osu", "taiko", "fruits", "mania", "rx", "rx!taiko", "rx!catch", "rx!mania", "ap" };
 
+    /** jarsu has two downloads. Both files are in every release, so these addresses always lead to the newest one. */
+    private static final String CLIENT_RELEASES = "https://github.com/OpenBancho/jarsu/releases/latest";
+
     private LazerRoutes() {
     }
 
     public static void register(JavalinConfig config) {
         config.routes.get("/data/lazer/status", LazerRoutes::status);
+        config.routes.get("/data/lazer/client", LazerRoutes::client);
         config.routes.get("/data/lazer/profile/{id}", LazerRoutes::profile);
     }
 
     private static void status(Context ctx) {
         ctx.header("Cache-Control", "public, max-age=60");
         ctx.json(Map.of("enabled", App.lazer != null));
+    }
+
+    /** The client a player of this server needs. lazer.jar is asked, so switching its CLIENT_MODE is enough to change it. */
+    private static void client(Context ctx) {
+        if (App.lazer == null) {
+            ctx.json(Map.of("enabled", false));
+            return;
+        }
+
+        try {
+            Map<String, Object> client = clientFor(App.lazer.get("/api/v2", Map.of()));
+            ctx.header("Cache-Control", "public, max-age=60");
+            ctx.json(client);
+        } catch (ApiException e) {
+            // No guess: a player with the wrong client cannot log in and would not know why.
+            logger.warn("lazer.jar did not say which client it needs: {}", e.getMessage());
+            ctx.header("Cache-Control", "no-store");
+            ctx.status(502).json(Map.of("status", "lazer.jar could not be reached."));
+        }
+    }
+
+    /** A server that reports no mode does not use the anticheat; jarsu itself reads the answer the same way. */
+    static Map<String, Object> clientFor(JsonNode info) {
+        boolean anticheat = "strict".equalsIgnoreCase(info.path("client_mode").asText(""));
+        String file = anticheat ? "win-x64-jarsu-anticheat.zip" : "win-x64-jarsu.zip";
+        return Map.of("enabled", true, "anticheat", anticheat, "file", file, "url", CLIENT_RELEASES + "/download/" + file);
     }
 
     private static void profile(Context ctx) {
