@@ -17,6 +17,7 @@ jobs:
         with:
           java-version: '25'
           distribution: temurin
+          cache: 'gradle'
 
       - name: Build the shaded jar
         run: ./gradlew shadowJar --no-daemon
