@@ -27,7 +27,7 @@ class StabilityFixesTest {
             }));
         }
 
-        // Adding entry 513 triggers purge; newest entries must still be cached.
+        // Adding entry 513 triggers purge; oldest 25% (k0..k127) are evicted while newest survive.
         FastCache.get("k512", () -> "v512");
 
         int loadsBefore = loads.get();
@@ -35,7 +35,31 @@ class StabilityFixesTest {
             loads.incrementAndGet();
             return "reloaded";
         }));
-        assertEquals(loadsBefore, loads.get(), "Most recent entry should remain cached after purge");
+        assertEquals("v512", FastCache.get("k512", () -> {
+            loads.incrementAndGet();
+            return "reloaded";
+        }));
+        assertEquals(loadsBefore, loads.get(), "Most recent entries should remain cached after purge");
+
+        assertEquals("reloaded", FastCache.get("k0", () -> {
+            loads.incrementAndGet();
+            return "reloaded";
+        }));
+        assertEquals(loadsBefore + 1, loads.get(), "Oldest entry should have been evicted");
+
+        // Verify the remaining 383 untouched entries in k1..k510 survived (iterate high->low so reloads of evicted keys do not trigger a second purge).
+        int survived = 0;
+        for (int i = 510; i >= 1; i--) {
+            int before = loads.get();
+            FastCache.get("k" + i, () -> {
+                loads.incrementAndGet();
+                return "reloaded";
+            });
+            if (loads.get() == before) {
+                survived++;
+            }
+        }
+        assertEquals(383, survived, "Expected 383 of k1..k510 to remain cached (total 385 with k511/k512)");
     }
 
     @Test

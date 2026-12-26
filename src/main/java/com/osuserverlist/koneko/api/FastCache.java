@@ -2,6 +2,7 @@ package com.osuserverlist.koneko.api;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -31,9 +32,10 @@ public final class FastCache {
     /** Enough for the front page plus a few hundred profiles. */
     private static final int MAX_ENTRIES = 512;
 
-    private record Entry(Object value, long storedAt) {
+    private record Entry(Object value, long storedAt, long seq) {
     }
 
+    private static final AtomicLong SEQ = new AtomicLong();
     private static final Map<String, Entry> ENTRIES = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> REFRESHING = new ConcurrentHashMap<>();
 
@@ -109,7 +111,7 @@ public final class FastCache {
                 purge();
             }
 
-            ENTRIES.put(key, new Entry(value, System.currentTimeMillis()));
+            ENTRIES.put(key, new Entry(value, System.currentTimeMillis(), SEQ.incrementAndGet()));
         }
 
         return value;
@@ -142,7 +144,7 @@ public final class FastCache {
             // Evict the oldest 25% rather than wiping the entire cache at once.
             int toDrop = Math.max(1, MAX_ENTRIES / 4);
             ENTRIES.entrySet().stream()
-                    .sorted(java.util.Comparator.comparingLong(e -> e.getValue().storedAt()))
+                    .sorted(java.util.Comparator.comparingLong(e -> e.getValue().seq()))
                     .limit(toDrop)
                     .map(Map.Entry::getKey)
                     .toList()
