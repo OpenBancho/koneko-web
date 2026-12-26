@@ -87,7 +87,8 @@ public final class DataRoutes {
             json = "{}";
         }
 
-        ctx.contentType("application/javascript");
+        // Without a charset the text would be sent as Latin-1, which loses most of the world's letters.
+        ctx.contentType("application/javascript; charset=utf-8");
         // Per user content: never let a proxy hand one player's session to
         // another player.
         ctx.header("Cache-Control", "private, no-store");

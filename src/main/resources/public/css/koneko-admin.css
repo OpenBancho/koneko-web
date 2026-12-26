@@ -393,7 +393,7 @@
     background: #ff5656;
 }
 
-/* On a narrow screen the column becomes a row of icons across the top: the
+/* On a narrow screen the column becomes a row across the top: the
    sections still reachable, without eating half the width. */
 @media (max-width: 820px) {
     .admin-layout {
@@ -409,7 +409,7 @@
     }
 
     .admin-side-label {
-        display: none;
+        white-space: nowrap;
     }
 
     .admin-profile {
