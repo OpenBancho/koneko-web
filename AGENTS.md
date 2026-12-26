@@ -1,0 +1,31 @@
+# koneko-web — Agent Guide
+
+Java 25 + Gradle 9.0 + Javalin 7.2 web frontend for OpenBancho. No npm/Node build — `.vue` templates are assembled server-side by `KonekoVue` and rendered with Vue 3 in the browser.
+
+## Build, Test & Run (Windows PowerShell)
+```powershell
+.\gradlew.bat test shadowJar pluginApiJar
+java -Xms256m -Xmx512m -jar build\libs\koneko-web-shaded.jar
+```
+- `shadowJar` depends on `test`; unit tests must stay **100% offline** (no DNS/network/DB).
+- Local default port: `http://localhost:8305` (configured via `.env` and `.config/config.yml`).
+
+## Strict JitPack Plugin API Freeze
+`pluginApiJar` publishes `com.github.openbancho:koneko-web` for PF4J plugin authors (`compileOnly`). **DO NOT move, rename, or break public signatures in:**
+- `com.osuserverlist.koneko.plugin.api.**`
+- `com.osuserverlist.koneko.config.Env*`
+- `com.osuserverlist.koneko.config.SiteConfig*`
+- `com.osuserverlist.koneko.api.ApiException`
+
+## Key Conventions
+- **Component scoping (`KonekoVue`):**
+  - `src/main/resources/vue/components/*.vue` (non-admin) → shared across every page.
+  - `src/main/resources/vue/views/<view>.vue` → loaded only for that route.
+  - `src/main/resources/vue/views/<view>/*.vue` → view-scoped subcomponents loaded **only** for `<view>` (e.g. `views/settings-view/settings-crop-dialog.vue`, `settings-2fa-card.vue`).
+  - Inside `.vue` `<script>` blocks, never write a literal closing script tag; escape as `\u003c/script>`.
+- **Flat `/css/` & `/js/` asset cache-busting:** `KonekoVue.ASSET_REFERENCE` hashes `/(css|js)/[A-Za-z0-9._-]+\.(css|js)?v=...` automatically, so keep stylesheets and scripts flat under `public/css/` and `public/js/`.
+- **CSS cascade order:** `koneko.css` was split contiguously (byte-for-byte identical) into `koneko-base.css`, `koneko-pages.css`, `koneko-settings.css`, `koneko-admin.css`, `koneko-features.css`, and `koneko-responsive.css`. Keep that exact `<link>` order in `layout.html` and `preview-diffs.html`. `koneko.css` remains as an `@import` compatibility shim.
+- **Spectate scripts:** loaded sequentially in `spectate-view.vue`: `spectate-map.js` → `spectate-skin.js` → `spectate-render.js` → `spectate-player.js` (sharing `window.__konekoSpectate`, exposing `window.KonekoSpectate`).
+- **Plugins & Themes:**
+  - `plugin/PluginService.java` loads PF4J `.jar` plugins from `plugins/` before `Javalin.create(...)`.
+  - `theme/ThemeService.java` + `ThemeSecurity.java` fetch remote JSON theme catalogs from `THEME_SOURCE_HOSTS` (HTTPS except `localhost`/`127.0.0.1`, redirects refused, max 2 MB, SHA approval).

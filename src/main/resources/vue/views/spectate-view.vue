@@ -149,15 +149,27 @@
                 if (window.KonekoSpectate) return Promise.resolve();
 
                 if (!window.__konekoSpectateLoading) {
-                    window.__konekoSpectateLoading = new Promise((resolve, reject) => {
-                        const tag = document.createElement("script");
-                        tag.src = "/js/spectate-player.js?v=spectate-3";
-                        tag.onload = resolve;
-                        tag.onerror = () => {
-                            window.__konekoSpectateLoading = null;
-                            reject(new Error("Could not load spectate player script"));
-                        };
-                        document.head.appendChild(tag);
+                    const sources = [
+                        "/js/spectate-map.js?v=spectate-4",
+                        "/js/spectate-skin.js?v=spectate-4",
+                        "/js/spectate-render.js?v=spectate-4",
+                        "/js/spectate-player.js?v=spectate-4"
+                    ];
+                    window.__konekoSpectateLoading = sources.reduce((chain, src) => {
+                        return chain.then(() => new Promise((resolve, reject) => {
+                            if (document.querySelector('script[src="' + src + '"]')) {
+                                resolve();
+                                return;
+                            }
+                            const tag = document.createElement("script");
+                            tag.src = src;
+                            tag.onload = resolve;
+                            tag.onerror = () => reject(new Error("Could not load " + src));
+                            document.head.appendChild(tag);
+                        }));
+                    }, Promise.resolve()).catch(err => {
+                        window.__konekoSpectateLoading = null;
+                        throw err;
                     });
                 }
 

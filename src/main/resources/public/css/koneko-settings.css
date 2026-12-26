@@ -1,0 +1,346 @@
+/* --- Forms: the settings page --------------------------------------------- */
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+    max-width: 520px;
+}
+
+/* The filter styles were written for the filter bars, where fields sit next to
+   each other: .filter-input carries flex: 1 1 260px so a field can grow in a
+   row. A form field is a column, and in a column that 260px is a height -
+   which is what made these boxes tall and empty. Inside a form the inputs are
+   plain full width boxes instead. */
+.stack .filter-input,
+.stack select,
+.stack textarea {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg-soft);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.92rem;
+}
+
+.stack .filter-input:focus,
+.stack select:focus,
+.stack textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.stack select {
+    /* Without this a select keeps the platform look, which is a light grey
+       box on a dark card. */
+    appearance: none;
+    padding-right: 34px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+}
+
+.stack textarea {
+    min-height: 96px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.stack .button {
+    align-self: flex-start;
+}
+
+.checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.form-note,
+.form-error {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-lg);
+    font-size: 0.9rem;
+}
+
+.form-note {
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    background: rgba(74, 222, 128, 0.08);
+    color: #b7f5cd;
+}
+
+.form-error {
+    border: 1px solid rgba(255, 122, 138, 0.4);
+    background: rgba(255, 122, 138, 0.08);
+    color: #ffc3cb;
+}
+
+/* Anything on a red card cannot be undone. */
+.card-danger {
+    border-color: rgba(255, 122, 138, 0.35);
+}
+
+.button-danger {
+    border-color: rgba(255, 122, 138, 0.5);
+    background: rgba(255, 122, 138, 0.12);
+    color: #ffc3cb;
+}
+
+.button-danger:hover:not(:disabled) {
+    background: rgba(255, 122, 138, 0.2);
+}
+
+.button-quiet {
+    background: transparent;
+}
+
+.badge-quiet {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
+}
+
+.badge-warn {
+    border-color: rgba(245, 212, 122, 0.45);
+    background: rgba(245, 212, 122, 0.1);
+    color: #f7e3a8;
+}
+
+.settings-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.settings-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+    flex: none;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.avatar-input {
+    display: none;
+}
+
+.avatar-picker {
+    position: relative;
+    display: block;
+    width: 76px;
+    height: 76px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.avatar-picker .settings-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.avatar-picker-label {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 5px 4px;
+    background: rgba(0, 0, 0, 0.72);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.avatar-picker:hover .avatar-picker-label,
+.avatar-picker:focus-visible .avatar-picker-label {
+    opacity: 1;
+}
+
+.avatar-editor-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.72);
+}
+
+.avatar-editor {
+    width: min(100%, 520px);
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg-panel);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+.avatar-editor-head,
+.avatar-editor-actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.avatar-editor-head h3,
+.avatar-editor-head p {
+    margin-top: 0;
+}
+
+.avatar-editor-close {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.avatar-crop-stage {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px auto 10px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+}
+
+.avatar-crop-image {
+    display: block;
+    max-width: 100%;
+    max-height: 52vh;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+.avatar-crop-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+.avatar-crop-box {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+    cursor: move;
+}
+
+.avatar-crop-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+.handle-nw { top: -7px; left: -7px; cursor: nwse-resize; }
+.handle-ne { top: -7px; right: -7px; cursor: nesw-resize; }
+.handle-sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+.handle-se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+
+.avatar-crop-size {
+    margin: 0 0 18px;
+    text-align: center;
+}
+
+.avatar-editor-actions {
+    justify-content: flex-end;
+    align-items: center;
+}
+
+@media (max-width: 560px) {
+    .avatar-editor-backdrop {
+        padding: 12px;
+    }
+
+    .avatar-editor {
+        max-height: calc(100vh - 24px);
+        padding: 16px;
+    }
+}
+
+.settings-head h2 {
+    margin: 0 0 4px;
+}
+
+.settings-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 4px;
+}
+
+@media (max-width: 720px) {
+    .nav-search,
+    .nav-search-input {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .settings-head {
+        flex-wrap: wrap;
+    }
+
+    /* The banner becomes one column: the grade ladder lies down above the play
+       rather than squeezing the score into a corner. */
+    .score-banner-inner {
+        flex-direction: column;
+        padding: 16px;
+    }
+
+    .grade-ladder {
+        flex-direction: row;
+    }
+
+    .score-grade-huge {
+        font-size: 4rem;
+    }
+
+    .score-total {
+        font-size: 2.4rem;
+    }
+
+    .score-metrics {
+        align-items: flex-start;
+        width: 100%;
+    }
+}
+

@@ -89,72 +89,7 @@
                 </form>
             </section>
 
-            <div class="avatar-editor-backdrop" v-if="avatarEditor.open"
-                @click.self="closeAvatarEditor">
-                <section class="avatar-editor" role="dialog" aria-modal="true"
-                    aria-labelledby="avatar-editor-title">
-                    <div class="avatar-editor-head">
-                        <div>
-                            <h3 id="avatar-editor-title">
-                                {{ avatarEditor.target === "badge" ? "Crop badge picture"
-                                    : (avatarEditor.target === "banner" ? "Crop profile banner"
-                                        : "Crop profile picture") }}
-                            </h3>
-                            <p class="muted small">
-                                Drag a region, or move and resize it by its corners.
-                                <template v-if="avatarEditor.target === 'badge'">
-                                    The badge is a wide plate, so the middle of your
-                                    selection is kept at twice as wide as it is tall.
-                                </template>
-                                <template v-else-if="avatarEditor.target === 'banner'">
-                                    The banner is a wide strip, so the middle of your
-                                    selection is kept at four times as wide as it is tall.
-                                </template>
-                            </p>
-                        </div>
-                        <button class="avatar-editor-close" type="button"
-                            @click="closeAvatarEditor" aria-label="Close">&times;</button>
-                    </div>
-
-                    <div ref="cropStage" class="avatar-crop-stage" :style="stageStyle"
-                        @pointerdown="beginSelection" @pointermove="dragSelection"
-                        @pointerup="endSelection" @pointercancel="endSelection">
-                        <img ref="cropImage" class="avatar-crop-image" :style="imageStyle"
-                            :src="avatarEditor.objectUrl" alt="" draggable="false"
-                            @load="onCropImageLoad">
-
-                        <div class="avatar-crop-shade" v-if="avatarEditor.crop.w > 0"
-                            :style="shadeStyle"></div>
-
-                        <div class="avatar-crop-box" v-if="avatarEditor.crop.w > 0"
-                            :style="boxStyle" @pointerdown.stop="grabSelection($event, 'move')">
-                            <span class="avatar-crop-handle handle-nw"
-                                @pointerdown.stop="grabSelection($event, 'nw')"></span>
-                            <span class="avatar-crop-handle handle-ne"
-                                @pointerdown.stop="grabSelection($event, 'ne')"></span>
-                            <span class="avatar-crop-handle handle-sw"
-                                @pointerdown.stop="grabSelection($event, 'sw')"></span>
-                            <span class="avatar-crop-handle handle-se"
-                                @pointerdown.stop="grabSelection($event, 'se')"></span>
-                        </div>
-                    </div>
-
-                    <p class="muted small avatar-crop-size">Selection: {{ cropSizeLabel }}</p>
-
-                    <p class="form-error" v-if="avatarEditor.error">{{ avatarEditor.error }}</p>
-
-                    <div class="avatar-editor-actions">
-                        <button class="button button-quiet" type="button"
-                            @click="resetSelection" :disabled="avatarEditor.saving">Reset</button>
-                        <button class="button button-ghost" type="button"
-                            @click="closeAvatarEditor" :disabled="avatarEditor.saving">Cancel</button>
-                        <button class="button" type="button" @click="saveCrop"
-                            :disabled="avatarEditor.saving || avatarEditor.crop.w < 16">
-                            {{ avatarEditor.saving ? "Saving…" : "Save picture" }}
-                        </button>
-                    </div>
-                </section>
-            </div>
+            <settings-crop-dialog ref="cropDialog" @saved="onCropSaved" @error="onCropError"></settings-crop-dialog>
 
             <section class="card">
                 <h3>Supporter</h3>
@@ -391,100 +326,7 @@
                 </form>
             </section>
 
-            <section class="card">
-                <h3>Two-factor authentication</h3>
-
-                <!-- Already on: the only thing left to offer is taking it off again. -->
-                <template v-if="twoFactor.enabled">
-                    <p class="muted small">
-                        On. Logging in from a computer this account has not been used on before
-                        opens a page in your browser asking for a code from your app; the game
-                        lets you in once you have entered it.
-                    </p>
-
-                    <form class="stack" @submit.prevent="disableTwoFactor">
-                        <label class="field">
-                            <span class="field-label">Current password</span>
-                            <input class="filter-input" type="password"
-                                v-model="twoFactor.current_password"
-                                autocomplete="current-password" required>
-                        </label>
-
-                        <p class="error" v-if="twoFactor.error">{{ twoFactor.error }}</p>
-                        <p class="muted small" v-if="twoFactor.notice">{{ twoFactor.notice }}</p>
-
-                        <button class="button button-danger" type="submit" :disabled="twoFactor.busy">
-                            Turn off
-                        </button>
-                    </form>
-                </template>
-
-                <!-- Being set up: the code is asked for before anything is stored, so an app
-                     that never got the secret cannot lock the account out of the game. -->
-                <template v-else-if="twoFactor.setup">
-                    <p class="muted small">
-                        Scan this with Google Authenticator, Aegis, or any other authenticator
-                        app, then type the six digits it shows to finish.
-                    </p>
-
-                    <div class="totp-setup">
-                        <div class="totp-qr">
-                            <img v-if="qrSource()" :src="qrSource()" alt="Setup QR code"
-                                width="180" height="180">
-                            <p class="muted small" v-else>
-                                The QR code is unavailable. Enter the secret beside it by hand
-                                instead - it is the same thing.
-                            </p>
-                        </div>
-
-                        <div class="totp-manual">
-                            <span class="field-label">Or enter it by hand</span>
-                            <code class="totp-secret">{{ twoFactor.setup.secret_formatted }}</code>
-                            <p class="muted small">
-                                Time based, six digits, thirty seconds. The account name is
-                                {{ info.name }}.
-                            </p>
-                        </div>
-                    </div>
-
-                    <form class="stack" @submit.prevent="confirmTwoFactor">
-                        <label class="field">
-                            <span class="field-label">Code from your app</span>
-                            <input class="filter-input code-input" type="text" v-model="twoFactor.code"
-                                inputmode="numeric" autocomplete="one-time-code" maxlength="7"
-                                placeholder="000000" required>
-                        </label>
-
-                        <p class="error" v-if="twoFactor.error">{{ twoFactor.error }}</p>
-
-                        <div class="row-buttons">
-                            <button class="button" type="submit" :disabled="twoFactor.busy">
-                                Turn on
-                            </button>
-
-                            <button class="button button-ghost" type="button"
-                                :disabled="twoFactor.busy" @click="cancelTwoFactor">
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                </template>
-
-                <template v-else>
-                    <p class="muted small">
-                        Off. With it on, a login from an unfamiliar computer needs a code from
-                        an authenticator app on your phone as well as your password.
-                    </p>
-
-                    <p class="error" v-if="twoFactor.error">{{ twoFactor.error }}</p>
-                    <p class="muted small" v-if="twoFactor.notice">{{ twoFactor.notice }}</p>
-
-                    <button class="button" type="button" :disabled="twoFactor.busy"
-                        @click="startTwoFactor">
-                        Set up
-                    </button>
-                </template>
-            </section>
+            <settings-2fa-card :account-name="info ? info.name : ''"></settings-2fa-card>
 
             <section class="card">
                 <h3>Password</h3>
@@ -616,38 +458,11 @@
                 { label: "Red", value: "#f05252" }
             ],
             email: { email: "", current_password: "" },
-            // Two factor authentication. The secret only lives here while it is being set up;
-            // once confirmed the server keeps it and the browser has no use for it.
-            twoFactor: {
-                enabled: false,
-                busy: false,
-                error: "",
-                notice: "",
-                setup: null,
-                code: "",
-                current_password: ""
-            },
             password: { new_password: "", current_password: "" },
             passwordRepeat: "",
             remove: { current_password: "" },
             deleteName: "",
-            avatarVersion: 0,
-            avatarEditor: {
-                open: false,
-                image: null,
-                objectUrl: "",
-                crop: { x: 0, y: 0, w: 0, h: 0 },
-                stage: { w: 0, h: 0 },
-                mode: "",
-                pointerId: null,
-                originX: 0,
-                originY: 0,
-                startCrop: null,
-                saving: false,
-                error: "",
-                // Which picture the dialog is cropping: "avatar" or "badge".
-                target: "avatar"
-            }
+            avatarVersion: 0
         }),
         computed: {
             avatar() {
@@ -703,59 +518,6 @@
                 return this.backgroundVersion
                     ? this.backgroundPath + "?v=" + this.backgroundVersion
                     : this.backgroundPath;
-            },
-            boxStyle() {
-                const crop = this.avatarEditor.crop;
-                return {
-                    position: "absolute",
-                    boxSizing: "border-box",
-                    left: crop.x + "px",
-                    top: crop.y + "px",
-                    width: crop.w + "px",
-                    height: crop.h + "px"
-                };
-            },
-            shadeStyle() {
-                const crop = this.avatarEditor.crop;
-                // One element dims everything outside the selection.
-                return {
-                    position: "absolute",
-                    inset: "0",
-                    pointerEvents: "none",
-                    clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 " + crop.y + "px, "
-                        + crop.x + "px " + crop.y + "px, "
-                        + crop.x + "px " + (crop.y + crop.h) + "px, "
-                        + (crop.x + crop.w) + "px " + (crop.y + crop.h) + "px, "
-                        + (crop.x + crop.w) + "px " + crop.y + "px, 0 " + crop.y + "px)"
-                };
-            },
-            // Sizing lives inline for the same reason the file input does: a
-            // cached stylesheet must not be able to let the image run off screen.
-            stageStyle() {
-                return {
-                    position: "relative",
-                    display: "block",
-                    width: "fit-content",
-                    maxWidth: "100%",
-                    margin: "16px auto 10px",
-                    overflow: "hidden",
-                    touchAction: "none",
-                    userSelect: "none"
-                };
-            },
-            imageStyle() {
-                return {
-                    display: "block",
-                    maxWidth: "100%",
-                    maxHeight: "52vh",
-                    width: "auto",
-                    height: "auto"
-                };
-            },
-            cropSizeLabel() {
-                const source = this.sourceRect();
-                if (!source) return "none";
-                return source.w + " \u00d7 " + source.h + " px";
             }
         },
         methods: {
@@ -779,251 +541,30 @@
             openEditor(event, target) {
                 const file = event.target.files && event.target.files[0];
                 event.target.value = "";
-                if (!file) return;
-
-                const allowed = ["image/png", "image/jpeg"];
-                if (!allowed.includes(file.type)) {
-                    this.error = "Choose a PNG or JPEG image.";
-                    return;
-                }
-                if (file.size > 12 * 1024 * 1024) {
-                    this.error = "The source image may be at most 12 MB.";
-                    return;
-                }
-
-                // A badge is tiny, so it may come from a much smaller file than an
-                // avatar; a banner is drawn wide and needs a little more to work with.
-                const minSide = target === "badge" ? 16 : (target === "banner" ? 50 : 64);
-
-                const objectUrl = URL.createObjectURL(file);
-                const image = new Image();
-                image.onload = () => {
-                    if (image.naturalWidth < minSide || image.naturalHeight < minSide
-                        || image.naturalWidth > 8192 || image.naturalHeight > 8192
-                        || image.naturalWidth * image.naturalHeight > 40000000) {
-                        URL.revokeObjectURL(objectUrl);
-                        this.error = "Use an image between " + minSide
-                            + "px and 8192px (40 megapixels max).";
-                        return;
-                    }
-
-                    this.avatarEditor.target = target;
-                    this.avatarEditor.image = image;
-                    this.avatarEditor.objectUrl = objectUrl;
-                    this.avatarEditor.crop = { x: 0, y: 0, w: 0, h: 0 };
-                    this.avatarEditor.error = "";
-                    this.avatarEditor.open = true;
-                    this.$nextTick(() => {
-                        this.measureStage();
-                        this.resetSelection();
-                        const close = this.$el.querySelector(".avatar-editor-close");
-                        if (close) close.focus();
-                    });
-                };
-                image.onerror = () => {
-                    URL.revokeObjectURL(objectUrl);
-                    this.error = "That file could not be decoded as an image.";
-                };
-                image.src = objectUrl;
+                if (!file || !this.$refs.cropDialog) return;
+                this.$refs.cropDialog.open(file, target);
             },
-            // The natural size is only known once the file has decoded, so the
-            // first selection is measured when the <img> reports it is loaded.
-            onCropImageLoad() {
-                this.measureStage();
-                this.resetSelection();
+            onCropError(message) {
+                this.error = message || "The image could not be opened.";
             },
-            // The displayed size of the image, which every selection coordinate is in.
-            measureStage() {
-                const image = this.$refs.cropImage;
-                if (!image) return;
-                this.avatarEditor.stage = { w: image.clientWidth, h: image.clientHeight };
-            },
-            // A sensible starting selection: the largest centred square.
-            resetSelection() {
-                this.measureStage();
-                const stage = this.avatarEditor.stage;
-                if (!stage.w || !stage.h) return;
-                const side = Math.min(stage.w, stage.h);
-                this.avatarEditor.crop = {
-                    x: (stage.w - side) / 2,
-                    y: (stage.h - side) / 2,
-                    w: side,
-                    h: side
-                };
-            },
-            stagePoint(event) {
-                const bounds = this.$refs.cropStage.getBoundingClientRect();
-                const stage = this.avatarEditor.stage;
-                return {
-                    x: Math.max(0, Math.min(stage.w, event.clientX - bounds.left)),
-                    y: Math.max(0, Math.min(stage.h, event.clientY - bounds.top))
-                };
-            },
-            // Dragging on the image itself draws a completely new region.
-            beginSelection(event) {
-                this.measureStage();
-                const point = this.stagePoint(event);
-                this.avatarEditor.mode = "draw";
-                this.avatarEditor.pointerId = event.pointerId;
-                this.avatarEditor.originX = point.x;
-                this.avatarEditor.originY = point.y;
-                this.avatarEditor.crop = { x: point.x, y: point.y, w: 0, h: 0 };
-                this.$refs.cropStage.setPointerCapture(event.pointerId);
-            },
-            // Dragging the box moves it; dragging a corner resizes that corner freely.
-            grabSelection(event, mode) {
-                this.measureStage();
-                const point = this.stagePoint(event);
-                this.avatarEditor.mode = mode;
-                this.avatarEditor.pointerId = event.pointerId;
-                this.avatarEditor.originX = point.x;
-                this.avatarEditor.originY = point.y;
-                this.avatarEditor.startCrop = Object.assign({}, this.avatarEditor.crop);
-                this.$refs.cropStage.setPointerCapture(event.pointerId);
-            },
-            dragSelection(event) {
-                const editor = this.avatarEditor;
-                if (!editor.mode || event.pointerId !== editor.pointerId) return;
-
-                const point = this.stagePoint(event);
-                const stage = editor.stage;
-
-                if (editor.mode === "draw") {
-                    editor.crop = {
-                        x: Math.min(editor.originX, point.x),
-                        y: Math.min(editor.originY, point.y),
-                        w: Math.abs(point.x - editor.originX),
-                        h: Math.abs(point.y - editor.originY)
-                    };
-                    return;
-                }
-
-                const start = editor.startCrop;
-                if (!start) return;
-
-                if (editor.mode === "move") {
-                    editor.crop = {
-                        x: Math.max(0, Math.min(stage.w - start.w,
-                            start.x + (point.x - editor.originX))),
-                        y: Math.max(0, Math.min(stage.h - start.h,
-                            start.y + (point.y - editor.originY))),
-                        w: start.w,
-                        h: start.h
-                    };
-                    return;
-                }
-
-                const left = editor.mode.includes("w") ? point.x : start.x;
-                const top = editor.mode.includes("n") ? point.y : start.y;
-                const right = editor.mode.includes("e") ? point.x : start.x + start.w;
-                const bottom = editor.mode.includes("s") ? point.y : start.y + start.h;
-
-                editor.crop = {
-                    x: Math.min(left, right),
-                    y: Math.min(top, bottom),
-                    w: Math.abs(right - left),
-                    h: Math.abs(bottom - top)
-                };
-            },
-            endSelection(event) {
-                if (event.pointerId !== this.avatarEditor.pointerId) return;
-                this.avatarEditor.mode = "";
-                this.avatarEditor.pointerId = null;
-                this.avatarEditor.startCrop = null;
-
-                // A stray click rather than a drag leaves the previous region alone.
-                if (this.avatarEditor.crop.w < 16 || this.avatarEditor.crop.h < 16) {
-                    this.resetSelection();
-                }
-            },
-            // The selection translated back into pixels of the original file.
-            sourceRect() {
-                const editor = this.avatarEditor;
-                const image = editor.image;
-                if (!image || !editor.stage.w || !editor.stage.h || editor.crop.w < 16) return null;
-
-                const scaleX = image.naturalWidth / editor.stage.w;
-                const scaleY = image.naturalHeight / editor.stage.h;
-
-                return {
-                    x: Math.round(editor.crop.x * scaleX),
-                    y: Math.round(editor.crop.y * scaleY),
-                    w: Math.max(1, Math.round(editor.crop.w * scaleX)),
-                    h: Math.max(1, Math.round(editor.crop.h * scaleY))
-                };
-            },
-            // The dialog is shared, so its button asks the target where to post.
-            saveCrop() {
-                if (this.avatarEditor.target === "badge") return this.saveBadgeCrop();
-                if (this.avatarEditor.target === "banner") return this.saveBannerCrop();
-
-                return this.saveAvatar();
-            },
-            async saveAvatar() {
-                const source = this.sourceRect();
-                if (this.avatarEditor.saving || !source) return;
-                this.avatarEditor.saving = true;
-                this.avatarEditor.error = "";
-
-                try {
-                    // Downscaled to at most 512px on the long edge, keeping the
-                    // exact region and proportions the player selected.
-                    const longest = Math.max(source.w, source.h);
-                    const factor = longest > 512 ? 512 / longest : 1;
-                    const canvas = document.createElement("canvas");
-                    canvas.width = Math.max(1, Math.round(source.w * factor));
-                    canvas.height = Math.max(1, Math.round(source.h * factor));
-
-                    const context = canvas.getContext("2d");
-                    context.imageSmoothingEnabled = true;
-                    context.imageSmoothingQuality = "high";
-                    context.drawImage(this.avatarEditor.image,
-                        source.x, source.y, source.w, source.h,
-                        0, 0, canvas.width, canvas.height);
-
-                    const blob = await new Promise((resolve, reject) => {
-                        canvas.toBlob(value => value ? resolve(value)
-                            : reject(new Error("Could not prepare the image.")), "image/png");
-                    });
-
-                    if (blob.size > 4 * 1024 * 1024) {
-                        throw new Error("The cropped image is too large. Try another photo.");
-                    }
-
-                    const response = await fetch("/account/avatar", {
-                        method: "POST",
-                        headers: { "Accept": "application/json", "Content-Type": "image/png" },
-                        credentials: "same-origin",
-                        body: blob
-                    });
-                    let answer = null;
-                    try { answer = await response.json(); } catch (ignored) {}
-
-                    if (!response.ok) {
-                        throw new Error((answer && answer.status) || "The avatar could not be saved.");
-                    }
-
+            onCropSaved(payload) {
+                this.error = "";
+                if (!payload) return;
+                if (payload.target === "badge") {
+                    this.badgeIcon = payload.path || this.badgeIcon;
+                    this.badgeVersion = Date.now();
+                    if (this.info) this.info.custom_badge_icon = this.badgeIcon;
+                    this.notice = this.badgeName
+                        ? "Picture uploaded."
+                        : "Picture uploaded. Give the badge a name and save it.";
+                } else if (payload.target === "banner") {
+                    this.bannerPath = payload.path || this.bannerPath;
+                    this.bannerVersion = Date.now();
+                    if (this.info) this.info.custom_banner = this.bannerPath;
+                    this.notice = "Banner uploaded.";
+                } else {
                     this.avatarVersion = Date.now();
                     this.notice = "Profile picture saved.";
-                    this.error = "";
-                    this.closeAvatarEditor();
-                } catch (e) {
-                    this.avatarEditor.error = e.message || "The avatar could not be saved.";
-                } finally {
-                    this.avatarEditor.saving = false;
-                }
-            },
-            closeAvatarEditor() {
-                if (this.avatarEditor.saving) return;
-                this.avatarEditor.open = false;
-                this.avatarEditor.image = null;
-                this.avatarEditor.mode = "";
-                this.avatarEditor.pointerId = null;
-                this.avatarEditor.crop = { x: 0, y: 0, w: 0, h: 0 };
-                this.avatarEditor.target = "avatar";
-                if (this.avatarEditor.objectUrl) {
-                    URL.revokeObjectURL(this.avatarEditor.objectUrl);
-                    this.avatarEditor.objectUrl = "";
                 }
             },
             async load() {
@@ -1121,136 +662,8 @@
              * and re-encodes it again, so this is only about not sending a 12
              * megapixel photo to have it shown at 16 pixels.
              */
-            async saveBadgeCrop() {
-                const source = this.sourceRect();
-
-                if (this.avatarEditor.saving || !source) return;
-
-                this.avatarEditor.saving = true;
-                this.avatarEditor.error = "";
-                this.badgeUploading = true;
-
-                try {
-                    // A badge is a wide plate, so the selection is centre-cropped
-                    // to 2:1 - the very shape the profile draws it in, which keeps
-                    // the picture from being letterboxed or squashed there.
-                    const cropW = Math.min(source.w, source.h * 2);
-                    const cropH = Math.max(1, Math.round(cropW / 2));
-                    const factor = cropW > 192 ? 192 / cropW : 1;
-                    const canvas = document.createElement("canvas");
-                    canvas.width = Math.max(1, Math.round(cropW * factor));
-                    canvas.height = Math.max(1, Math.round(cropH * factor));
-
-                    const context = canvas.getContext("2d");
-                    context.imageSmoothingEnabled = true;
-                    context.imageSmoothingQuality = "high";
-                    context.drawImage(this.avatarEditor.image,
-                        source.x + (source.w - cropW) / 2, source.y + (source.h - cropH) / 2,
-                        cropW, cropH, 0, 0, canvas.width, canvas.height);
-
-                    const blob = await new Promise((resolve, reject) => {
-                        canvas.toBlob(value => value ? resolve(value)
-                            : reject(new Error("Could not prepare the image.")), "image/png");
-                    });
-
-                    const response = await fetch("/account/badge-icon", {
-                        method: "POST",
-                        headers: { "Accept": "application/json", "Content-Type": "image/png" },
-                        credentials: "same-origin",
-                        body: blob
-                    });
-
-                    let answer = null;
-                    try { answer = await response.json(); } catch (ignored) {}
-
-                    if (!response.ok) {
-                        throw new Error((answer && (answer.status || answer.error_description))
-                            || "The picture could not be uploaded.");
-                    }
-
-                    this.badgeIcon = (answer && answer.custom_badge_icon) || this.badgeIcon;
-                    this.badgeVersion = Date.now();
-                    this.info.custom_badge_icon = this.badgeIcon;
-
-                    this.notice = this.badgeName
-                        ? "Picture uploaded."
-                        : "Picture uploaded. Give the badge a name and save it.";
-                    this.error = "";
-                    this.closeAvatarEditor();
-                } catch (e) {
-                    this.avatarEditor.error = e.message || "The picture could not be uploaded.";
-                } finally {
-                    this.avatarEditor.saving = false;
-                    this.badgeUploading = false;
-                }
-            },
             chooseBanner() {
                 this.$refs.bannerInput.click();
-            },
-            /**
-             * Posts the selected region as the profile banner. Cropped to the wide
-             * strip a cover is drawn in, and scaled down, so the browser is not
-             * asked to upload a photo at full size for a 1600px wide band.
-             */
-            async saveBannerCrop() {
-                const source = this.sourceRect();
-
-                if (this.avatarEditor.saving || !source) return;
-
-                this.avatarEditor.saving = true;
-                this.avatarEditor.error = "";
-                this.bannerUploading = true;
-
-                try {
-                    // 4:1, the shape the profile draws the cover in, taken from the
-                    // middle of the selection so nothing is squashed.
-                    const cropW = Math.min(source.w, source.h * 4);
-                    const cropH = Math.max(1, Math.round(cropW / 4));
-                    const factor = cropW > 1600 ? 1600 / cropW : 1;
-                    const canvas = document.createElement("canvas");
-                    canvas.width = Math.max(1, Math.round(cropW * factor));
-                    canvas.height = Math.max(1, Math.round(cropH * factor));
-
-                    const context = canvas.getContext("2d");
-                    context.imageSmoothingEnabled = true;
-                    context.imageSmoothingQuality = "high";
-                    context.drawImage(this.avatarEditor.image,
-                        source.x + (source.w - cropW) / 2, source.y + (source.h - cropH) / 2,
-                        cropW, cropH, 0, 0, canvas.width, canvas.height);
-
-                    const blob = await new Promise((resolve, reject) => {
-                        canvas.toBlob(value => value ? resolve(value)
-                            : reject(new Error("Could not prepare the image.")), "image/png");
-                    });
-
-                    const response = await fetch("/account/banner", {
-                        method: "POST",
-                        headers: { "Accept": "application/json", "Content-Type": "image/png" },
-                        credentials: "same-origin",
-                        body: blob
-                    });
-
-                    let answer = null;
-                    try { answer = await response.json(); } catch (ignored) {}
-
-                    if (!response.ok) {
-                        throw new Error((answer && (answer.status || answer.error_description))
-                            || "The banner could not be uploaded.");
-                    }
-
-                    this.bannerPath = (answer && answer.custom_banner) || this.bannerPath;
-                    this.bannerVersion = Date.now();
-                    this.info.custom_banner = this.bannerPath;
-
-                    this.notice = "Banner uploaded.";
-                    this.error = "";
-                    this.closeAvatarEditor();
-                } catch (e) {
-                    this.avatarEditor.error = e.message || "The banner could not be uploaded.";
-                } finally {
-                    this.avatarEditor.saving = false;
-                    this.bannerUploading = false;
-                }
             },
             chooseBackground() {
                 this.$refs.backgroundInput.click();
@@ -1581,106 +994,6 @@
              * has expired is already reported by the card above, and this section simply shows
              * its "off" state rather than a second copy of the same complaint.
              */
-            async loadTwoFactor() {
-                try {
-                    const answer = await this.session("GET", "/account/2fa");
-
-                    this.twoFactor.enabled = !!(answer && answer.enabled);
-                } catch (e) {
-                    this.twoFactor.enabled = false;
-                }
-            },
-            /**
-             * Asks for a secret to scan. Nothing changes on the account yet - the secret waits
-             * on the server until a code proves the app really has it.
-             */
-            async startTwoFactor() {
-                if (this.twoFactor.busy) return;
-
-                this.twoFactor.busy = true;
-                this.twoFactor.error = "";
-                this.twoFactor.notice = "";
-
-                try {
-                    const answer = await this.session("POST", "/account/2fa", { action: "setup" });
-
-                    this.twoFactor.setup = (answer && answer.body) || null;
-                    this.twoFactor.code = "";
-                } catch (e) {
-                    this.twoFactor.error = e.message;
-                } finally {
-                    this.twoFactor.busy = false;
-                }
-            },
-            /**
-             * The QR code as an image source.
-             *
-             * The picture itself is drawn by the server and arrives as SVG markup, so there is
-             * nothing to fetch and nothing to compute here - it is wrapped in a data URI and
-             * handed to an <img>. Inlined rather than dropped into the document as markup so the
-             * browser treats it as an image and not as part of the page.
-             */
-            qrSource() {
-                const svg = this.twoFactor.setup && this.twoFactor.setup.qr_svg;
-
-                if (!svg) return "";
-
-                return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-            },
-            /** Drops a setup that was never confirmed; the server forgets it on its own too. */
-            cancelTwoFactor() {
-                this.twoFactor.setup = null;
-                this.twoFactor.code = "";
-                this.twoFactor.error = "";
-            },
-            async confirmTwoFactor() {
-                if (this.twoFactor.busy) return;
-
-                const code = this.twoFactor.code.replace(/[^0-9]/g, "");
-
-                if (code.length !== 6) {
-                    this.twoFactor.error = "The code is six digits.";
-                    return;
-                }
-
-                this.twoFactor.busy = true;
-                this.twoFactor.error = "";
-
-                try {
-                    await this.session("POST", "/account/2fa", { action: "enable", code: code });
-
-                    // The secret has no business staying in a browser tab once it is in the app.
-                    this.twoFactor.setup = null;
-                    this.twoFactor.code = "";
-                    this.twoFactor.enabled = true;
-                    this.twoFactor.notice = "Two-factor authentication is on.";
-                } catch (e) {
-                    this.twoFactor.error = e.message;
-                } finally {
-                    this.twoFactor.busy = false;
-                }
-            },
-            async disableTwoFactor() {
-                if (this.twoFactor.busy) return;
-
-                this.twoFactor.busy = true;
-                this.twoFactor.error = "";
-
-                try {
-                    await this.session("POST", "/account/2fa", {
-                        action: "disable",
-                        current_password: this.twoFactor.current_password
-                    });
-
-                    this.twoFactor.enabled = false;
-                    this.twoFactor.current_password = "";
-                    this.twoFactor.notice = "Two-factor authentication is off.";
-                } catch (e) {
-                    this.twoFactor.error = e.message;
-                } finally {
-                    this.twoFactor.busy = false;
-                }
-            },
             async changePassword() {
                 if (this.password.new_password !== this.passwordRepeat) {
                     this.error = "The two new passwords are not the same.";
@@ -1706,24 +1019,6 @@
         created() {
             this.setTitle("Settings");
             this.load();
-            this.loadTwoFactor();
-        },
-        mounted() {
-            // Escape and a window resize both have to reach the dialog, and
-            // neither of them is delivered to an element that is not focused.
-            this.onEditorKey = event => {
-                if (event.key === "Escape" && this.avatarEditor.open) this.closeAvatarEditor();
-            };
-            this.onEditorResize = () => {
-                if (this.avatarEditor.open) this.resetSelection();
-            };
-            document.addEventListener("keydown", this.onEditorKey);
-            window.addEventListener("resize", this.onEditorResize);
-        },
-        beforeUnmount() {
-            document.removeEventListener("keydown", this.onEditorKey);
-            window.removeEventListener("resize", this.onEditorResize);
-            if (this.avatarEditor.objectUrl) URL.revokeObjectURL(this.avatarEditor.objectUrl);
         }
     });
 </script>

@@ -446,6 +446,15 @@ public final class KonekoVue {
 
         StringBuilder builder = new StringBuilder();
         appendFile(builder, targetFile);
+
+        // Include view-scoped subcomponents (views/<componentName>/*.vue) only for this view.
+        String subPrefix = "views/" + componentName + "/";
+        for (String file : componentFiles()) {
+            if (file.startsWith(subPrefix)) {
+                appendFile(builder, file);
+            }
+        }
+
         String result = builder.toString();
 
         if (!devMode) {
