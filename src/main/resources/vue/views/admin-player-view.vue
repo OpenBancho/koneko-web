@@ -10,7 +10,7 @@
         </section>
 
         <template v-else>
-            <!-- Shown after lifting a restriction that the anti-cheat still enforces: the lift went through, but the
+            <!-- Shown after lifting a restriction that a plugin still acts on: the lift went through, but the
                  player's scores are still not accepted, and this says what to do about it. -->
             <section class="card" v-if="notice">
                 <p class="small">{{ notice }}</p>
@@ -137,58 +137,8 @@
                 </div>
             </section>
 
-            <!-- What the anti-cheat says about this account. Only shown to staff who may vouch: the anti-cheat flags a
-                 player on its own, and lifting a restriction here does not bring the player's scores back while it is active. -->
-            <section class="card" v-if="can('vouch') && anticheat">
-                <h3>Anti-cheat</h3>
-
-                <p class="muted" v-if="anticheat.configured === false">
-                    The anti-cheat is not configured on this server.
-                </p>
-
-                <p class="admin-dialog-error" v-else-if="anticheat.error">{{ anticheat.error }}</p>
-
-                <template v-else>
-                    <p class="admin-action-row">
-                        <span class="admin-badge is-bad" v-if="anticheat.restricted && !anticheat.vouchable">
-                            restricted by OpenWatcher (confirmed)
-                        </span>
-                        <span class="admin-badge is-warn" v-else-if="anticheat.restricted">
-                            flagged by an automatic rule
-                        </span>
-                        <span class="admin-badge is-good" v-else>no restriction from the anti-cheat</span>
-
-                        <span class="admin-badge is-good" v-if="anticheat.vouched">vouched for by this server</span>
-                    </p>
-
-                    <p class="small" v-if="anticheat.restricted && !anticheat.vouchable">
-                        This restriction is confirmed by OpenWatcher, so it cannot be vouched for. The player has to
-                        contact OpenWatcher support. Lifting the restriction on this server does not let them submit scores.
-                    </p>
-
-                    <p class="small" v-else-if="anticheat.restricted && !anticheat.vouched">
-                        An automatic rule flagged this player and their scores are not accepted. If you have looked at
-                        their play and trust them, you can vouch for them on this server. The anti-cheat still checks their
-                        game client on every score, and any new detection ends the vouch.
-                    </p>
-
-                    <p class="small" v-if="anticheat.vouched && anticheat.vouch">
-                        <strong>{{ anticheat.vouch.issued_by }}</strong> vouched
-                        {{ fmtRelative(anticheat.vouch.issued_at) }}: {{ anticheat.vouch.reason }}
-                    </p>
-
-                    <div class="admin-action-row">
-                        <button class="button button-small" v-if="anticheat.vouchable && !anticheat.vouched"
-                            @click="act('anticheat-vouch')">Vouch for this player</button>
-                        <button class="button button-small button-ghost" v-if="anticheat.vouched"
-                            @click="act('anticheat-vouch-revoke')">End the vouch</button>
-                    </div>
-
-                    <p class="muted small" v-if="anticheat.vouch_slots">
-                        {{ anticheat.vouch_slots.used }} of {{ anticheat.vouch_slots.max }} vouches in use on this server.
-                    </p>
-                </template>
-            </section>
+            <koneko-slot name="admin.player"
+                :context="{ userId: userId, player: player, can: can, reload: reload }"></koneko-slot>
 
             <!-- Play history sits above the action log on purpose: how much someone
                  has actually played is the context that decides whether a
@@ -296,9 +246,7 @@
             // second list is only fetched when the caller may change membership.
             groups: [],
             allGroups: [],
-            // What the anti-cheat says about the account (null until asked), and the note shown after lifting a
-            // restriction that it still enforces.
-            anticheat: null,
+            // What a plugin had to say after a restriction was lifted.
             notice: "",
             dialog: null,
             dialogBusy: false,
@@ -338,14 +286,6 @@
 
                     this.setTitle(this.player.name || "Player");
 
-                    if (this.can("vouch")) {
-                        try {
-                            this.anticheat = await this.session("GET", "/admin/api/anticheat-status?user_id=" + this.userId);
-                        } catch (e) {
-                            this.anticheat = { error: e.message || "The anti-cheat could not be asked." };
-                        }
-                    }
-
                     // The groups dialog needs every group that exists, not only
                     // the account's own. Fetched with the page rather than on
                     // click, so the dialog opens instantly.
@@ -363,14 +303,11 @@
                     this.loading = false;
                 }
             },
+            reload() {
+                this.loading = true;
+                return this.load();
+            },
             act(action) {
-                // Vouching is only possible with the terms in front of the person: no terms, no vouch.
-                if (action === "anticheat-vouch" && !(this.anticheat && this.anticheat.terms && this.anticheat.terms.items)) {
-                    this.notice = "The anti-cheat did not send the terms of vouching, so vouching is not possible right now. "
-                        + "The anti-cheat server probably needs to be updated.";
-                    return;
-                }
-
                 this.dialogError = "";
                 this.dialog = Object.assign({ action: action }, this.spec(action));
             },
@@ -421,47 +358,6 @@
                     return {
                         title: "Unrestrict " + who,
                         confirm: "Unrestrict",
-                        fields: [reason(false)]
-                    };
-                }
-
-                if (action === "anticheat-vouch") {
-                    // The terms come from the anti-cheat, which also checks that they were accepted: this dialog only shows them
-                    // and asks for the word. (act() has already made sure they are here.)
-                    const terms = this.anticheat.terms;
-
-                    return {
-                        title: "Vouch for " + who,
-                        text: "This server tells the anti-cheat that it trusts this player. Their scores are accepted again here "
-                            + "(only here), the game client is still checked on every score, and any new detection ends the vouch.",
-                        notice: { title: terms.title, items: terms.items, note: terms.note },
-                        confirm: "I accept, vouch",
-                        danger: true,
-                        fields: [
-                            {
-                                key: "reason",
-                                label: "Why do you trust them?",
-                                type: "textarea",
-                                required: true,
-                                hint: "At least 5 characters. Kept in the staff history and shown to OpenWatcher."
-                            },
-                            {
-                                key: "agreement",
-                                label: "Type " + terms.confirm_word + " to accept everything above",
-                                placeholder: terms.confirm_word,
-                                required: true,
-                                expect: terms.confirm_word,
-                                hint: "Your name, this answer and the version of these terms are recorded with the vouch."
-                            }
-                        ]
-                    };
-                }
-
-                if (action === "anticheat-vouch-revoke") {
-                    return {
-                        title: "End the vouch for " + who,
-                        confirm: "End the vouch",
-                        danger: true,
                         fields: [reason(false)]
                     };
                 }
@@ -644,11 +540,6 @@
 
                 const body = Object.assign({ user_id: this.userId }, values);
 
-                // Which version of the terms the person was shown: the anti-cheat refuses a vouch made on an older text.
-                if (this.dialog.action === "anticheat-vouch") {
-                    body.terms_version = Number(this.anticheat.terms.version) || 0;
-                }
-
                 if (body.mode !== undefined) body.mode = Number(body.mode);
                 if (body.expires_in_hours !== undefined) {
                     body.expires_in_hours = Number(body.expires_in_hours);
@@ -672,7 +563,7 @@
 
                     this.dialog = null;
 
-                    // Lifting a restriction the anti-cheat still enforces is allowed, but the staff member is told what it means.
+                    // A plugin may still act on the account, and the staff member is told.
                     if (action === "unrestrict" && answer && answer.body && answer.body.notice) {
                         this.notice = answer.body.notice;
                     }
@@ -690,8 +581,7 @@
 
                     // The history has just gained a line, so the page is reloaded
                     // rather than patched: the new line is the point.
-                    this.loading = true;
-                    await this.load();
+                    await this.reload();
                 } catch (e) {
                     this.dialogError = e.message || "That could not be done.";
                 } finally {
