@@ -27,5 +27,6 @@ java -Xms256m -Xmx512m -jar build\libs\koneko-web-shaded.jar
 - **CSS cascade order:** `koneko.css` was split contiguously (byte-for-byte identical) into `koneko-base.css`, `koneko-pages.css`, `koneko-settings.css`, `koneko-admin.css`, `koneko-features.css`, and `koneko-responsive.css`. Keep that exact `<link>` order in `layout.html` and `preview-diffs.html`. `koneko.css` remains as an `@import` compatibility shim.
 - **Spectate scripts:** loaded sequentially in `spectate-view.vue`: `spectate-map.js` → `spectate-skin.js` → `spectate-render.js` → `spectate-player.js` (sharing `window.__konekoSpectate`, exposing `window.KonekoSpectate`).
 - **Plugins & Themes:**
-  - `plugin/PluginService.java` loads PF4J `.jar` plugins from `plugins/` before `Javalin.create(...)`.
+  - `plugin/PluginService.java` loads PF4J `.jar` plugins from `PLUGINS_DIR` (shared with bancho.jar and lazer.jar) before `Javalin.create(...)`. `PluginFolder` exists in all three servers; keep the copies the same.
+  - `marketplace/` installs signed plugins and themes from `MARKETPLACE_URL` (`/admin/marketplace`, developers with 2FA only). Only koneko-web writes `state.json`.
   - `theme/ThemeService.java` + `ThemeSecurity.java` fetch remote JSON theme catalogs from `THEME_SOURCE_HOSTS` (HTTPS except `localhost`/`127.0.0.1`, redirects refused, max 2 MB, SHA approval).
