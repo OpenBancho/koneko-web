@@ -27,6 +27,11 @@ FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN mkdir -p logs plugins data .config
 
 COPY --from=build /app/build/libs/koneko-web-shaded.jar ./koneko-web.jar

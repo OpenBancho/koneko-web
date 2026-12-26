@@ -12,6 +12,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 
 import org.slf4j.Logger;
@@ -47,6 +49,8 @@ public final class AudioRoutes {
             .build();
 
     private static final Semaphore UPSTREAM = new Semaphore(4);
+
+    private static final ExecutorService WORKERS = Executors.newVirtualThreadPerTaskExecutor();
 
     private static final Map<String, CompletableFuture<Path>> INFLIGHT = new ConcurrentHashMap<>();
 
@@ -85,10 +89,20 @@ public final class AudioRoutes {
                     return;
                 }
 
-                Path made = INFLIGHT.computeIfAbsent(setId, k ->
-                        CompletableFuture.supplyAsync(() -> produce(setId, target))).join();
-
-                INFLIGHT.remove(setId);
+                CompletableFuture<Path> future = INFLIGHT.computeIfAbsent(setId, k -> {
+                    CompletableFuture<Path> created = new CompletableFuture<>();
+                    WORKERS.execute(() -> {
+                        try {
+                            created.complete(produce(setId, target));
+                        } catch (Throwable t) {
+                            created.completeExceptionally(t);
+                        } finally {
+                            INFLIGHT.remove(k, created);
+                        }
+                    });
+                    return created;
+                });
+                Path made = future.join();
 
                 if (made == null) {
                     MISSING.put(setId, System.currentTimeMillis());

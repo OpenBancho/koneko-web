@@ -139,7 +139,14 @@ public final class FastCache {
         ENTRIES.entrySet().removeIf(entry -> entry.getValue().storedAt() < cutoff);
 
         if (ENTRIES.size() >= MAX_ENTRIES) {
-            ENTRIES.clear();
+            // Evict the oldest 25% rather than wiping the entire cache at once.
+            int toDrop = Math.max(1, MAX_ENTRIES / 4);
+            ENTRIES.entrySet().stream()
+                    .sorted(java.util.Comparator.comparingLong(e -> e.getValue().storedAt()))
+                    .limit(toDrop)
+                    .map(Map.Entry::getKey)
+                    .toList()
+                    .forEach(ENTRIES::remove);
         }
     }
 }

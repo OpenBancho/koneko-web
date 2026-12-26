@@ -18,6 +18,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 
 import javax.imageio.IIOImage;
@@ -69,6 +71,8 @@ public final class ImageRoutes {
     /** The CDN is asked by a few covers at once, never by a whole page of them. */
     private static final Semaphore UPSTREAM = new Semaphore(4);
 
+    private static final ExecutorService WORKERS = Executors.newVirtualThreadPerTaskExecutor();
+
     /** Covers being produced right now, so two visitors of one page do not fetch and encode it twice. */
     private static final Map<String, CompletableFuture<Path>> INFLIGHT = new ConcurrentHashMap<>();
 
@@ -110,10 +114,20 @@ public final class ImageRoutes {
                     return;
                 }
 
-                Path made = INFLIGHT.computeIfAbsent(key, k ->
-                        CompletableFuture.supplyAsync(() -> produce(setId, size, target))).join();
-
-                INFLIGHT.remove(key);
+                CompletableFuture<Path> future = INFLIGHT.computeIfAbsent(key, k -> {
+                    CompletableFuture<Path> created = new CompletableFuture<>();
+                    WORKERS.execute(() -> {
+                        try {
+                            created.complete(produce(setId, size, target));
+                        } catch (Throwable t) {
+                            created.completeExceptionally(t);
+                        } finally {
+                            INFLIGHT.remove(k, created);
+                        }
+                    });
+                    return created;
+                });
+                Path made = future.join();
 
                 if (made == null) {
                     MISSING.put(key, System.currentTimeMillis());

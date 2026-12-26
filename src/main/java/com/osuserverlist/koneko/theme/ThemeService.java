@@ -276,7 +276,7 @@ public final class ThemeService {
             // Validated before anything is stored, so a theme with unusable CSS fails here
             // with a message rather than on every page afterwards.
             Map<String, Object> sanitised = sanitise(target);
-            String fingerprint = fingerprintOf(target);
+            String fingerprint = fingerprintOf(sanitised);
             boolean carriesJs = sanitised.get("custom_js") != null;
             boolean jsApproved = carriesJs && jsConsent;
 
@@ -314,7 +314,7 @@ public final class ThemeService {
             State current = STATE.get();
 
             Map<String, Object> sanitised = sanitise(theme);
-            String fingerprint = fingerprintOf(theme);
+            String fingerprint = fingerprintOf(sanitised);
             boolean carriesJs = sanitised.get("custom_js") != null;
 
             STATE.set(new State(true, current.sourceUrl(), themeId, sanitised, fingerprint,
@@ -618,8 +618,15 @@ public final class ThemeService {
             data.put("cachedThemes", state.availableThemes());
             data.put("lastFetched", state.lastFetched());
 
-            Files.writeString(CONFIG_PATH,
+            Path tmp = CONFIG_PATH.resolveSibling(CONFIG_PATH.getFileName() + ".tmp");
+            Files.writeString(tmp,
                     MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(data));
+            try {
+                Files.move(tmp, CONFIG_PATH, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(tmp, CONFIG_PATH, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
 
             // A successful write clears a previous failure. Done here rather than left to the
             // callers so that the banner cannot outlive the problem it describes if a future

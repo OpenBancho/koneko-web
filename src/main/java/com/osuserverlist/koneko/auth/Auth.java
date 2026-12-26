@@ -44,17 +44,27 @@ public final class Auth {
             return session;
         }
 
-        try {
-            TokenPair refreshed = App.api.refresh(session.getTokens().getRefreshToken());
-            session.setTokens(refreshed);
-            return session;
-        } catch (ApiException e) {
-            // The chain is gone (expired, revoked, or replayed): the only
-            // correct answer is to log the browser out rather than keep a
-            // session around that can no longer call anything.
-            logger.info("Dropping the session of <{}>: {}", session.getUsername(), e.getMessage());
-            destroy(ctx);
-            return null;
+        // Serialize refresh per session so parallel requests never trigger rotating-token replay revocation.
+        synchronized (session) {
+            if (!session.getTokens().needsRefresh()) {
+                return session;
+            }
+
+            try {
+                TokenPair refreshed = App.api.refresh(session.getTokens().getRefreshToken());
+                session.setTokens(refreshed);
+                return session;
+            } catch (ApiException e) {
+                int status = e.getStatus();
+                if (status == 400 || status == 401 || status == 403) {
+                    // The chain is gone (expired, revoked, or replayed): log the browser out.
+                    logger.info("Dropping the session of <{}>: {}", session.getUsername(), e.getMessage());
+                    destroy(ctx);
+                    return null;
+                }
+                logger.warn("Transient refresh failure for <{}> (HTTP {}): {}", session.getUsername(), status, e.getMessage());
+                return session;
+            }
         }
     }
 

@@ -55,6 +55,11 @@
         return ALLOWED.some(function (pattern) { return pattern.test(url.pathname); });
     }
 
+    // Do not intercept popstate/links on non-Turbo SPA pages like /admin/*.
+    if (!eligible(new URL(window.location.href))) {
+        return;
+    }
+
     function load(url) {
         var key = url.pathname + url.search;
         var hit = pages.get(key);

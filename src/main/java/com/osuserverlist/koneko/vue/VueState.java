@@ -33,9 +33,11 @@ public final class VueState {
     public static Map<String, Object> of(Context ctx) {
         Map<String, Object> state = new LinkedHashMap<>();
 
+        UserSession session = Auth.current(ctx);
+
         state.put("site", site());
         state.put("domain", App.env.getDomain());
-        state.put("user", user(ctx));
+        state.put("user", user(session));
         state.put("fastload", fastload());
         state.put("registration", registration());
 
@@ -45,8 +47,6 @@ public final class VueState {
 
         // What the plugins contribute to every page: their slots, their
         // navigation entries and their own state keys.
-        UserSession session = Auth.current(ctx);
-
         PluginUser user = session == null ? null : new PluginUser(session.getUserId(),
                 session.getUsername(), session.getPrivileges(), null);
 
@@ -122,7 +122,10 @@ public final class VueState {
 
     /** The logged in player, or null. Never the tokens. */
     public static Map<String, Object> user(Context ctx) {
-        UserSession session = Auth.current(ctx);
+        return user(Auth.current(ctx));
+    }
+
+    private static Map<String, Object> user(UserSession session) {
 
         if (session == null) {
             return null;

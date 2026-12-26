@@ -334,6 +334,7 @@ public final class SpectateRoutes {
         final String source;
         final String url;
         volatile InputStream body;
+        volatile Thread runner;
         volatile boolean stopped;
 
         Upstream(Relay relay, String source, String base) {
@@ -344,6 +345,10 @@ public final class SpectateRoutes {
 
         void stop() {
             stopped = true;
+            Thread t = runner;
+            if (t != null) {
+                t.interrupt();
+            }
             InputStream in = body;
 
             if (in != null) {
@@ -357,6 +362,7 @@ public final class SpectateRoutes {
 
         @Override
         public void run() {
+            runner = Thread.currentThread();
             long backoff = 1000;
 
             while (!stopped) {
@@ -367,14 +373,15 @@ public final class SpectateRoutes {
                             .header("Accept", "text/event-stream").GET().build(),
                             HttpResponse.BodyHandlers.ofInputStream());
 
-                    body = r.body();
+                    try (InputStream in = r.body()) {
+                        body = in;
 
-                    if (r.statusCode() != 200) {
-                        r.body().close();
-                        throw new IOException("answered " + r.statusCode());
+                        if (r.statusCode() != 200) {
+                            throw new IOException("answered " + r.statusCode());
+                        }
+
+                        read(in);
                     }
-
-                    read(r.body());
                 } catch (Exception e) {
                     if (!stopped) {
                         logger.debug("Spectate upstream {} for {} dropped: {}", source, relay.userId, e.getMessage());
@@ -399,10 +406,10 @@ public final class SpectateRoutes {
         }
 
         private void read(InputStream in) throws IOException {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            String event = "message";
-            StringBuilder data = new StringBuilder();
-            String line;
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                String event = "message";
+                StringBuilder data = new StringBuilder();
+                String line;
 
             while (!stopped && (line = reader.readLine()) != null) {
                 if (line.isEmpty()) {
@@ -422,6 +429,7 @@ public final class SpectateRoutes {
                     data.append(line.substring(5).stripLeading());
                 }
                 // comments (":ping") and ids are not passed on; the relay pings the browsers itself
+            }
             }
         }
     }
@@ -590,9 +598,13 @@ public final class SpectateRoutes {
         try {
             String type = Files.readString(target.resolveSibling(target.getFileName() + ".type")).strip();
 
-            // only the types bancho.jar sends; nothing else is passed to the browser
-            if (type.matches("(audio|image)/[a-z0-9.+-]+")) {
-                return type;
+            // Restrict to safe raster/audio types so SVG scripts cannot be served same-origin.
+            String base = type.split(";", 2)[0].strip().toLowerCase(java.util.Locale.ROOT);
+            if (java.util.Set.of(
+                    "image/jpeg", "image/png", "image/webp", "image/gif",
+                    "audio/mpeg", "audio/ogg", "audio/wav", "audio/flac", "audio/mp4", "audio/webm"
+            ).contains(base)) {
+                return base;
             }
         } catch (IOException ignored) {
             // fall through
@@ -653,7 +665,12 @@ public final class SpectateRoutes {
         ctx.header("Content-Length", String.valueOf(length));
 
         FileChannel channel = FileChannel.open(path, StandardOpenOption.READ);
-        channel.position(start);
+        try {
+            channel.position(start);
+        } catch (IOException e) {
+            channel.close();
+            throw e;
+        }
         InputStream in = Channels.newInputStream(channel);
         ctx.result(length == size ? in : new InputStream() {
             long left = length;

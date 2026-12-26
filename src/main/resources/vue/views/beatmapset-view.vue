@@ -337,7 +337,7 @@
             }
         },
         async created() {
-            const setId = decodeURIComponent(window.location.pathname.split("/").pop());
+            const setId = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop() || "");
             const key = "beatmapset:" + setId;
 
             // Back and forward through the difficulties has to work too.

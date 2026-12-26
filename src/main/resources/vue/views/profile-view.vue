@@ -1105,7 +1105,7 @@ app.component("profile-view", {
         if (this.liveTimer) clearInterval(this.liveTimer);
     },
     created() {
-        this.identifier = decodeURIComponent(window.location.pathname.split("/").pop());
+        this.identifier = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop() || "");
 
         const mode = Number(new URLSearchParams(window.location.search).get("mode") || 0);
 
