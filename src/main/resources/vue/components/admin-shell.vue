@@ -63,6 +63,7 @@
 
                 const all = [
                     { id: "overview", label: "Overview", href: "/admin" },
+                    { id: "marketplace", label: "Marketplace", href: "/admin/marketplace" },
                     { id: "themes", label: "Event Themes", href: "/admin/themes" },
                     { id: "daily", label: "Daily Challenge", href: "/admin/daily" },
                     { id: "requests", label: "Requests", href: "/admin/requests" },
@@ -77,19 +78,22 @@
                 // Themes is the one entry the API does not describe, because the theme
                 // engine belongs to the website rather than to bancho.jar. It follows the
                 // roles the API does report, so the rule still comes from one place, and
-                // /admin/api/themes checks the privileges again regardless.
+                // /admin/api/themes checks the privileges again regardless. The marketplace is
+                // the same, for developers only.
                 return all.filter(item => item.id === "overview"
+                    || (item.id === "marketplace" && this.hasRole("developer"))
                     || ((item.id === "themes" || item.id === "daily") && this.mayManageThemes)
                     || sections.indexOf(item.id) !== -1);
             },
 
             mayManageThemes() {
-                const roles = (this.access.roles || []).map(role => String(role).toLowerCase());
-
-                return roles.indexOf("administrator") !== -1 || roles.indexOf("developer") !== -1;
+                return this.hasRole("administrator") || this.hasRole("developer");
             }
         },
         methods: {
+            hasRole(name) {
+                return (this.access.roles || []).some(role => String(role).toLowerCase() === name);
+            },
             can(action) {
                 return (this.access.actions || []).indexOf(action) !== -1;
             },

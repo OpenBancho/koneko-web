@@ -41,13 +41,14 @@
             section() {
                 const name = this.parts[1] || "overview";
 
-                return ["themes", "daily", "requests", "moderation", "logs", "groups", "server"].indexOf(name) !== -1
+                return ["marketplace", "themes", "daily", "requests", "moderation", "logs", "groups", "server"].indexOf(name) !== -1
                     ? name
                     : "overview";
             },
             view() {
                 const name = this.parts[1];
 
+                if (name === "marketplace") return "admin-marketplace-view";
                 if (name === "themes") return "admin-themes-view";
                 if (name === "daily") return "admin-daily-view";
                 if (name === "requests") return "admin-requests-view";

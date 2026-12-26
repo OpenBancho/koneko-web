@@ -9,6 +9,8 @@ import com.osuserverlist.koneko.auth.SessionStore;
 import com.osuserverlist.koneko.config.Env;
 import com.osuserverlist.koneko.config.SiteConfig;
 import com.osuserverlist.koneko.config.SiteConfigLoader;
+import com.osuserverlist.koneko.marketplace.Marketplace;
+import com.osuserverlist.koneko.marketplace.MarketplaceRoutes;
 import com.osuserverlist.koneko.modules.Logging.KonekoWebLogger;
 import com.osuserverlist.koneko.plugin.PluginRoutes;
 import com.osuserverlist.koneko.plugin.PluginService;
@@ -124,6 +126,10 @@ public final class App {
 
             // The staff panel, which needs that token too. Registered before the
             // plugins so no plugin can take over an /admin path.
+            // The marketplace goes first: /admin/api/{action} would take its address.
+            MarketplaceRoutes.register(config, new Marketplace(java.nio.file.Path.of(env.getPluginsDir()),
+                    java.nio.file.Path.of(Env.CONFIG_DIR, "marketplace.json"), env.getMarketplaceUrl(),
+                    env.getMarketplacePublicKey(), Marketplace.http()));
             AdminRoutes.register(config);
 
             // Last, so a plugin can never shadow a core route.

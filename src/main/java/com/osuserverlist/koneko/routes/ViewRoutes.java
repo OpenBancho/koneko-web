@@ -2,6 +2,7 @@ package com.osuserverlist.koneko.routes;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import com.osuserverlist.koneko.App;
 import com.osuserverlist.koneko.api.ApiException;
@@ -124,9 +125,10 @@ public final class ViewRoutes {
         config.routes.get("/admin", panel);
         // Narrower than the rest: the theme engine has no API behind it to authorise the
         // call a second time, so the page is gated on the same bits the routes are.
-        config.routes.get("/admin/themes", themePage());
+        config.routes.get("/admin/themes", limitedPage(AdminRoutes::mayManageThemes));
+        config.routes.get("/admin/marketplace", limitedPage(AdminRoutes::mayManagePlugins));
         // Same audience as the themes: the daily challenge is chosen for every player at once.
-        config.routes.get("/admin/daily", themePage());
+        config.routes.get("/admin/daily", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/requests", panel);
         config.routes.get("/admin/moderation", panel);
         config.routes.get("/admin/moderation/{userId}", panel);
@@ -318,20 +320,20 @@ public final class ViewRoutes {
     }
 
     /**
-     * The themes page, for administrators and developers only.
+     * A page of the panel that not all staff may open, such as the themes or the marketplace.
      *
      * <p>Wraps the ordinary staff page and adds the narrower check on top, so a moderator or a
      * nominator who types the address goes back to the panel rather than reaching a page whose
      * every button would answer 403.
      */
-    private static Handler themePage() {
+    private static Handler limitedPage(Predicate<UserSession> allowed) {
         Handler page = staffPage("admin-panel-view");
 
         return ctx -> {
             UserSession session = Auth.current(ctx);
 
             if (session != null && AdminRoutes.isStaff(session)
-                    && !AdminRoutes.mayManageThemes(session)) {
+                    && !allowed.test(session)) {
                 ctx.redirect("/admin");
                 return;
             }

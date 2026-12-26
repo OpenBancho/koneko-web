@@ -140,6 +140,11 @@ public final class AdminRoutes {
         return session != null && (session.getPrivileges() & THEME_MASK) != 0;
     }
 
+    /** Whether an account may install plugins, which means running code on the servers. */
+    public static boolean mayManagePlugins(UserSession session) {
+        return session != null && (session.getPrivileges() & DEVELOPER) != 0;
+    }
+
     /**
      * The gate of the panel: staff, verified, and with the authenticator code answered.
      *

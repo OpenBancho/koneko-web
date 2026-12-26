@@ -18,6 +18,15 @@
             </p>
         </section>
 
+        <section class="card" v-if="anticheatMissing">
+            <h3>The anticheat is not installed</h3>
+            <p class="small">Cheat checks are off.</p>
+            <div class="admin-action-row">
+                <a class="button button-small" href="/admin/marketplace">Open the marketplace</a>
+                <button class="button button-ghost button-small" type="button" @click="hideAnticheat">Don't show again</button>
+            </div>
+        </section>
+
         <!-- Only the sections this account actually has are offered, so the panel
              never advertises a door that will not open. -->
         <section class="admin-stat-grid">
@@ -73,7 +82,8 @@
         },
         data: () => ({
             access: { roles: [], sections: [], actions: [] },
-            summary: null
+            summary: null,
+            anticheatMissing: false
         }),
         computed: {
             entries() {
@@ -119,6 +129,25 @@
                     this.summary = null;
                 }
             },
+            /** Only a developer can do something about it, so only a developer is told. */
+            async checkAnticheat() {
+                const developer = (this.access.roles || []).some(role => String(role).toLowerCase() === "developer");
+
+                if (!developer || localStorage.getItem("koneko.hide-anticheat-notice")) return;
+
+                try {
+                    const market = await this.session("GET", "/admin/api/marketplace");
+                    const anticheat = market.plugins.find(plugin => plugin.id === "anticheat");
+
+                    this.anticheatMissing = !anticheat || !anticheat.installed;
+                } catch (e) {
+                    this.anticheatMissing = false;
+                }
+            },
+            hideAnticheat() {
+                localStorage.setItem("koneko.hide-anticheat-notice", "1");
+                this.anticheatMissing = false;
+            },
             async load() {
                 try {
                     this.access = await this.session("GET", "/admin/api/access")
@@ -127,6 +156,8 @@
                     if ((this.access.sections || []).indexOf("server") !== -1) {
                         await this.loadSummary();
                     }
+
+                    await this.checkAnticheat();
                 } catch (e) {
                     this.access = { roles: [], sections: [], actions: [] };
                 }
