@@ -202,9 +202,11 @@ class MarketplaceTest {
         publish(URL, offer(URL, "hello", "1.1.0"));
 
         assertEquals("1.1.0", plugin("hello").get("version"));
+        marketplace.setEnabled("hello", false);
         marketplace.install("hello");
 
         assertEquals("1.1.0", plugin("hello").get("installed"));
+        assertEquals(false, plugin("hello").get("enabled"));
         assertEquals(Set.of("hello-1.0.0.jar"), PluginFolder.readState(folder).removed());
     }
 

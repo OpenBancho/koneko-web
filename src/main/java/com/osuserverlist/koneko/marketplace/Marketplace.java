@@ -269,6 +269,7 @@ public final class Marketplace {
         }
         requireIdentity(jar, entry);
 
+        boolean update = installed().containsKey(id);
         Path target = folder.resolve(id + "-" + entry.version() + ".jar");
         // The same file may still be here, open in a running server, after a removal that has not been followed by a restart.
         if (!Files.exists(target) || !sha256(Files.readAllBytes(target)).equals(entry.sha256())) {
@@ -296,7 +297,9 @@ public final class Marketplace {
         removed.addAll(jars(id));
         removed.remove(target.getFileName().toString());
         Set<String> disabled = new HashSet<>(state.disabled());
-        disabled.remove(id);
+        if (!update) {
+            disabled.remove(id);
+        }
         PluginState.write(folder, new PluginFolder.State(disabled, removed));
     }
 
