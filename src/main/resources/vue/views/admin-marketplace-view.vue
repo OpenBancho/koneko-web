@@ -53,7 +53,7 @@
                                 By {{ plugin.author }}<template v-if="plugin.free">, free under the AGPL-3.0</template><template
                                     v-if="plugin.source">, <a :href="plugin.source" download>source code</a></template>
                             </p>
-                            <p class="muted small" v-else>Not from the marketplace.</p>
+                            <p class="muted small" v-else>Not offered by the marketplace right now.</p>
 
                             <p class="admin-badges" v-if="Object.keys(plugin.servers).length">
                                 <span class="admin-badge" v-for="(state, server) in plugin.servers" :key="server"
