@@ -44,6 +44,15 @@ public interface PluginRegistry {
      */
     PluginRegistry action(PluginAction action);
 
+    /**
+     * Adds an endpoint for the staff panel, at {@code /plugins/{pluginId}{path}}.
+     *
+     * <p>Only a staff member who has answered the authenticator code of this session reaches
+     * the handler, exactly as with the panel's own endpoints. Use
+     * {@link PluginAction#withPrivileges} to ask for more than "is staff at all".
+     */
+    PluginRegistry staffAction(PluginAction action);
+
     /** Adds a before/after filter around requests. */
     PluginRegistry filter(PluginFilter filter);
 

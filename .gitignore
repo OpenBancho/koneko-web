@@ -36,8 +36,7 @@ desktop.ini
 # ---- keep the gradle wrapper, it has to be in the repo ----
 !gradle/wrapper/gradle-wrapper.jar
 
-plugins/*.jar
-plugins/data/
+/plugins/
 libs/
 
 # runtime cache (cover thumbnails)
@@ -46,3 +45,4 @@ libs/
 # ---- saved login sessions (hold API tokens) ----
 data/sessions.json
 data/sessions.json.tmp
+

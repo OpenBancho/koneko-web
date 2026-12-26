@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import com.osuserverlist.koneko.App;
 import com.osuserverlist.koneko.auth.Verification;
 import com.osuserverlist.koneko.plugin.api.PluginFilter;
+import com.osuserverlist.koneko.routes.AdminRoutes;
 import com.osuserverlist.koneko.vue.KonekoVue;
 
 import io.javalin.config.JavalinConfig;
@@ -105,6 +106,11 @@ public final class PluginRoutes {
             String path = entry.mountedPath();
 
             Handler guarded = ctx -> {
+                // Includes the verification below, and the authenticator code on top.
+                if (entry.staff() && AdminRoutes.requireStaff(ctx) == null) {
+                    return;
+                }
+
                 if (Verification.blocksApi(ctx)) {
                     return;
                 }

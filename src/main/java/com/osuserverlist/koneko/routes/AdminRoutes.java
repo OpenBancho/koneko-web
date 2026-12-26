@@ -146,6 +146,28 @@ public final class AdminRoutes {
         return session != null && (session.getPrivileges() & THEME_MASK) != 0;
     }
 
+    /**
+     * The gate of the panel: staff, verified, and with the authenticator code answered.
+     *
+     * @return the session, or null when an answer has already been sent
+     */
+    public static UserSession requireStaff(Context ctx) {
+        UserSession session = Auth.current(ctx);
+
+        if (!isStaff(session)) {
+            deny(ctx);
+            return null;
+        }
+
+        // Staff or not, an account that has never logged into the game is not usable yet.
+        // And being staff is not enough: the session has to have answered a code as well.
+        if (Verification.blocksApi(ctx, session) || StaffTwoFactor.blocksApi(ctx, session)) {
+            return null;
+        }
+
+        return session;
+    }
+
     private static void read(Context ctx) {
         String action = ctx.pathParam("action");
         String path = READS.get(action);
@@ -155,20 +177,9 @@ public final class AdminRoutes {
             return;
         }
 
-        UserSession session = Auth.current(ctx);
+        UserSession session = requireStaff(ctx);
 
-        if (!isStaff(session)) {
-            deny(ctx);
-            return;
-        }
-
-        // Staff or not, an account that has never logged into the game is not usable yet.
-        if (Verification.blocksApi(ctx, session)) {
-            return;
-        }
-
-        // Being staff is not enough: the session has to have answered a code as well.
-        if (StaffTwoFactor.blocksApi(ctx, session)) {
+        if (session == null) {
             return;
         }
 
@@ -194,19 +205,9 @@ public final class AdminRoutes {
             return;
         }
 
-        UserSession session = Auth.current(ctx);
+        UserSession session = requireStaff(ctx);
 
-        if (!isStaff(session)) {
-            deny(ctx);
-            return;
-        }
-
-        // Staff or not, an account that has never logged into the game is not usable yet.
-        if (Verification.blocksApi(ctx, session)) {
-            return;
-        }
-
-        if (StaffTwoFactor.blocksApi(ctx, session)) {
+        if (session == null) {
             return;
         }
 

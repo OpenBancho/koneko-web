@@ -87,7 +87,11 @@ public final class Env {
      */
     private final boolean themeCustomJsAllowed;
 
+    /** The plugins folder. Point bancho.jar and lazer.jar at the same one, so a plugin installed here reaches them. */
+    private final String pluginsDir;
+
     private Env(Dotenv dotenv) {
+        this.pluginsDir = stringOf(dotenv, "PLUGINS_DIR", "plugins");
         this.port = intOf(dotenv, "PORT", 8300);
         this.domain = stringOf(dotenv, "DOMAIN", "localhost");
         this.apiBaseUrl = stringOf(dotenv, "API_BASE_URL", "");

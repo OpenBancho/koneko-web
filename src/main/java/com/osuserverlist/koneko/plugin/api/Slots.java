@@ -68,6 +68,12 @@ public final class Slots {
     /** Login page, under the form. */
     public static final String LOGIN_BOTTOM = "login.bottom";
 
+    /**
+     * Staff panel, on the page of one player. The context carries {@code userId}, {@code player},
+     * {@code can} (a function that tells whether the viewer may do an action) and {@code reload}.
+     */
+    public static final String ADMIN_PLAYER = "admin.player";
+
     /** Footer, among the links. */
     public static final String FOOTER_LINKS = "footer.links";
 

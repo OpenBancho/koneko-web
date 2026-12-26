@@ -1,5 +1,6 @@
 package com.osuserverlist.koneko.plugin;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -15,7 +16,6 @@ import java.util.concurrent.TimeUnit;
 
 import org.pf4j.JarPluginManager;
 import org.pf4j.PluginManager;
-import org.pf4j.PluginState;
 import org.pf4j.PluginWrapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,10 +55,10 @@ public final class PluginService {
 
     private static volatile boolean enabled;
 
-    /** Where the .jar files live. Fixed, so no deployment setting is needed. */
-    private static final String PLUGINS_DIR = "plugins";
-
     private static volatile Path pluginsDir;
+
+    /** Every extension that registered, so {@code onStop} reaches it again. */
+    private static final Map<KonekoExtension, KonekoContext> RUNNING = new LinkedHashMap<>();
 
     private PluginService() {
     }
@@ -70,10 +70,11 @@ public final class PluginService {
     /**
      * Loads and starts every plugin, then lets each of them register.
      *
-     * @param site site config, for the kill switch, the disabled list and the
-     *             plugin settings
+     * @param folder the plugins folder, shared with bancho.jar and lazer.jar
+     * @param site   site config, for the kill switch, the disabled list and the
+     *               plugin settings
      */
-    public static synchronized void boot(SiteConfig site) {
+    public static synchronized void boot(Path folder, SiteConfig site) {
         enabled = site.getPlugins().isEnabled();
 
         if (!enabled) {
@@ -81,17 +82,24 @@ public final class PluginService {
             return;
         }
 
-        pluginsDir = Path.of(PLUGINS_DIR).toAbsolutePath().normalize();
+        pluginsDir = folder.toAbsolutePath().normalize();
 
-        if (!Files.isDirectory(pluginsDir)) {
-            logger.info("No plugins directory at <{}>; nothing to load", pluginsDir);
+        try {
+            Files.createDirectories(pluginsDir);
+        } catch (IOException e) {
+            logger.warn("No plugins directory at <{}> and it could not be created: {}", pluginsDir, e.toString());
             return;
         }
+
+        PluginFolder.State state = PluginState.deleteRemoved(pluginsDir, PluginFolder.readState(pluginsDir));
+        Set<String> disabled = disabledIds(site);
+        disabled.addAll(state.disabled());
 
         // JarPluginManager loads plain .jar files and reads the plugin id,
         // version and class from their manifest, which is exactly the
         // "drop a jar in a folder" model we want here.
-        JarPluginManager jarManager = new JarPluginManager(pluginsDir);
+        JarPluginManager jarManager = PluginFolder.manager(pluginsDir,
+                new PluginFolder.State(disabled, state.removed()));
         manager = jarManager;
 
         try {
@@ -101,24 +109,20 @@ public final class PluginService {
             return;
         }
 
-        disableAll(jarManager, disabledIds(site));
-
         try {
             jarManager.startPlugins();
         } catch (RuntimeException e) {
             logger.error("Could not start the plugins", e);
         }
 
-        List<PluginWrapper> started = jarManager.getStartedPlugins();
+        Map<String, PluginFolder.Status> status = new LinkedHashMap<>();
 
-        if (started.isEmpty()) {
-            logger.info("No plugins were started from <{}>", pluginsDir);
-            return;
+        for (PluginWrapper wrapper : jarManager.getPlugins()) {
+            status.put(wrapper.getPluginId(), new PluginFolder.Status(wrapper.getDescriptor().getVersion(),
+                    registerPlugin(jarManager, wrapper, site)));
         }
 
-        for (PluginWrapper wrapper : started) {
-            registerPlugin(jarManager, wrapper, site);
-        }
+        PluginFolder.writeStatus(pluginsDir, "koneko", status);
 
         logger.info("Loaded {} plugin(s): {} page(s), {} action(s), {} component(s), {} slot(s)",
                 CONTRIBUTIONS.contexts.size(), CONTRIBUTIONS.pages.size(),
@@ -164,8 +168,18 @@ public final class PluginService {
             EVENTS.publish(new Events.Shutdown(context));
         }
 
+        RUNNING.forEach((extension, context) -> {
+            try {
+                extension.onStop(context);
+            } catch (RuntimeException | LinkageError e) {
+                logger.warn("<{}> failed while stopping", context.pluginId(), e);
+            }
+        });
+        RUNNING.clear();
+
         try {
-            current.stopPlugins();
+            // Unloading also closes the jars, which Windows keeps locked otherwise.
+            current.unloadPlugins();
         } catch (RuntimeException e) {
             logger.warn("A plugin failed while stopping: {}", e.getMessage());
         }
@@ -180,6 +194,11 @@ public final class PluginService {
     /** True when the plugin host is on and a directory was found. */
     public static boolean enabled() {
         return enabled && manager != null;
+    }
+
+    /** The plugins folder, or null while plugins are turned off in config.yml. */
+    public static Path folder() {
+        return pluginsDir;
     }
 
     /** The event bus, also used by the core routes to publish. */
@@ -249,38 +268,40 @@ public final class PluginService {
         return disabled;
     }
 
-    private static void disableAll(PluginManager jarManager, Set<String> disabled) {
-        for (String id : disabled) {
-            if (jarManager.getPlugin(id) == null) {
-                logger.warn("<{}> is listed as disabled but was not found", id);
-                continue;
-            }
-
-            jarManager.disablePlugin(id);
-            logger.info("<{}> is disabled by configuration", id);
-        }
-    }
-
-    /** Starts and registers every extension of one plugin. */
-    private static void registerPlugin(PluginManager jarManager, PluginWrapper wrapper, SiteConfig site) {
+    /**
+     * Starts and registers every extension of one plugin.
+     *
+     * @return the state for the status file: started, failed, disabled or other-server
+     */
+    private static String registerPlugin(PluginManager jarManager, PluginWrapper wrapper, SiteConfig site) {
         String id = wrapper.getPluginId();
 
-        if (wrapper.getPluginState() != PluginState.STARTED) {
-            return;
+        if (wrapper.getPluginState() == org.pf4j.PluginState.DISABLED) {
+            logger.info("<{}> is turned off", id);
+            return "disabled";
+        }
+
+        if (wrapper.getPluginState() != org.pf4j.PluginState.STARTED) {
+            return "failed";
+        }
+
+        if (!PluginFolder.supported(wrapper)) {
+            logger.warn("<{}> needs a newer koneko-web and was not started", id);
+            return "failed";
         }
 
         List<KonekoExtension> extensions;
 
         try {
-            extensions = new ArrayList<>(jarManager.getExtensions(KonekoExtension.class, id));
-        } catch (RuntimeException e) {
+            extensions = PluginFolder.extensions(jarManager, id, KonekoExtension.class);
+        } catch (RuntimeException | LinkageError e) {
             logger.error("<{}> could not be inspected for extensions", id, e);
-            return;
+            return "failed";
         }
 
         if (extensions.isEmpty()) {
-            logger.warn("<{}> was started but has no KonekoExtension; it does nothing", id);
-            return;
+            logger.info("<{}> has nothing for the website", id);
+            return "other-server";
         }
 
         extensions.sort(Comparator.comparingInt(KonekoExtension::order));
@@ -299,15 +320,22 @@ public final class PluginService {
                 extension.onStart(context);
                 extension.register(registry);
             } catch (RuntimeException | LinkageError e) {
-                logger.error("<{}> failed while registering <{}>; it is skipped",
+                // Half a plugin is worse than none: a page without its actions, say.
+                logger.error("<{}> failed while registering <{}>; the plugin is not used",
                         id, extension.getClass().getName(), e);
+                CONTRIBUTIONS.forget(id);
+                EVENTS.forget(id);
+                return "failed";
             }
         }
+
+        extensions.forEach(extension -> RUNNING.put(extension, context));
 
         CONTRIBUTIONS.contexts.put(id, context);
         EVENTS.publish(new Events.Startup(context));
 
         logger.info("<{}> {} is ready", id, wrapper.getDescriptor().getVersion());
+        return "started";
     }
 
     private static Path settingsFile(String pluginId) {
@@ -315,8 +343,7 @@ public final class PluginService {
     }
 
     private static Path dataDirOf(String pluginId) {
-        Path base = pluginsDir == null ? Path.of(PLUGINS_DIR) : pluginsDir;
-        return base.resolve("data").resolve(pluginId);
+        return pluginsDir.resolve("data").resolve(pluginId);
     }
 
     private static void schedule(Contributions.Job job) {

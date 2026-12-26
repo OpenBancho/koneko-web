@@ -24,7 +24,7 @@ import org.pf4j.ExtensionPoint;
  * </ol>
  *
  * <p>Both lifecycle methods are optional. Anything thrown out of them is logged
- * and disables that one extension only, never the whole site.
+ * and disables that plugin only, never the whole site.
  */
 public interface KonekoExtension extends ExtensionPoint {
 

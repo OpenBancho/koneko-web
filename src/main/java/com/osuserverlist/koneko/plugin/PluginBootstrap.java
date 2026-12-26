@@ -49,7 +49,7 @@ public final class PluginBootstrap {
 
         plugins.put("ids", contributions.pluginIds());
         plugins.put("nav", nav(ctx, contributions));
-        plugins.put("navHidden", List.copyOf(contributions.hiddenNav));
+        plugins.put("navHidden", contributions.hiddenNav.stream().map(Contributions.HiddenNav::id).distinct().toList());
         plugins.put("slots", slots(contributions));
         plugins.put("pages", pages(contributions));
         plugins.put("data", data(ctx, contributions));

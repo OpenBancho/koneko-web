@@ -84,7 +84,7 @@ public final class App {
         // The plugins are loaded before the server exists, because Javalin 7
         // takes its routes at creation time: a plugin page has to be known by
         // then or it can never be mounted.
-        PluginService.boot(site);
+        PluginService.boot(java.nio.file.Path.of(env.getPluginsDir()), site);
 
         Runtime.getRuntime().addShutdownHook(new Thread(PluginService::shutdown, "koneko-plugins-stop"));
 

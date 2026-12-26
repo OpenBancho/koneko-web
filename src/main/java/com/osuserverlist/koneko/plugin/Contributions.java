@@ -2,10 +2,8 @@ package com.osuserverlist.koneko.plugin;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import com.osuserverlist.koneko.plugin.api.KonekoContext;
 import com.osuserverlist.koneko.plugin.api.PluginAction;
@@ -31,7 +29,7 @@ final class Contributions {
     }
 
     /** One endpoint, with the path it is actually mounted at. */
-    record Action(String pluginId, String mountedPath, PluginAction action) {
+    record Action(String pluginId, String mountedPath, PluginAction action, boolean staff) {
     }
 
     /** One vue component, already read into a string. */
@@ -44,6 +42,10 @@ final class Contributions {
 
     /** One navigation entry. */
     record Nav(String pluginId, PluginNavItem item) {
+    }
+
+    /** One navigation entry a plugin wants gone. */
+    record HiddenNav(String pluginId, String id) {
     }
 
     /** One single asset. */
@@ -77,7 +79,7 @@ final class Contributions {
     final List<Nav> navItems = new ArrayList<>();
 
     /** Ids of navigation entries plugins asked to hide, core ones included. */
-    final Set<String> hiddenNav = new LinkedHashSet<>();
+    final List<HiddenNav> hiddenNav = new ArrayList<>();
 
     final List<Asset> assets = new ArrayList<>();
     final List<AssetRoot> assetRoots = new ArrayList<>();
@@ -98,6 +100,23 @@ final class Contributions {
     /** Exact paths of the core pages. */
     static final List<String> RESERVED_PATHS = List.of(
             "/", "/login", "/me", "/leaderboard", "/beatmaps", "/settings");
+
+    /** Takes back everything a plugin contributed, for one that failed halfway. */
+    void forget(String pluginId) {
+        pages.removeIf(entry -> entry.pluginId().equals(pluginId));
+        actions.removeIf(entry -> entry.pluginId().equals(pluginId));
+        components.removeIf(entry -> entry.pluginId().equals(pluginId));
+        slots.removeIf(entry -> entry.pluginId().equals(pluginId));
+        navItems.removeIf(entry -> entry.pluginId().equals(pluginId));
+        hiddenNav.removeIf(entry -> entry.pluginId().equals(pluginId));
+        assets.removeIf(entry -> entry.pluginId().equals(pluginId));
+        assetRoots.removeIf(entry -> entry.pluginId().equals(pluginId));
+        state.removeIf(entry -> entry.pluginId().equals(pluginId));
+        jobs.removeIf(entry -> entry.pluginId().equals(pluginId));
+        filters.removeIf(entry -> entry.pluginId().equals(pluginId));
+        head.removeIf(entry -> entry.pluginId().equals(pluginId));
+        bodyEnd.removeIf(entry -> entry.pluginId().equals(pluginId));
+    }
 
     boolean isReserved(String path) {
         if (path == null || !path.startsWith("/")) {

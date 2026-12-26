@@ -103,7 +103,19 @@ final class RegistryImpl implements PluginRegistry {
             return this;
         }
 
-        contributions.actions.add(new Contributions.Action(pluginId, path, action));
+        contributions.actions.add(new Contributions.Action(pluginId, path, action, false));
+        return this;
+    }
+
+    @Override
+    public PluginRegistry staffAction(PluginAction action) {
+        if (action == null || action.path() == null || action.handler() == null) {
+            logger.warn("<{}> tried to register an incomplete staff action", pluginId);
+            return this;
+        }
+
+        contributions.actions.add(new Contributions.Action(pluginId,
+                "/plugins/" + pluginId + PluginResources.normalise(action.path()), action, true));
         return this;
     }
 
@@ -202,7 +214,7 @@ final class RegistryImpl implements PluginRegistry {
             return this;
         }
 
-        contributions.hiddenNav.add(id.trim());
+        contributions.hiddenNav.add(new Contributions.HiddenNav(pluginId, id.trim()));
         return this;
     }
 
