@@ -12,7 +12,8 @@
 
         <template v-else-if="post">
             <article class="card article">
-                <img class="article-picture" v-if="picture" :src="picture" alt="" referrerpolicy="no-referrer">
+                <img class="article-picture" v-if="picture" :src="picture" alt="" referrerpolicy="no-referrer"
+                    @error="broken = true">
                 <h1>{{ post.title }}</h1>
                 <p class="muted">{{ fmtDate(post.published_at) }} by {{ post.author }}</p>
 
@@ -36,9 +37,11 @@
 <script>
     app.component("news-post-view", {
         template: "#news-post-view",
-        data: () => ({ loading: true, failed: "", post: null }),
+        data: () => ({ loading: true, failed: "", post: null, broken: false }),
         computed: {
             picture() {
+                if (this.broken) return "";
+
                 const image = String((this.post && this.post.first_image) || "");
 
                 return /^(https:\/\/|\/)/.test(image) ? image : "";

@@ -125,6 +125,12 @@
     app.mixin({
         methods: {
 
+            /** Moves a row of tabs sideways until the picked one is in the middle. scrollIntoView would move the page too. */
+            centreTab(row, active) {
+                if (row && active) row.scrollLeft += active.getBoundingClientRect().left - row.getBoundingClientRect().left
+                    - (row.clientWidth - active.offsetWidth) / 2;
+            },
+
             fastKey(key) {
                 return "koneko:fast:" + key;
             },

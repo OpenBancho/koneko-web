@@ -56,334 +56,354 @@
             <p class="form-note" v-if="notice">{{ notice }}</p>
             <p class="form-error" v-if="error">{{ error }}</p>
 
-            <section class="card">
-                <h3>Profile</h3>
-                <p class="muted small">Everything here is shown on your public profile.</p>
+            <section class="card settings-section">
+                <div class="settings-about">
+                    <h3>Profile</h3>
+                    <p class="muted small">Everything here is shown on your public profile.</p>
+                </div>
 
-                <form class="stack" @submit.prevent="save('update', profile, 'Profile saved.')">
-                    <label class="field">
-                        <span class="field-label">Default mode</span>
-                        <select class="filter-input" v-model.number="profile.preferred_mode">
-                            <option v-for="mode in modes" :key="mode" :value="mode">
-                                {{ modeName(mode) }}
-                            </option>
-                        </select>
-                    </label>
+                <div class="settings-fields">
+                    <form class="stack" @submit.prevent="save('update', profile, 'Profile saved.')">
+                        <label class="field">
+                            <span class="field-label">Default mode</span>
+                            <select class="filter-input" v-model.number="profile.preferred_mode">
+                                <option v-for="mode in modes" :key="mode" :value="mode">
+                                    {{ modeName(mode) }}
+                                </option>
+                            </select>
+                        </label>
 
-                    <label class="field">
-                        <span class="field-label">Play style</span>
-                        <span class="checks">
-                            <label class="check" v-for="style in playStyles" :key="style.bit">
-                                <input type="checkbox" :value="style.bit" v-model="styleBits">
-                                <span>{{ style.label }}</span>
-                            </label>
-                        </span>
-                    </label>
+                        <label class="field">
+                            <span class="field-label">Play style</span>
+                            <span class="checks">
+                                <label class="check" v-for="style in playStyles" :key="style.bit">
+                                    <input type="checkbox" :value="style.bit" v-model="styleBits">
+                                    <span>{{ style.label }}</span>
+                                </label>
+                            </span>
+                        </label>
 
-                    <label class="field">
-                        <span class="field-label">Userpage</span>
-                        <textarea class="filter-input" rows="8" v-model="profile.userpage_content"
-                            placeholder="Tell people about yourself"></textarea>
-                    </label>
+                        <label class="field">
+                            <span class="field-label">Userpage</span>
+                            <textarea class="filter-input" rows="8" v-model="profile.userpage_content"
+                                placeholder="Tell people about yourself"></textarea>
+                        </label>
 
-                    <button class="button" type="submit" :disabled="busy">Save profile</button>
-                </form>
+                        <button class="button" type="submit" :disabled="busy">Save profile</button>
+                    </form>
+                </div>
             </section>
 
             <settings-crop-dialog ref="cropDialog" @saved="onCropSaved" @error="onCropError"></settings-crop-dialog>
 
-            <section class="card">
-                <h3>Supporter</h3>
+            <section class="card settings-section">
+                <div class="settings-about">
+                    <h3>Supporter</h3>
+                </div>
 
-                <!--
-                    Locked accounts get the same panel behind a blur with one line
-                    on top, instead of a status paragraph plus a wall of disabled
-                    fields: there is nothing to read here until it is unlocked.
-                    The inputs stay disabled underneath, so the blur is decoration
-                    and not the thing keeping them out.
-                -->
-                <div class="locked" :class="{ 'is-locked': !donor }">
-                    <div class="locked-veil" v-if="!donor">
-                        <span>You will need supporter for this</span>
-                    </div>
-
-                    <div class="locked-body">
-                        <form class="stack" @submit.prevent="changeUsername">
-                            <label class="field">
-                                <span class="field-label">Username</span>
-                                <input class="filter-input" type="text" v-model="username.name"
-                                    :disabled="!donor" maxlength="15" :placeholder="info.name">
-                                <span class="field-hint muted small">
-                                    2-15 characters. Signs you out of the game client.
-                                </span>
-                            </label>
-
-                            <label class="field">
-                                <span class="field-label">Current password</span>
-                                <input class="filter-input" type="password" v-model="username.current_password"
-                                    autocomplete="current-password" :disabled="!donor">
-                            </label>
-
-                            <button class="button" type="submit"
-                                :disabled="busy || !donor || !username.name.trim() || !username.current_password">
-                                Change username
-                            </button>
-                        </form>
-
-                        <hr class="settings-split">
-
-                        <!-- The cover shown at the top of your profile. -->
-                        <div class="stack">
-                            <input ref="bannerInput" class="avatar-input" type="file" hidden
-                                accept="image/png,image/jpeg" @change="openBannerEditor">
-
-                            <div class="field">
-                                <span class="field-label">Profile banner</span>
-                                <span class="field-hint muted small">
-                                    The picture at the top of your profile. PNG or JPEG,
-                                    up to 4 MB; a wide image works best.
-                                </span>
-                            </div>
-
-                            <div class="banner-preview" v-if="bannerUrl">
-                                <img :src="bannerUrl" alt="">
-                            </div>
-
-                            <div class="settings-actions">
-                                <button class="button" type="button"
-                                    :disabled="busy || bannerUploading || !donor" @click="chooseBanner">
-                                    {{ bannerUploading ? "Uploading…" : (bannerPath ? "Replace banner" : "Upload banner") }}
-                                </button>
-                                <button class="button button-ghost" type="button"
-                                    :disabled="busy || bannerUploading || !donor || !bannerPath"
-                                    @click="clearBanner">
-                                    Remove banner
-                                </button>
-                            </div>
+                <div class="settings-fields">
+                    <!--
+                        Locked accounts get the same panel behind a blur with one line
+                        on top, instead of a status paragraph plus a wall of disabled
+                        fields: there is nothing to read here until it is unlocked.
+                        The inputs stay disabled underneath, so the blur is decoration
+                        and not the thing keeping them out.
+                    -->
+                    <div class="locked" :class="{ 'is-locked': !donor }">
+                        <div class="locked-veil" v-if="!donor">
+                            <span>You will need supporter for this</span>
                         </div>
 
-                        <hr class="settings-split">
+                        <div class="locked-body">
+                            <form class="stack" @submit.prevent="changeUsername">
+                                <label class="field">
+                                    <span class="field-label">Username</span>
+                                    <input class="filter-input" type="text" v-model="username.name"
+                                        :disabled="!donor" maxlength="15" :placeholder="info.name">
+                                    <span class="field-hint muted small">
+                                        2-15 characters. Signs you out of the game client.
+                                    </span>
+                                </label>
 
-                        <!-- The picture behind the whole profile page. -->
-                        <div class="stack">
-                            <input ref="backgroundInput" class="avatar-input" type="file" hidden
-                                accept="image/png,image/jpeg" @change="onBackgroundPicked">
+                                <label class="field">
+                                    <span class="field-label">Current password</span>
+                                    <input class="filter-input" type="password" v-model="username.current_password"
+                                        autocomplete="current-password" :disabled="!donor">
+                                </label>
 
-                            <div class="field">
-                                <span class="field-label">Profile background</span>
-                                <span class="field-hint muted small">
-                                    The picture behind your whole profile page. PNG or JPEG,
-                                    at least 320px on each side; large images are scaled down
-                                    to fit before they are uploaded. A dark, calm picture
-                                    keeps the text readable.
-                                </span>
-                            </div>
-
-                            <div class="background-preview" v-if="backgroundUrl">
-                                <img :src="backgroundUrl" alt="">
-                            </div>
-
-                            <div class="settings-actions">
-                                <button class="button" type="button"
-                                    :disabled="busy || backgroundUploading || !donor" @click="chooseBackground">
-                                    {{ backgroundUploading ? "Uploading…" : (backgroundPath ? "Replace background" : "Upload background") }}
-                                </button>
-                                <button class="button button-ghost" type="button"
-                                    :disabled="busy || backgroundUploading || !donor || !backgroundPath"
-                                    @click="clearBackground">
-                                    Remove background
-                                </button>
-                            </div>
-                        </div>
-
-                        <hr class="settings-split">
-
-                        <!-- The colours of the profile page: accent and panels. -->
-                        <div class="stack">
-                            <div class="field">
-                                <span class="field-label">Profile colour scheme</span>
-                                <span class="field-hint muted small">
-                                    Shown to everyone who visits your profile. The primary colour is
-                                    the accent (buttons, links, highlights); the secondary colour tints
-                                    the panels everything sits on. Pick them, or let both follow your
-                                    background.
-                                </span>
-                            </div>
-
-                            <div class="swatch-group">
-                                <span class="swatch-label">Primary</span>
-                                <div class="swatch-row">
-                                    <button class="swatch" type="button" v-for="preset in colorPresets"
-                                        :key="'p' + preset.value" :title="preset.label" :aria-label="'Primary ' + preset.label"
-                                        :class="{ active: colorDraft === preset.value }"
-                                        :style="{ background: preset.value }" :disabled="!donor"
-                                        @click="colorDraft = preset.value"></button>
-
-                                    <label class="swatch-custom" title="Custom primary colour">
-                                        <input type="color" v-model="colorDraft" :disabled="!donor"
-                                            aria-label="Custom primary colour">
-                                    </label>
-
-                                    <span class="swatch-value muted small">{{ colorDraft || "Default" }}</span>
-                                </div>
-                            </div>
-
-                            <div class="swatch-group">
-                                <span class="swatch-label">Secondary</span>
-                                <div class="swatch-row">
-                                    <button class="swatch" type="button" v-for="preset in colorPresets"
-                                        :key="'s' + preset.value" :title="preset.label" :aria-label="'Secondary ' + preset.label"
-                                        :class="{ active: colorDraft2 === preset.value }"
-                                        :style="{ background: preset.value }" :disabled="!donor"
-                                        @click="colorDraft2 = preset.value"></button>
-
-                                    <label class="swatch-custom" title="Custom secondary colour">
-                                        <input type="color" v-model="colorDraft2" :disabled="!donor"
-                                            aria-label="Custom secondary colour">
-                                    </label>
-
-                                    <span class="swatch-value muted small">{{ colorDraft2 || "Follows primary" }}</span>
-                                </div>
-                            </div>
-
-                            <div class="settings-actions">
-                                <button class="button" type="button"
-                                    :disabled="busy || !donor || !colorDraft || (colorDraft === savedColor && colorDraft2 === savedColor2)"
-                                    @click="saveColor">
-                                    Save colours
-                                </button>
-                                <button class="button button-ghost" type="button"
-                                    :disabled="busy || colorMatching || !donor || !backgroundPath"
-                                    :title="backgroundPath ? '' : 'Upload a background first'"
-                                    @click="matchBackground">
-                                    {{ colorMatching ? "Reading background…" : "Match background style" }}
-                                </button>
-                                <button class="button button-ghost" type="button"
-                                    :disabled="busy || !donor || (!savedColor && !savedColor2)" @click="resetColor">
-                                    Reset to default
-                                </button>
-                            </div>
-                        </div>
-
-                        <hr class="settings-split">
-
-                        <form class="stack" @submit.prevent="saveBadge">
-                            <input ref="badgeInput" class="avatar-input" type="file" hidden
-                                accept="image/png,image/jpeg" @change="openBadgeEditor">
-
-                            <label class="field">
-                                <span class="field-label">Badge</span>
-                                <input class="filter-input" type="text" v-model="badge.custom_badge_name"
-                                    :disabled="!donor" maxlength="16" placeholder="Badge name">
-                                <span class="field-hint muted small">
-                                    Name and picture, shown next to your rank. PNG or JPEG, up to 2 MB.
-                                </span>
-                            </label>
-
-                            <div class="settings-actions">
-                                <span class="user-badge" v-if="badgeIcon" :title="badgeName">
-                                    <img class="user-badge-icon" :src="badgeIconUrl" alt="">
-                                    <span class="user-badge-name">{{ badgeName || "Badge" }}</span>
-                                </span>
-                                <button class="button button-ghost" type="button"
-                                    :disabled="busy || badgeUploading || !donor" @click="chooseBadgeIcon">
-                                    {{ badgeUploading ? "Uploading…" : (badgeIcon ? "Replace picture" : "Upload picture") }}
-                                </button>
-                            </div>
-
-                            <div class="settings-actions">
                                 <button class="button" type="submit"
-                                    :disabled="busy || badgeUploading || !donor || !badgeIcon">
-                                    Save badge
+                                    :disabled="busy || !donor || !username.name.trim() || !username.current_password">
+                                    Change username
                                 </button>
-                                <button class="button button-ghost" type="button"
-                                    :disabled="busy || badgeUploading || !donor || !hasBadge"
-                                    @click="clearBadge">
-                                    Remove badge
-                                </button>
+                            </form>
+
+                            <hr class="settings-split">
+
+                            <!-- The cover shown at the top of your profile. -->
+                            <div class="stack">
+                                <input ref="bannerInput" class="avatar-input" type="file" hidden
+                                    accept="image/png,image/jpeg" @change="openBannerEditor">
+
+                                <div class="field">
+                                    <span class="field-label">Profile banner</span>
+                                    <span class="field-hint muted small">
+                                        The picture at the top of your profile. PNG or JPEG,
+                                        up to 4 MB; a wide image works best.
+                                    </span>
+                                </div>
+
+                                <div class="banner-preview" v-if="bannerUrl">
+                                    <img :src="bannerUrl" alt="">
+                                </div>
+
+                                <div class="settings-actions">
+                                    <button class="button" type="button"
+                                        :disabled="busy || bannerUploading || !donor" @click="chooseBanner">
+                                        {{ bannerUploading ? "Uploading…" : (bannerPath ? "Replace banner" : "Upload banner") }}
+                                    </button>
+                                    <button class="button button-ghost" type="button"
+                                        :disabled="busy || bannerUploading || !donor || !bannerPath"
+                                        @click="clearBanner">
+                                        Remove banner
+                                    </button>
+                                </div>
                             </div>
-                        </form>
+
+                            <hr class="settings-split">
+
+                            <!-- The picture behind the whole profile page. -->
+                            <div class="stack">
+                                <input ref="backgroundInput" class="avatar-input" type="file" hidden
+                                    accept="image/png,image/jpeg" @change="onBackgroundPicked">
+
+                                <div class="field">
+                                    <span class="field-label">Profile background</span>
+                                    <span class="field-hint muted small">
+                                        The picture behind your whole profile page. PNG or JPEG,
+                                        at least 320px on each side; large images are scaled down
+                                        to fit before they are uploaded. A dark, calm picture
+                                        keeps the text readable.
+                                    </span>
+                                </div>
+
+                                <div class="background-preview" v-if="backgroundUrl">
+                                    <img :src="backgroundUrl" alt="">
+                                </div>
+
+                                <div class="settings-actions">
+                                    <button class="button" type="button"
+                                        :disabled="busy || backgroundUploading || !donor" @click="chooseBackground">
+                                        {{ backgroundUploading ? "Uploading…" : (backgroundPath ? "Replace background" : "Upload background") }}
+                                    </button>
+                                    <button class="button button-ghost" type="button"
+                                        :disabled="busy || backgroundUploading || !donor || !backgroundPath"
+                                        @click="clearBackground">
+                                        Remove background
+                                    </button>
+                                </div>
+                            </div>
+
+                            <hr class="settings-split">
+
+                            <!-- The colours of the profile page: accent and panels. -->
+                            <div class="stack">
+                                <div class="field">
+                                    <span class="field-label">Profile colour scheme</span>
+                                    <span class="field-hint muted small">
+                                        Shown to everyone who visits your profile. The primary colour is
+                                        the accent (buttons, links, highlights); the secondary colour tints
+                                        the panels everything sits on. Pick them, or let both follow your
+                                        background.
+                                    </span>
+                                </div>
+
+                                <div class="swatch-group">
+                                    <span class="swatch-label">Primary</span>
+                                    <div class="swatch-row">
+                                        <button class="swatch" type="button" v-for="preset in colorPresets"
+                                            :key="'p' + preset.value" :title="preset.label" :aria-label="'Primary ' + preset.label"
+                                            :class="{ active: colorDraft === preset.value }"
+                                            :style="{ background: preset.value }" :disabled="!donor"
+                                            @click="colorDraft = preset.value"></button>
+
+                                        <label class="swatch-custom" title="Custom primary colour">
+                                            <input type="color" v-model="colorDraft" :disabled="!donor"
+                                                aria-label="Custom primary colour">
+                                        </label>
+
+                                        <span class="swatch-value muted small">{{ colorDraft || "Default" }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="swatch-group">
+                                    <span class="swatch-label">Secondary</span>
+                                    <div class="swatch-row">
+                                        <button class="swatch" type="button" v-for="preset in colorPresets"
+                                            :key="'s' + preset.value" :title="preset.label" :aria-label="'Secondary ' + preset.label"
+                                            :class="{ active: colorDraft2 === preset.value }"
+                                            :style="{ background: preset.value }" :disabled="!donor"
+                                            @click="colorDraft2 = preset.value"></button>
+
+                                        <label class="swatch-custom" title="Custom secondary colour">
+                                            <input type="color" v-model="colorDraft2" :disabled="!donor"
+                                                aria-label="Custom secondary colour">
+                                        </label>
+
+                                        <span class="swatch-value muted small">{{ colorDraft2 || "Follows primary" }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="settings-actions">
+                                    <button class="button" type="button"
+                                        :disabled="busy || !donor || !colorDraft || (colorDraft === savedColor && colorDraft2 === savedColor2)"
+                                        @click="saveColor">
+                                        Save colours
+                                    </button>
+                                    <button class="button button-ghost" type="button"
+                                        :disabled="busy || colorMatching || !donor || !backgroundPath"
+                                        :title="backgroundPath ? '' : 'Upload a background first'"
+                                        @click="matchBackground">
+                                        {{ colorMatching ? "Reading background…" : "Match background style" }}
+                                    </button>
+                                    <button class="button button-ghost" type="button"
+                                        :disabled="busy || !donor || (!savedColor && !savedColor2)" @click="resetColor">
+                                        Reset to default
+                                    </button>
+                                </div>
+                            </div>
+
+                            <hr class="settings-split">
+
+                            <form class="stack" @submit.prevent="saveBadge">
+                                <input ref="badgeInput" class="avatar-input" type="file" hidden
+                                    accept="image/png,image/jpeg" @change="openBadgeEditor">
+
+                                <label class="field">
+                                    <span class="field-label">Badge</span>
+                                    <input class="filter-input" type="text" v-model="badge.custom_badge_name"
+                                        :disabled="!donor" maxlength="16" placeholder="Badge name">
+                                    <span class="field-hint muted small">
+                                        Name and picture, shown next to your rank. PNG or JPEG, up to 2 MB.
+                                    </span>
+                                </label>
+
+                                <div class="settings-actions">
+                                    <span class="user-badge" v-if="badgeIcon" :title="badgeName">
+                                        <img class="user-badge-icon" :src="badgeIconUrl" alt="">
+                                        <span class="user-badge-name">{{ badgeName || "Badge" }}</span>
+                                    </span>
+                                    <button class="button button-ghost" type="button"
+                                        :disabled="busy || badgeUploading || !donor" @click="chooseBadgeIcon">
+                                        {{ badgeUploading ? "Uploading…" : (badgeIcon ? "Replace picture" : "Upload picture") }}
+                                    </button>
+                                </div>
+
+                                <div class="settings-actions">
+                                    <button class="button" type="submit"
+                                        :disabled="busy || badgeUploading || !donor || !badgeIcon">
+                                        Save badge
+                                    </button>
+                                    <button class="button button-ghost" type="button"
+                                        :disabled="busy || badgeUploading || !donor || !hasBadge"
+                                        @click="clearBadge">
+                                        Remove badge
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <section class="card">
-                <h3>Email</h3>
-                <p class="muted small">Currently {{ info.email }}.</p>
+            <section class="card settings-section">
+                <div class="settings-about">
+                    <h3>Email</h3>
+                    <p class="muted small">Currently {{ info.email }}.</p>
+                </div>
 
-                <form class="stack" @submit.prevent="save('email', email, 'Email changed.')">
-                    <label class="field">
-                        <span class="field-label">New email</span>
-                        <input class="filter-input" type="email" v-model="email.email" required>
-                    </label>
+                <div class="settings-fields">
+                    <form class="stack" @submit.prevent="save('email', email, 'Email changed.')">
+                        <label class="field">
+                            <span class="field-label">New email</span>
+                            <input class="filter-input" type="email" v-model="email.email" required>
+                        </label>
 
-                    <label class="field">
-                        <span class="field-label">Current password</span>
-                        <input class="filter-input" type="password" v-model="email.current_password"
-                            autocomplete="current-password" required>
-                    </label>
+                        <label class="field">
+                            <span class="field-label">Current password</span>
+                            <input class="filter-input" type="password" v-model="email.current_password"
+                                autocomplete="current-password" required>
+                        </label>
 
-                    <button class="button" type="submit" :disabled="busy">Change email</button>
-                </form>
+                        <button class="button" type="submit" :disabled="busy">Change email</button>
+                    </form>
+                </div>
             </section>
 
             <settings-2fa-card :account-name="info ? info.name : ''"></settings-2fa-card>
 
-            <section class="card">
-                <h3>Password</h3>
-                <p class="muted small">
-                    Changing it signs you out here and everywhere else, the game client
-                    included.
-                </p>
+            <section class="card settings-section">
+                <div class="settings-about">
+                    <h3>Password</h3>
+                    <p class="muted small">
+                        Changing it signs you out here and everywhere else, the game client
+                        included.
+                    </p>
+                </div>
 
-                <form class="stack" @submit.prevent="changePassword">
-                    <label class="field">
-                        <span class="field-label">Current password</span>
-                        <input class="filter-input" type="password" v-model="password.current_password"
-                            autocomplete="current-password" required>
-                    </label>
+                <div class="settings-fields">
+                    <form class="stack" @submit.prevent="changePassword">
+                        <label class="field">
+                            <span class="field-label">Current password</span>
+                            <input class="filter-input" type="password" v-model="password.current_password"
+                                autocomplete="current-password" required>
+                        </label>
 
-                    <label class="field">
-                        <span class="field-label">New password</span>
-                        <input class="filter-input" type="password" v-model="password.new_password"
-                            autocomplete="new-password" required>
-                    </label>
+                        <label class="field">
+                            <span class="field-label">New password</span>
+                            <input class="filter-input" type="password" v-model="password.new_password"
+                                autocomplete="new-password" required>
+                        </label>
 
-                    <label class="field">
-                        <span class="field-label">Repeat new password</span>
-                        <input class="filter-input" type="password" v-model="passwordRepeat"
-                            autocomplete="new-password" required>
-                    </label>
+                        <label class="field">
+                            <span class="field-label">Repeat new password</span>
+                            <input class="filter-input" type="password" v-model="passwordRepeat"
+                                autocomplete="new-password" required>
+                        </label>
 
-                    <button class="button" type="submit" :disabled="busy">Change password</button>
-                </form>
+                        <button class="button" type="submit" :disabled="busy">Change password</button>
+                    </form>
+                </div>
             </section>
 
-            <section class="card card-danger">
-                <h3>Delete account</h3>
-                <p class="muted small">
-                    Your scores, your profile and your name go with it, and none of it
-                    can be brought back.
-                </p>
+            <section class="card settings-section card-danger">
+                <div class="settings-about">
+                    <h3>Delete account</h3>
+                    <p class="muted small">
+                        Your scores, your profile and your name go with it, and none of it
+                        can be brought back.
+                    </p>
+                </div>
 
-                <form class="stack" @submit.prevent="deleteAccount">
-                    <label class="field">
-                        <span class="field-label">Type your name to confirm</span>
-                        <input class="filter-input" type="text" v-model="deleteName"
-                            :placeholder="info.name">
-                    </label>
+                <div class="settings-fields">
+                    <form class="stack" @submit.prevent="deleteAccount">
+                        <label class="field">
+                            <span class="field-label">Type your name to confirm</span>
+                            <input class="filter-input" type="text" v-model="deleteName"
+                                :placeholder="info.name">
+                        </label>
 
-                    <label class="field">
-                        <span class="field-label">Current password</span>
-                        <input class="filter-input" type="password" v-model="remove.current_password"
-                            autocomplete="current-password" required>
-                    </label>
+                        <label class="field">
+                            <span class="field-label">Current password</span>
+                            <input class="filter-input" type="password" v-model="remove.current_password"
+                                autocomplete="current-password" required>
+                        </label>
 
-                    <button class="button button-danger" type="submit"
-                        :disabled="busy || deleteName !== info.name">
-                        Delete my account
-                    </button>
-                </form>
+                        <button class="button button-danger" type="submit"
+                            :disabled="busy || deleteName !== info.name">
+                            Delete my account
+                        </button>
+                    </form>
+                </div>
             </section>
         </template>
 

@@ -30,16 +30,14 @@
             </div>
         </div>
 
-        <div class="score-numbers">
-            <a class="score-permalink" v-if="score.id" :href="'/scores/' + score.id"
-                title="Score details">details</a>
-
+        <component class="score-numbers" :is="score.id ? 'a' : 'div'" :href="score.id ? '/scores/' + score.id : null"
+            :title="score.id ? 'Score details' : null">
             <div class="score-pp">{{ fmtDecimal(score.pp, 0) }}<span class="unit">pp</span></div>
             <!-- Only the best scores are weighted, the rest have no index. -->
-            <div class="score-weight" v-if="weighted !== null">
-                {{ weightPercent }}% {{ weighted }}pp
+            <div class="score-weight" v-if="weighted !== null" :title="weightPercent + '% of it count towards the total'">
+                {{ weightPercent }}%: {{ weighted }}pp
             </div>
-        </div>
+        </component>
     </div>
 </template>
 

@@ -8,6 +8,11 @@
     max-width: 520px;
 }
 
+/* The gap of the stack is the space between two fields. */
+.stack > .field {
+    margin-bottom: 0;
+}
+
 /* The filter styles were written for the filter bars, where fields sit next to
    each other: .filter-input carries flex: 1 1 260px so a field can grow in a
    row. A form field is a column, and in a column that 260px is a height -
@@ -36,18 +41,6 @@
     border-color: var(--accent);
 }
 
-.stack select {
-    /* Without this a select keeps the platform look, which is a light grey
-       box on a dark card. */
-    appearance: none;
-    padding-right: 34px;
-    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
-}
-
 .stack textarea {
     min-height: 96px;
     line-height: 1.5;
@@ -62,6 +55,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.checks .check {
+    margin: 0;
 }
 
 .check {
@@ -344,3 +341,39 @@
     }
 }
 
+
+/* ----- a part of the settings: what it is on the left, its fields on the right ----- */
+
+.settings-section {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 16px 32px;
+    align-items: start;
+}
+
+.settings-about h3 {
+    margin: 0 0 6px;
+}
+
+.settings-about p {
+    margin: 0;
+}
+
+.settings-fields {
+    min-width: 0;
+}
+
+.settings-fields > :first-child,
+.settings-fields .locked-body > :first-child {
+    margin-top: 0;
+}
+
+.settings-fields .stack {
+    max-width: 620px;
+}
+
+@media (max-width: 820px) {
+    .settings-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

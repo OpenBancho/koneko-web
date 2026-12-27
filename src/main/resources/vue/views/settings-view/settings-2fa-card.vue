@@ -1,176 +1,180 @@
 <template id="settings-2fa-card">
-    <section class="card">
-        <h3>Two-factor authentication</h3>
-
-        <div class="form-note" v-if="backupCodes.length">
-            <p class="small">
-                <strong>Save these backup codes now.</strong> Each code can be used once if you lose
-                your authenticator app. They will not be shown again.
-            </p>
-            <div class="code-grid">
-                <code v-for="entry in backupCodes" :key="entry">{{ entry }}</code>
-            </div>
-            <div class="row-buttons">
-                <button class="button button-small button-ghost" type="button" @click="copyBackupCodes">
-                    {{ backupCopied ? "Copied" : "Copy codes" }}
-                </button>
-                <button class="button button-small button-ghost" type="button" @click="backupCodes = []">
-                    I saved them
-                </button>
-            </div>
+    <section class="card settings-section">
+        <div class="settings-about">
+            <h3>Two-factor authentication</h3>
         </div>
 
-        <template v-if="enabled">
-            <p class="muted small">
-                On. Logging in from a computer this account has not been used on before
-                opens a page in your browser asking for a code from your app; the game
-                lets you in once you have entered it.
-            </p>
+        <div class="settings-fields">
+            <div class="form-note" v-if="backupCodes.length">
+                <p class="small">
+                    <strong>Save these backup codes now.</strong> Each code can be used once if you lose
+                    your authenticator app. They will not be shown again.
+                </p>
+                <div class="code-grid">
+                    <code v-for="entry in backupCodes" :key="entry">{{ entry }}</code>
+                </div>
+                <div class="row-buttons">
+                    <button class="button button-small button-ghost" type="button" @click="copyBackupCodes">
+                        {{ backupCopied ? "Copied" : "Copy codes" }}
+                    </button>
+                    <button class="button button-small button-ghost" type="button" @click="backupCodes = []">
+                        I saved them
+                    </button>
+                </div>
+            </div>
 
-            <p class="muted small" v-if="backupRemaining !== null">
-                Backup codes remaining: <strong>{{ backupRemaining }}</strong>
-            </p>
+            <template v-if="enabled">
+                <p class="muted small">
+                    On. Logging in from a computer this account has not been used on before
+                    opens a page in your browser asking for a code from your app; the game
+                    lets you in once you have entered it.
+                </p>
 
-            <form class="stack" @submit.prevent="regenerate">
-                <label class="field">
-                    <span class="field-label">Current password</span>
-                    <input class="filter-input" type="password"
-                        v-model="regen_password"
-                        autocomplete="current-password" required>
-                </label>
+                <p class="muted small" v-if="backupRemaining !== null">
+                    Backup codes remaining: <strong>{{ backupRemaining }}</strong>
+                </p>
 
-                <label class="field">
-                    <span class="field-label">Authenticator or backup code</span>
-                    <input class="filter-input code-input" type="text" v-model="regen_code"
-                        autocomplete="one-time-code" maxlength="16"
-                        placeholder="000000" required>
-                </label>
+                <form class="stack" @submit.prevent="regenerate">
+                    <label class="field">
+                        <span class="field-label">Current password</span>
+                        <input class="filter-input" type="password"
+                            v-model="regen_password"
+                            autocomplete="current-password" required>
+                    </label>
 
-                <button class="button button-ghost" type="submit" :disabled="busy">
-                    Regenerate backup codes
-                </button>
-            </form>
+                    <label class="field">
+                        <span class="field-label">Authenticator or backup code</span>
+                        <input class="filter-input code-input" type="text" v-model="regen_code"
+                            autocomplete="one-time-code" maxlength="16"
+                            placeholder="000000" required>
+                    </label>
 
-            <form class="stack" @submit.prevent="disable">
-                <label class="field">
-                    <span class="field-label">Current password</span>
-                    <input class="filter-input" type="password"
-                        v-model="current_password"
-                        autocomplete="current-password" required>
-                </label>
+                    <button class="button button-ghost" type="submit" :disabled="busy">
+                        Regenerate backup codes
+                    </button>
+                </form>
 
-                <label class="field">
-                    <span class="field-label">Authenticator or backup code</span>
-                    <input class="filter-input code-input" type="text" v-model="disable_code"
-                        autocomplete="one-time-code" maxlength="16"
-                        placeholder="000000" required>
-                </label>
+                <form class="stack" @submit.prevent="disable">
+                    <label class="field">
+                        <span class="field-label">Current password</span>
+                        <input class="filter-input" type="password"
+                            v-model="current_password"
+                            autocomplete="current-password" required>
+                    </label>
+
+                    <label class="field">
+                        <span class="field-label">Authenticator or backup code</span>
+                        <input class="filter-input code-input" type="text" v-model="disable_code"
+                            autocomplete="one-time-code" maxlength="16"
+                            placeholder="000000" required>
+                    </label>
+
+                    <p class="error" v-if="error">{{ error }}</p>
+                    <p class="muted small" v-if="notice">{{ notice }}</p>
+
+                    <button class="button button-danger" type="submit" :disabled="busy">
+                        Turn off
+                    </button>
+                </form>
+            </template>
+
+            <template v-else-if="setup">
+                <p class="muted small">
+                    Scan this with Google Authenticator, Aegis, or any other authenticator
+                    app, then type the six digits it shows to finish.
+                </p>
+
+                <div class="totp-setup">
+                    <div class="totp-qr">
+                        <img v-if="qrSource()" :src="qrSource()" alt="Setup QR code"
+                            width="180" height="180">
+                        <p class="muted small" v-else>
+                            The QR code is unavailable. Enter the secret beside it by hand
+                            instead - it is the same thing.
+                        </p>
+                    </div>
+
+                    <div class="totp-manual">
+                        <span class="field-label">Or enter it by hand</span>
+                        <code class="totp-secret">{{ setup.secret_formatted }}</code>
+                        <p class="muted small">
+                            Time based, six digits, thirty seconds. The account name is
+                            {{ accountName }}.
+                        </p>
+                    </div>
+                </div>
+
+                <form class="stack" @submit.prevent="confirm">
+                    <label class="field">
+                        <span class="field-label">Code from your app</span>
+                        <input class="filter-input code-input" type="text" v-model="code"
+                            inputmode="numeric" autocomplete="one-time-code" maxlength="7"
+                            placeholder="000000" required>
+                    </label>
+
+                    <p class="error" v-if="error">{{ error }}</p>
+
+                    <div class="row-buttons">
+                        <button class="button" type="submit" :disabled="busy">
+                            Turn on
+                        </button>
+
+                        <button class="button button-ghost" type="button"
+                            :disabled="busy" @click="cancel">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </template>
+
+            <template v-else>
+                <p class="muted small">
+                    Off. With it on, a login from an unfamiliar computer needs a code from
+                    an authenticator app on your phone as well as your password.
+                </p>
 
                 <p class="error" v-if="error">{{ error }}</p>
                 <p class="muted small" v-if="notice">{{ notice }}</p>
 
-                <button class="button button-danger" type="submit" :disabled="busy">
-                    Turn off
+                <button class="button" type="button" :disabled="busy"
+                    @click="start">
+                    Set up
                 </button>
-            </form>
-        </template>
+            </template>
 
-        <template v-else-if="setup">
+            <hr class="settings-split">
+
+            <h3>IRC token</h3>
             <p class="muted small">
-                Scan this with Google Authenticator, Aegis, or any other authenticator
-                app, then type the six digits it shows to finish.
+                Use a personal IRC token instead of your account password when connecting with an IRC client.
             </p>
 
-            <div class="totp-setup">
-                <div class="totp-qr">
-                    <img v-if="qrSource()" :src="qrSource()" alt="Setup QR code"
-                        width="180" height="180">
-                    <p class="muted small" v-else>
-                        The QR code is unavailable. Enter the secret beside it by hand
-                        instead - it is the same thing.
-                    </p>
-                </div>
+            <p class="muted small" v-if="irc.loaded">
+                Status: <strong>{{ irc.active ? "Active" : "None" }}</strong>
+            </p>
 
-                <div class="totp-manual">
-                    <span class="field-label">Or enter it by hand</span>
-                    <code class="totp-secret">{{ setup.secret_formatted }}</code>
-                    <p class="muted small">
-                        Time based, six digits, thirty seconds. The account name is
-                        {{ accountName }}.
-                    </p>
-                </div>
+            <div class="form-note" v-if="irc.issued">
+                <p class="small"><strong>Copy this IRC token now</strong> — it will not be shown again.</p>
+                <p class="admin-reset-row">
+                    <input class="admin-reset-input" type="text" :value="irc.issued" readonly @focus="$event.target.select()">
+                    <button class="button button-small button-ghost" type="button" @click="copyIrcToken">
+                        {{ irc.copied ? "Copied" : "Copy" }}
+                    </button>
+                </p>
             </div>
 
-            <form class="stack" @submit.prevent="confirm">
-                <label class="field">
-                    <span class="field-label">Code from your app</span>
-                    <input class="filter-input code-input" type="text" v-model="code"
-                        inputmode="numeric" autocomplete="one-time-code" maxlength="7"
-                        placeholder="000000" required>
-                </label>
+            <p class="error" v-if="irc.error">{{ irc.error }}</p>
+            <p class="muted small" v-if="irc.notice">{{ irc.notice }}</p>
 
-                <p class="error" v-if="error">{{ error }}</p>
-
-                <div class="row-buttons">
-                    <button class="button" type="submit" :disabled="busy">
-                        Turn on
-                    </button>
-
-                    <button class="button button-ghost" type="button"
-                        :disabled="busy" @click="cancel">
-                        Cancel
-                    </button>
-                </div>
-            </form>
-        </template>
-
-        <template v-else>
-            <p class="muted small">
-                Off. With it on, a login from an unfamiliar computer needs a code from
-                an authenticator app on your phone as well as your password.
-            </p>
-
-            <p class="error" v-if="error">{{ error }}</p>
-            <p class="muted small" v-if="notice">{{ notice }}</p>
-
-            <button class="button" type="button" :disabled="busy"
-                @click="start">
-                Set up
-            </button>
-        </template>
-
-        <hr>
-
-        <h3>IRC token</h3>
-        <p class="muted small">
-            Use a personal IRC token instead of your account password when connecting with an IRC client.
-        </p>
-
-        <p class="muted small" v-if="irc.loaded">
-            Status: <strong>{{ irc.active ? "Active" : "None" }}</strong>
-        </p>
-
-        <div class="form-note" v-if="irc.issued">
-            <p class="small"><strong>Copy this IRC token now</strong> — it will not be shown again.</p>
-            <p class="admin-reset-row">
-                <input class="admin-reset-input" type="text" :value="irc.issued" readonly @focus="$event.target.select()">
-                <button class="button button-small button-ghost" type="button" @click="copyIrcToken">
-                    {{ irc.copied ? "Copied" : "Copy" }}
+            <div class="row-buttons">
+                <button class="button" type="button" :disabled="irc.busy" @click="ircAction('generate')">
+                    {{ irc.active ? "Rotate token" : "Generate token" }}
                 </button>
-            </p>
-        </div>
-
-        <p class="error" v-if="irc.error">{{ irc.error }}</p>
-        <p class="muted small" v-if="irc.notice">{{ irc.notice }}</p>
-
-        <div class="row-buttons">
-            <button class="button button-small" type="button" :disabled="irc.busy" @click="ircAction('generate')">
-                {{ irc.active ? "Rotate token" : "Generate token" }}
-            </button>
-            <button class="button button-small button-danger" type="button" v-if="irc.active"
-                :disabled="irc.busy" @click="ircAction('revoke')">
-                Revoke
-            </button>
+                <button class="button button-danger" type="button" v-if="irc.active"
+                    :disabled="irc.busy" @click="ircAction('revoke')">
+                    Revoke
+                </button>
+            </div>
         </div>
     </section>
 </template>

@@ -6,9 +6,9 @@
         <koneko-slot name="page.top"></koneko-slot>
 
         <div class="wiki">
-            <nav class="card wiki-side" v-if="pages.length" aria-label="Wiki pages">
+            <nav class="card wiki-side" v-if="pages.length && (path || document)" aria-label="Wiki pages">
                 <template v-for="group in groups" :key="group.name">
-                    <h2 v-if="group.name">{{ group.name }}</h2>
+                    <h2 v-if="group.name && !group.titled">{{ group.name }}</h2>
                     <a v-for="entry in group.pages" :key="entry.path" :href="'/wiki/' + entry.path"
                         :aria-current="entry.path === path ? 'page' : null">{{ entry.title }}</a>
                 </template>
@@ -20,16 +20,19 @@
                     :title="path ? 'This page does not exist' : 'The wiki is still empty'"
                     :text="path ? 'Nobody has written it yet.' : 'Staff can write guides and rules here.'"></load-state>
 
-                <template v-else-if="path && document">
+                <template v-else-if="document">
                     <!-- The game wants the title in the text itself, so most pages bring their own. -->
                     <h1 v-if="!document.html.startsWith('<h1')">{{ document.title }}</h1>
                     <!-- Rendered from Markdown on the server, which escapes everything that is not Markdown. -->
                     <div class="doc-body" v-html="document.html"></div>
                 </template>
 
-                <div class="empty-state" v-else>
-                    <h2>Pick a page</h2>
-                    <p>{{ pages.length }} {{ pages.length === 1 ? "page has" : "pages have" }} been written so far.</p>
+                <!-- Without a main page the start shows every page there is. -->
+                <div class="wiki-index" v-else>
+                    <div v-for="group in groups" :key="group.name">
+                        <h2>{{ group.name || "Pages" }}</h2>
+                        <a v-for="entry in group.pages" :key="entry.path" :href="'/wiki/' + entry.path">{{ entry.title }}</a>
+                    </div>
                 </div>
             </section>
         </div>
@@ -56,8 +59,17 @@
                     groups.get(name).push(entry);
                 });
 
-                return Array.from(groups, ([name, pages]) => ({ name: name, pages: pages }))
-                    .filter(group => group.pages.length);
+                // A page "Rules" next to a folder "Rules" opens that folder instead of standing in front of it.
+                groups.set("", groups.get("").filter(entry => {
+                    const folder = groups.get(entry.path.replace(/_/g, " "));
+
+                    if (folder) folder.unshift(entry);
+                    return !folder;
+                }));
+
+                return Array.from(groups, ([name, pages]) => ({
+                    name: name, pages: pages, titled: pages.some(entry => entry.path.replace(/_/g, " ") === name)
+                })).filter(group => group.pages.length);
             }
         },
         methods: {
@@ -76,11 +88,16 @@
                     // The list is shown next to a missing page as well.
                     this.pages = await list;
 
-                    return { pages: this.pages, document: await document };
+                    const main = path ? null : this.pages.find(entry => /^main([_ ]page)?$/i.test(entry.path));
+
+                    return {
+                        pages: this.pages,
+                        document: await (main ? this.session("GET", "/data/lazer/wiki/" + main.path) : document)
+                    };
                 }, body => {
                     this.pages = body.pages;
                     this.document = body.document;
-                    this.setTitle(body.document ? body.document.title : "Wiki");
+                    this.setTitle(path && body.document ? body.document.title : "Wiki");
                 });
             }
         },

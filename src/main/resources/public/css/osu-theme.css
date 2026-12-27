@@ -181,7 +181,7 @@ textarea {
     padding: 0 14px;
     border: 1px solid var(--hair-strong);
     border-radius: var(--radius-md);
-    background: var(--inset);
+    background-color: var(--inset);
     color: var(--text);
     font: inherit;
     font-size: 14.4px;
@@ -210,7 +210,7 @@ form input:hover:not(:disabled),
 .field select:hover:not(:disabled),
 textarea:hover:not(:disabled) {
     border-color: var(--hair-strong);
-    background: var(--inset);
+    background-color: var(--inset);
 }
 
 form input:focus,
@@ -223,19 +223,39 @@ form input:focus,
 textarea:focus {
     outline: none;
     border-color: var(--accent);
-    background: var(--inset-deep);
+    background-color: var(--inset-deep);
     box-shadow: 0 0 0 3px var(--accent-tint);
 }
 
 input[type="checkbox"],
 input[type="radio"] {
     min-height: 0;
+    margin: 0;
+    padding: 0;
     accent-color: var(--accent);
 }
 
 input[type="radio"] {
     flex: none;
     width: auto;
+}
+
+/* A field spaces its label and its control itself, and a row of fields its controls: the margins of a plain form
+   would push them out of line with the button next to them. */
+.field input,
+.field select,
+.field textarea {
+    margin-top: 0;
+}
+
+.filters .field {
+    margin-bottom: 0;
+}
+
+.filters > .button,
+.filters > .admin-check {
+    height: 40px;
+    margin: 0;
 }
 
 /* ----------------------------------------------------------------- panels */
@@ -394,9 +414,18 @@ h1 {
     align-self: flex-start;
 }
 
-.segments > button,
+.page > .segments,
+.page > .mode-tabs {
+    align-self: flex-start;
+    margin-bottom: 20px;
+}
+
+.segments > :is(button, a),
 .mode-tab,
 .mode-variant {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
     min-height: 32px;
     padding: 0 14px;
@@ -413,14 +442,15 @@ h1 {
     transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
 }
 
-.segments > button:hover,
+.segments > :is(button, a):hover,
 .mode-tab:hover:not(:disabled),
 .mode-variant:hover:not(:disabled) {
     background: var(--raise);
     color: var(--text);
 }
 
-.segments > button[aria-selected="true"],
+.segments > :is([aria-selected="true"], [aria-current="page"]),
+.segments > [aria-current="page"]:hover,
 .mode-tab.active,
 .mode-tab.active:hover,
 .mode-variant.active,
@@ -434,7 +464,7 @@ h1 {
     cursor: default;
 }
 
-.segments > button:focus-visible,
+.segments > :is(button, a):focus-visible,
 .mode-tab:focus-visible,
 .mode-variant:focus-visible {
     outline-offset: -2px;

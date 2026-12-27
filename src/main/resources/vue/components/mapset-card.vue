@@ -10,7 +10,7 @@
          @mouseleave="closePopup">
 
         <!-- Background cover container: left thumb for play area, right banner with gradient wash -->
-        <a class="beatmapset-panel__cover-container" :href="'/beatmapsets/' + set.set_id">
+        <a class="beatmapset-panel__cover-container" :href="'/beatmapsets/' + set.set_id" tabindex="-1" aria-hidden="true">
             <div class="beatmapset-panel__cover-col beatmapset-panel__cover-col--play">
                 <div class="beatmapset-cover beatmapset-cover--full"
                      :style="playCoverStyle"></div>

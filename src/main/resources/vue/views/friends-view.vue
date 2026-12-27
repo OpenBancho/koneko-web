@@ -28,7 +28,7 @@
 
         <p class="muted" v-if="actionError">{{ actionError }}</p>
 
-        <section class="card" v-if="tab === 'blocked'">
+        <section class="card friend-grid" v-if="tab === 'blocked'">
             <h2>Blocked <span class="muted" v-if="blocked.length">({{ blocked.length }})</span></h2>
 
             <p class="muted" v-if="blockedLoading">Loading blocked players&hellip;</p>
@@ -57,7 +57,7 @@
 
         <template v-else>
         <!-- Both directions at once: the closest thing to friends this model has. -->
-        <section class="card" v-if="mutual.length">
+        <section class="card friend-grid" v-if="mutual.length">
             <h2>Mutual <span class="muted">({{ mutual.length }})</span></h2>
 
             <div class="friend-row" v-for="player in mutual" :key="player.id">
@@ -84,7 +84,7 @@
             </div>
         </section>
 
-        <section class="card">
+        <section class="card friend-grid">
             <h2>Followers <span class="muted" v-if="followers.length">({{ followers.length }})</span></h2>
 
             <p class="muted" v-if="!followers.length">
@@ -117,7 +117,7 @@
             </div>
         </section>
 
-        <section class="card" v-if="following.length">
+        <section class="card friend-grid" v-if="following.length">
             <h2>Following <span class="muted">({{ following.length }})</span></h2>
 
             <div class="friend-row" v-for="player in following" :key="player.id">

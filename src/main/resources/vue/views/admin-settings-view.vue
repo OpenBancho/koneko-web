@@ -10,7 +10,7 @@
         </section>
 
         <form v-else class="admin-page" @submit.prevent="save">
-            <div class="segments" role="tablist" aria-label="Server">
+            <div class="segments" ref="tabs" role="tablist" aria-label="Server">
                 <button v-for="entry in tabs" :key="entry.id" type="button" role="tab" :id="'tab-' + entry.id"
                     :aria-selected="tab === entry.id ? 'true' : 'false'" aria-controls="settings-panel"
                     @click="tab = entry.id">{{ entry.label }}</button>
@@ -282,6 +282,14 @@
             }
         },
         methods: {
+            /** A phone does not show every tab at once. */
+            showTab() {
+                this.$nextTick(() => {
+                    const row = this.$refs.tabs;
+
+                    this.centreTab(row, row && row.querySelector('[aria-selected="true"]'));
+                });
+            },
             async loadMail() {
                 try {
                     this.mail = { ...await this.session("GET", "/admin/api/mail"), password: "" };
@@ -338,6 +346,14 @@
                 } finally {
                     this.busy = false;
                 }
+            }
+        },
+        watch: {
+            tab() {
+                this.showTab();
+            },
+            game() {
+                this.showTab();
             }
         },
         created() {

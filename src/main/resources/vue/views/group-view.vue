@@ -3,9 +3,13 @@
         <site-nav></site-nav>
 
         <page-head :title="group ? group.name : 'Group'" icon="fas fa-users"
-            :subtitle="group ? group.description || '' : ''" :tabs="tabs"></page-head>
+            :subtitle="group ? group.description || '' : ''" section="community"></page-head>
 
         <koneko-slot name="page.top"></koneko-slot>
+
+        <nav class="segments" v-if="tabs.length > 1" aria-label="Groups">
+            <a v-for="tab in tabs" :key="tab.href" :href="tab.href" :aria-current="tab.active ? 'page' : null">{{ tab.label }}</a>
+        </nav>
 
         <section class="card">
             <load-state :loading="loading" :failed="failed === 'missing' ? '' : failed" @retry="load"

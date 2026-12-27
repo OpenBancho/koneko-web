@@ -1,12 +1,14 @@
 <template id="admin-marketplace-view">
     <div class="admin-page">
-        <section class="card">
-            <h2>Marketplace</h2>
-            <p class="muted small">
+        <header class="admin-head">
+            <h1>Marketplace</h1>
+            <p class="muted">
                 One plugin works on the website, on bancho.jar and on lazer.jar, and starts when the servers restart.
                 Themes need no restart.
             </p>
+        </header>
 
+        <section class="card" v-if="view || pending || error">
             <div class="admin-theme-alert is-warning" v-if="pending" role="status">
                 <span>Restart {{ pending }} to finish the changes.</span>
             </div>

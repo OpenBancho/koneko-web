@@ -51,7 +51,33 @@
         <p class="muted" v-else-if="error">{{ error }}</p>
         <p class="muted" v-else-if="!rows.length">No matching scores on {{ boardName }} yet.</p>
 
-        <table class="table" v-else>
+        <template v-else>
+        <!-- The best play, and the one of the reader, stand above the list. -->
+        <div class="score-top score-clickable" v-for="entry in featured" :key="'top' + entry.score.id"
+            :class="{ 'score-mine': isMine(entry.score) }" @click="open(entry.score, $event)">
+            <span class="score-top-place">#{{ entry.place }}</span>
+            <span class="score-top-grade" :class="'grade-' + gradeClass(entry.score)">{{ entry.score.grade }}</span>
+            <img class="score-top-avatar" v-if="entry.score.player && entry.score.player.id"
+                :src="avatarOf(entry.score.player.id)" alt="" width="48" height="48" loading="lazy">
+            <div class="score-top-player">
+                <a v-if="entry.score.player && entry.score.player.id"
+                    :href="'/u/' + entry.score.player.id + (mode ? '?mode=' + mode : '')">{{ entry.score.player.name }}</a>
+                <span class="muted small">
+                    <country-flag v-if="country(entry.score)" :code="country(entry.score)"></country-flag>
+                    {{ fmtRelative(entry.score.play_time) }}
+                </span>
+            </div>
+            <dl>
+                <div><dt>Score</dt><dd>{{ fmtNumber(entry.score.score) }}</dd></div>
+                <div><dt>Accuracy</dt><dd>{{ fmtAccuracy(entry.score.acc) }}</dd></div>
+                <div><dt>Max combo</dt><dd>{{ fmtNumber(entry.score.max_combo) }}x</dd></div>
+                <div><dt>pp</dt><dd>{{ fmtDecimal(entry.score.pp, 0) }}</dd></div>
+                <div v-if="fmtMods(entry.score.mods, entry.score.lazer_score).length"><dt>Mods</dt>
+                    <dd>{{ fmtMods(entry.score.mods, entry.score.lazer_score).join(", ") }}</dd></div>
+            </dl>
+        </div>
+
+        <table class="table">
             <thead>
                 <tr>
                     <th>#</th>
@@ -59,7 +85,7 @@
                     <th class="numeric">Score</th>
                     <th class="numeric">Accuracy</th>
                     <th class="numeric">Combo</th>
-                    <th>Mods</th>
+                    <th>Grade and mods</th>
                     <th class="numeric">pp</th>
                     <th>When</th>
                     <!-- The arrow column: the row is clickable, and an empty
@@ -110,6 +136,7 @@
                 </tr>
             </tbody>
         </table>
+        </template>
 
         <div class="pager" v-if="hasMore">
             <button class="button button-ghost" :disabled="loading" @click="more">
@@ -165,6 +192,11 @@
             cache: {}
         }),
         computed: {
+            featured() {
+                const mine = this.rows.findIndex(score => this.isMine(score));
+
+                return (mine > 0 ? [0, mine] : [0]).map(index => ({ score: this.rows[index], place: index + 1 }));
+            },
             // The mode the difficulty was made for.
             nativeMode() {
                 return Number((this.beatmap && this.beatmap.mode) || 0);

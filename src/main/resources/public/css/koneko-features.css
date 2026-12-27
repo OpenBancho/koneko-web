@@ -142,6 +142,18 @@
     margin: 48px auto;
 }
 
+.card-narrow form > .button + .button {
+    margin-left: 8px;
+}
+
+/* An option of the game stays in one piece. */
+.card-narrow code {
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
 /*
  * A field the browser has filled in for you is painted with the browser's own
  * background -- white, on a dark page. The inset shadow is the standard way to
@@ -524,10 +536,6 @@ input[type="checkbox"]:not(.switch):checked::after {
     color: var(--text);
 }
 
-.profile-followers {
-    display: none;
-}
-
 /* 
 ----- the footer -----
  */
@@ -713,11 +721,14 @@ body {
 }
 
 .admin-page > .card,
+.admin-page > div > .card:only-child,
 .admin-main > .card {
     margin: 0;
 }
 
-.admin-page > .card {
+/* A plugin may wrap its card in a box of its own. */
+.admin-page > .card,
+.admin-page > div > .card:only-child {
     padding: 20px 22px;
 }
 
@@ -1035,6 +1046,26 @@ body {
     }
 }
 
+/* The players of one list side by side, each on a card of their own. */
+.friend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 10px;
+}
+
+.friend-grid > :not(.friend-row) {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.friend-grid > .friend-row,
+.friend-grid > .friend-row:first-of-type {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--raise);
+}
+
 /* ------------------------------------------------------------------ groups */
 
 /* A group's badge: a small pill in the group's own colour. The colour comes
@@ -1091,6 +1122,13 @@ body {
     gap: 10px;
     min-width: 0;
     flex: 1;
+}
+
+@media (max-width: 760px) {
+    .admin-group-main {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+    }
 }
 
 .admin-group-side {
@@ -1550,7 +1588,7 @@ body {
 }
 
 .daily-notice {
-    margin: 12px 0 0;
+    margin: 0;
     padding: 10px 14px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border);

@@ -133,13 +133,11 @@
                     this.error = e.message || "The panel could not be loaded.";
                 } finally {
                     this.loading = false;
-                    // On a phone the menu is a row that scrolls sideways. scrollIntoView would move the page too.
+                    // On a phone the menu is a row that scrolls sideways.
                     this.$nextTick(() => {
                         const side = this.$el.querySelector(".admin-side");
-                        const active = side && side.querySelector(".is-active");
 
-                        if (active) side.scrollLeft += active.getBoundingClientRect().left - side.getBoundingClientRect().left
-                            - (side.clientWidth - active.offsetWidth) / 2;
+                        this.centreTab(side, side && side.querySelector(".is-active"));
                     });
                 }
             }

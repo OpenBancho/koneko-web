@@ -225,6 +225,8 @@
 /* --- Markdown documents: /restrictions and anything else in /docs --- */
 
 .doc-page {
+    box-sizing: border-box;
+    width: 100%;
     max-width: 860px;
     margin: 24px auto;
 }
@@ -349,9 +351,6 @@
     aspect-ratio: 4 / 1;
     max-height: 260px;
     background-color: var(--bg-soft);
-    /* Without a banner the strip is a flat gradient rather than an empty gap. */
-    background-image: linear-gradient(150deg, #26262c, #17171b 55%, #101013);
-    background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
 }
@@ -668,7 +667,9 @@
     max-height: 260px;
     margin: 0;
     border-radius: 0;
-    background-color: var(--bg-soft);
+    /* Without a banner the strip shows the pattern of the page header in the colour of the section. */
+    background-color: var(--band, var(--bg-soft));
+    background-image: url("/css/band.svg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -730,30 +731,108 @@
     }
 }
 
-/* The numbers column of a profile. The level bar heads it, the statistics
-   panel follows, so the bar reads as a summary of the list under it. */
+/* Between the name and the numbers: followers and buttons on the left, the level on the right. */
+.profile-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 18px;
+    padding: 10px 24px;
+    background: var(--inset);
+}
+
+.profile-bar .profile-followers {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+}
+
+.profile-bar .profile-followers .fas {
+    color: var(--accent);
+}
+
+.profile-bar .profile-actions {
+    margin: 0;
+}
+
+.profile-bar .level-row {
+    flex: 0 1 340px;
+    margin: 0 0 0 auto;
+    max-width: none;
+}
+
 .profile-right {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
     min-width: 0;
 }
 
-.profile-right .level-row {
-    max-width: none;
-}
-
-/* The numbers column of a profile. The level bar heads it, the statistics
-   panel follows, so the bar reads as a summary of the list under it. */
-   .profile-right {
+.profile-dates {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 12px 24px;
+    border-top: 1px solid var(--hair);
+    color: var(--muted);
+    font-size: 14px;
 }
 
-.profile-right .level-row {
-    max-width: none;
+.profile-dates b {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* The ranks are the numbers a profile is about. */
+.profile-left .profile-rank-value {
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+/* Jumps to the parts of a long profile, and stays in view on the way. */
+.page > .profile-nav {
+    position: sticky;
+    top: 52px;
+    z-index: 5;
+    display: flex;
+    gap: 4px;
+    margin: -20px -20px 20px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-top: 1px solid var(--hair);
+    background: var(--panel);
+}
+
+.profile-nav a {
+    flex: none;
+    padding: 12px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.profile-nav a:hover {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.page > .card[id] {
+    scroll-margin-top: 124px;
+}
+
+@media (max-width: 620px) {
+    .profile-bar,
+    .profile-dates {
+        padding-inline: 16px;
+    }
+
+    .profile-bar {
+        justify-content: center;
+    }
+
+    .profile-bar .level-row {
+        flex: 1 1 100%;
+    }
 }
 
 /* Where the player drifted through the world ranking, under the positions.
@@ -774,6 +853,7 @@
 .rank-plot {
     position: relative;
     height: 110px;
+    margin-bottom: 16px;
 }
 
 .rank-svg {
@@ -803,7 +883,8 @@
 }
 
 .rank-peak { top: 0; }
-.rank-floor { bottom: 0; }
+/* Below the line, which may start at the very bottom. */
+.rank-floor { bottom: -18px; }
 
 .rank-dots {
     position: absolute;

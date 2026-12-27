@@ -152,35 +152,16 @@
             </section>
 
             <template v-if="selected">
-                <!-- Below the panel: the facts on the left, the technical ids
-                     on the right, in the same two column split. -->
-                <div class="beatmap-columns">
-                    <section class="card">
-                        <h2>Difficulty</h2>
-
-                        <dl class="diff-facts">
-                            <div><dt>Max combo:</dt><dd>{{ fmtNumber(selected.max_combo) }}x</dd></div>
-                            <div><dt>Length:</dt><dd>{{ fmtLength(selected.total_length) }}</dd></div>
-                            <div><dt>BPM:</dt><dd>{{ fmtDecimal(selected.bpm, 0) }}</dd></div>
-                            <div><dt>Plays:</dt><dd>{{ fmtNumber(selected.plays) }}</dd></div>
-                            <div><dt>Passes:</dt><dd>{{ fmtNumber(selected.passes) }}</dd></div>
-                            <div><dt>Pass rate:</dt><dd>{{ passRate }}</dd></div>
-                        </dl>
-                    </section>
-
-                    <section class="card">
-                        <h2>Details</h2>
-
-                        <dl class="diff-facts">
-                            <div><dt>Status:</dt><dd>{{ statusName(set.status) }}</dd></div>
-                            <div><dt>Mode:</dt><dd>{{ modeName(selected.mode) }}</dd></div>
-                            <div><dt>Set id:</dt><dd>{{ set.set_id }}</dd></div>
-                            <div><dt>Beatmap id:</dt><dd>{{ selected.id }}</dd></div>
-                            <div><dt>Difficulties:</dt><dd>{{ fmtNumber(set.difficulty_count) }}</dd></div>
-                            <div class="diff-fact-wide"><dt>Checksum:</dt><dd class="mono">{{ selected.md5 }}</dd></div>
-                        </dl>
-                    </section>
-                </div>
+                <!-- Only what the panel above does not say already. -->
+                <section class="card beatmap-facts">
+                    <dl>
+                        <div><dt>Passes</dt><dd>{{ fmtNumber(selected.passes) }}</dd></div>
+                        <div><dt>Difficulties</dt><dd>{{ fmtNumber(set.difficulty_count) }}</dd></div>
+                        <div><dt>Set id</dt><dd>{{ set.set_id }}</dd></div>
+                        <div><dt>Beatmap id</dt><dd>{{ selected.id }}</dd></div>
+                        <div class="is-wide"><dt>Checksum</dt><dd class="mono">{{ selected.md5 }}</dd></div>
+                    </dl>
+                </section>
 
                 <!-- The leaderboard of the selected difficulty. Fetched by the
                      component itself, so switching difficulties never reloads

@@ -4,7 +4,7 @@
             <h1>Overview</h1>
             <p class="muted">Every action here is written to the staff log with your name on it.</p>
             <p class="admin-badges">
-                <span class="admin-badge" v-for="role in access.roles" :key="role">{{ role }}</span>
+                <span class="admin-badge" v-for="role in access.roles" :key="role">{{ role.replace(/_/g, " ") }}</span>
             </p>
         </header>
 

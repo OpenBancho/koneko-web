@@ -58,7 +58,7 @@
                         <th class="numeric wide-only">Accuracy</th>
                         <th class="numeric wide-only">Play count</th>
                         <th class="numeric wide-only">Ranked score</th>
-                        <th class="numeric wide-only">Max combo</th>
+                        <th class="numeric wide-only extra-only">Max combo</th>
                         <th class="numeric">Performance</th>
                     </tr>
                 </thead>
@@ -68,7 +68,7 @@
                         <td>
                             <span class="rank-name">
                                 <a class="rank-flag" :href="'/leaderboard?country=' + row.country + (mode ? '&mode=' + mode : '')"
-                                    v-if="flagClass(row.country)"><country-flag :code="row.country"></country-flag></a>
+                                    v-if="flagClass(row.country)" :aria-label="'Players from ' + (countryName(row.country) || row.country)"><country-flag :code="row.country"></country-flag></a>
                                 <img class="rank-avatar" :src="avatarOf(row.id)" alt="" width="28" height="28" loading="lazy">
                                 <clan-tag :clan="row.clan"></clan-tag>
                                 <a :href="'/u/' + row.id + (mode ? '?mode=' + mode : '')">{{ row.name }}</a>
@@ -82,7 +82,7 @@
                         <td class="numeric wide-only" :class="{ 'rank-main': sort === 'plays' }">{{ fmtNumber(row.plays) }}</td>
                         <td class="numeric wide-only" :class="{ 'rank-main': sort === 'score' }"
                             :title="fmtNumber(row.rscore)">{{ fmtShort(row.rscore) }}</td>
-                        <td class="numeric wide-only">{{ fmtNumber(row.max_combo) }}x</td>
+                        <td class="numeric wide-only extra-only">{{ fmtNumber(row.max_combo) }}x</td>
                         <td class="numeric" :class="{ 'rank-main': sort === 'pp' }">{{ fmtNumber(row.pp) }}</td>
                     </tr>
                 </tbody>

@@ -664,7 +664,7 @@
 .status-ranked,
 .status-approved {
     background: #88b300;
-    color: #fff;
+    color: #14090e;
 }
 
 .status-loved {
@@ -691,7 +691,9 @@
 
 /* Status pill large for beatmap page */
 .status-pill-large {
-    padding: 6px 18px;
+    height: auto;
+    padding: 4px 18px;
+    text-transform: capitalize;
     font-size: 0.78rem;
     text-align: center;
 }
@@ -1062,6 +1064,8 @@
 
 .star-pill {
     display: inline-block;
+    flex: none;
+    white-space: nowrap;
     padding: 2px 11px;
     border-radius: 999px;
     color: #14090e;
@@ -1219,49 +1223,28 @@
 
 /* ------------------------------------------------------ the two fact cards */
 
-.beatmap-columns {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-    margin-bottom: 20px;
-}
-
-.beatmap-columns .card {
-    margin: 0;
-    padding: 22px 26px;
-    background: var(--bg-panel);
-}
-
-.diff-facts {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 6px;
-    margin: 0;
-}
-
-.diff-facts>div {
+.beatmap-facts dl {
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.85rem;
-}
-
-.diff-facts>div:last-child {
-    border-bottom: none;
-}
-
-.diff-facts dt {
-    color: var(--muted);
-}
-
-.diff-facts dd {
+    flex-wrap: wrap;
+    gap: 12px 36px;
     margin: 0;
 }
 
-.diff-fact-wide dd {
+.beatmap-facts dt {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.beatmap-facts dd {
+    margin: 2px 0 0;
+    font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+.beatmap-facts .is-wide dd {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
 }
 
 /* ------------------------------------------------------------- narrow view */

@@ -127,6 +127,31 @@ body {
 
 /* The scrim over the banner is what keeps these readable. A text shadow on
    top of it would be decoration rather than legibility. */
+/* The pp stand where the picture is at its brightest, so they bring their own ground. */
+.score-row .score-numbers {
+    align-self: stretch;
+    justify-content: center;
+    min-width: 74px;
+    margin: -10px -14px -10px 0;
+    padding: 6px 14px;
+    background: rgba(0, 0, 0, 0.66);
+    color: #fff;
+}
+
+.score-row .score-numbers:hover {
+    text-decoration: none;
+}
+
+.score-row .score-numbers .unit,
+.score-row .score-weight {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.score-row .score-weight {
+    padding: 0;
+    background: none;
+}
+
 .score-row .score-numbers,
 .score-row .score-meta {
     position: relative;
@@ -213,7 +238,7 @@ body {
     margin-bottom: 6px;
 }
 
-.map-scores-head h2 {
+.card .map-scores-head h2 {
     margin: 0;
 }
 
@@ -231,8 +256,89 @@ body {
     background: rgba(255, 209, 102, 0.08);
 }
 
+.map-scores .score-open a {
+    display: inline-block;
+    padding: 4px 6px;
+}
+
+.map-scores .score-open {
+    text-align: right;
+    white-space: nowrap;
+}
+
 .map-scores .pager {
     margin-top: 10px;
+}
+
+/* The best play of the board, and the one of the reader. */
+.score-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    background: var(--raise);
+}
+
+.score-top:hover,
+.score-top.score-mine {
+    background: var(--raise-strong);
+}
+
+.score-top-place {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.score-top-grade {
+    min-width: 34px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+}
+
+.score-top-avatar {
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+.score-top-player {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.score-top-player a {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+}
+
+.score-top dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 0 0 0 auto;
+}
+
+.score-top dt {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.score-top dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+@media (max-width: 760px) {
+    .score-top dl {
+        flex: 1 0 100%;
+        margin: 0;
+    }
 }
 
 /* mode and vanilla / relax / autopilot pickers of the map scoreboard */
@@ -257,7 +363,8 @@ body {
     border-radius: var(--radius-md);
     background: transparent;
     color: var(--muted);
-    font-size: 0.72rem;
+    font-family: inherit;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.03em;
     line-height: 1.7;
@@ -575,16 +682,6 @@ body {
     background: rgba(102, 204, 255, 0.12);
     color: #a8dcff;
     font-variant-numeric: tabular-nums;
-}
-
-.score-permalink {
-    font-size: 0.75rem;
-    color: var(--muted);
-    text-decoration: none;
-}
-
-.score-permalink:hover {
-    color: var(--accent);
 }
 
 /*

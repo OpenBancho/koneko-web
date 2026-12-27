@@ -11,7 +11,7 @@
             <div class="page-head-actions"><slot></slot></div>
         </div>
 
-        <nav class="page-tabs" v-if="shownTabs.length" :aria-label="title">
+        <nav class="page-tabs" ref="tabs" v-if="shownTabs.length" :aria-label="title">
             <a v-for="tab in shownTabs" :key="tab.href" :href="tab.href"
                 :aria-current="tab.active ? 'page' : null">{{ tab.label }}</a>
         </nav>
@@ -46,6 +46,19 @@
 
                 return pages.length < 2 ? [] : pages.map(([label, href]) => (
                     { label, href, active: path === href || path.startsWith(href + "/") }));
+            }
+        },
+        watch: {
+            // A phone does not show every tab at once.
+            shownTabs: {
+                immediate: true,
+                handler() {
+                    this.$nextTick(() => {
+                        const row = this.$refs.tabs;
+
+                        this.centreTab(row, row && row.querySelector('[aria-current="page"]'));
+                    });
+                }
             }
         }
     });

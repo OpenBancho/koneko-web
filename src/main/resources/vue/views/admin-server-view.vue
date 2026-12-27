@@ -66,7 +66,7 @@
                 <h2>Server alert</h2>
                 <p class="muted small">Sends a notification to every player currently online in game.</p>
                 <form class="filters" @submit.prevent="sendAlert">
-                    <label class="field">
+                    <label class="field field-grow">
                         <span class="field-label">Message</span>
                         <input class="filter-input" type="text" v-model="alert.message"
                             placeholder="Announcement message" maxlength="500" required>

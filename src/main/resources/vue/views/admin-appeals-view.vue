@@ -1,11 +1,11 @@
 <template id="admin-appeals-view">
     <div class="admin-page">
-        <section class="card">
-            <h2>Restriction appeals</h2>
-            <p class="muted small" v-if="appeals.length">
+        <header class="admin-head">
+            <h1>Restriction appeals</h1>
+            <p class="muted" v-if="appeals.length">
                 {{ fmtNumber(appeals.length) }} {{ appeals.length === 1 ? "appeal" : "appeals" }}
             </p>
-        </section>
+        </header>
 
         <section class="card">
             <div class="skeleton-rows" v-if="loading">

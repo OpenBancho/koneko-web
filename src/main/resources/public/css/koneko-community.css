@@ -262,6 +262,10 @@ a.group-badge:hover {
     gap: 6px;
 }
 
+.pager:has(.pager-page) {
+    justify-content: center;
+}
+
 .pager-page {
     min-width: 32px;
     min-height: 32px;
@@ -412,6 +416,21 @@ a.group-badge:hover {
     align-items: center;
     gap: 8px;
     font-size: 14px;
+}
+
+.play-sub > a:not(.clan-tag) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The difficulty gives way first, and the time never. */
+.play-sub > .muted {
+    flex: 0 1000 auto;
+    min-width: 0;
+}
+
+.play-sub > .muted:last-child {
+    flex: none;
 }
 
 .play-sub a:not(.clan-tag) {
@@ -622,6 +641,12 @@ a.group-badge:hover {
     border-bottom: 0;
 }
 
+.plain-list-text {
+    display: grid;
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
 .plain-list + .button {
     margin-top: 14px;
 }
@@ -664,7 +689,14 @@ a.group-badge:hover {
     object-fit: cover;
 }
 
+.player-card-text strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .player-card-text {
+    flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -904,6 +936,21 @@ form .form-check input {
 .wiki-side a:hover {
     background: var(--raise);
     text-decoration: none;
+}
+
+.wiki-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 24px;
+}
+
+.wiki-index h2 {
+    margin: 0 0 8px;
+}
+
+.wiki-index a {
+    display: block;
+    padding: 6px 0;
 }
 
 .wiki-side a[aria-current="page"] {
@@ -1455,6 +1502,8 @@ form .form-check input {
         flex-basis: 48px;
     }
 
+
+
     .play-place {
         flex-basis: 36px;
         padding-left: 10px;
@@ -1520,4 +1569,22 @@ form .form-check input {
         min-width: 40px;
         min-height: 40px;
     }
+}
+
+@media (max-width: 1000px) {
+    /* The name of the map and of the player need the room more. */
+    .play-row .play-cover {
+        display: none;
+    }
+
+    /* The numbers of the ranking are what it is for, and they have to fit first. */
+    .rank-name .group-badge,
+    .extra-only {
+        display: none;
+    }
+}
+
+/* The last thing on a page keeps its distance from the footer. */
+.page > .pager {
+    margin-bottom: 24px;
 }

@@ -1,12 +1,14 @@
 <template id="admin-themes-view">
     <div class="admin-page">
-        <section class="card">
-            <h2>Themes</h2>
-            <p class="muted small">
+        <header class="admin-head">
+            <h1>Themes</h1>
+            <p class="muted">
                 Choose how the website looks for everyone. It changes right away.
                 <a href="/admin/marketplace#themes" v-if="state && state.marketplace">Get more themes</a>
             </p>
+        </header>
 
+        <section class="card" v-if="error || (state && state.error)">
             <div class="admin-theme-alert is-error" v-if="error" role="alert">
                 <span>{{ error }}</span>
             </div>

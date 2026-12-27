@@ -255,6 +255,14 @@
     min-width: 0;
 }
 
+.admin-request-text {
+    flex: 1 1 260px;
+}
+
+.admin-request-title .badge {
+    margin-left: 6px;
+}
+
 .admin-request-title {
     font-weight: 600;
     overflow: hidden;
@@ -267,9 +275,19 @@
     opacity: 0.78;
 }
 
+.admin-request-meta.muted {
+    opacity: 1;
+}
+
 .admin-request-meta.warn {
     color: #ffd08a;
     opacity: 1;
+}
+
+.admin-request-actions .filter-input {
+    flex: 1 1 110px;
+    width: auto;
+    min-width: 0;
 }
 
 .admin-request-actions {
@@ -710,7 +728,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 14px;
 }
 
 .market-tabs,
@@ -1155,7 +1172,8 @@
 }
 
 .admin-head .admin-badges {
-    grid-area: 1 / 2 / span 2;
+    grid-column: 1 / -1;
+    margin-top: 10px;
 }
 
 /* ----- overview ----- */
@@ -1699,6 +1717,30 @@
 
     .player-sheet-head {
         flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    /* The button below, so that the roles get the width beside the picture. */
+    .player-sheet-head > .button {
+        flex: 1 0 100%;
+    }
+
+    .player-sheet .service-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow-wrap: anywhere;
+    }
+
+    .admin-search {
+        flex-wrap: wrap;
+    }
+
+    .admin-search > input.filter-input {
+        flex: 1 1 100%;
+    }
+
+    .admin-search > select.filter-input {
+        flex: 1 1 140px;
+        width: auto;
     }
 
     .player-sheet-head .admin-profile-avatar {

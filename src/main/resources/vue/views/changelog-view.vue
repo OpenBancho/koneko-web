@@ -1,9 +1,13 @@
 <template id="changelog-view">
     <div class="page">
         <site-nav></site-nav>
-        <page-head title="Changelog" icon="fas fa-code-branch" :tabs="tabs"></page-head>
+        <page-head title="Changelog" icon="fas fa-code-branch" section="help"></page-head>
 
         <koneko-slot name="page.top"></koneko-slot>
+
+        <nav class="segments" v-if="tabs.length" aria-label="Versions of">
+            <a v-for="tab in tabs" :key="tab.href" :href="tab.href" :aria-current="tab.active ? 'page' : null">{{ tab.label }}</a>
+        </nav>
 
         <section class="card" v-if="loading || failed || !builds.length">
             <load-state :loading="loading" :failed="failed" :empty="!builds.length" :rows="4" @retry="load"

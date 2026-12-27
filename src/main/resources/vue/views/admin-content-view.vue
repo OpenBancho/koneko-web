@@ -25,8 +25,10 @@
 
             <ul class="plain-list" v-if="!loading && !failed && rows.length">
                 <li v-for="row in rows" :key="row.id">
-                    <a :href="row.href" target="_blank" rel="noopener">{{ row.title }}</a>
-                    <span class="muted small">{{ row.detail }}</span>
+                    <span class="plain-list-text">
+                        <a :href="row.href" target="_blank" rel="noopener">{{ row.title }}</a>
+                        <span class="muted small">{{ row.detail }}</span>
+                    </span>
                     <span class="plain-list-actions">
                         <button class="button button-ghost button-small" type="button" @click="open(row)">Edit</button>
                         <button class="button button-ghost button-small is-danger" type="button" :disabled="busy"

@@ -1,16 +1,16 @@
 <template id="admin-daily-view">
     <div class="admin-page daily">
-        <section class="card">
-            <h2>Daily Challenge</h2>
-            <p class="muted small">
+        <header class="admin-head">
+            <h1>Daily challenge</h1>
+            <p class="muted">
                 One map per day (UTC) that every player can play from the multiplayer lobby. Pick a map below &mdash; click
                 a card, or click the star badge of the exact difficulty &mdash; then choose the date and the mods.
                 Choosing a date that already has a challenge replaces it.
             </p>
+        </header>
 
-            <p class="daily-notice daily-notice-ok" v-if="notice" role="status">{{ notice }}</p>
-            <p class="daily-notice daily-notice-error" v-if="error" role="alert">{{ error }}</p>
-        </section>
+        <p class="daily-notice daily-notice-ok" v-if="notice" role="status">{{ notice }}</p>
+        <p class="daily-notice daily-notice-error" v-if="error" role="alert">{{ error }}</p>
 
         <div class="daily-grid">
             <div class="daily-left">

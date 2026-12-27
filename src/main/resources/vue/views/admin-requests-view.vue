@@ -1,21 +1,11 @@
 <template id="admin-requests-view">
     <div class="admin-page">
-        <section class="card">
-            <h2>Rank requests</h2>
-            <p class="muted small" v-if="count !== null">
+        <header class="admin-head">
+            <h1>Rank requests</h1>
+            <p class="muted" v-if="count !== null">
                 {{ fmtNumber(count) }} open {{ count === 1 ? "request" : "requests" }}
             </p>
-
-            <label class="admin-check">
-                <input type="checkbox" v-model="wholeSet">
-                <span>Apply to every difficulty of the set</span>
-            </label>
-
-            <p class="muted small">
-                A request is for one difficulty, but ranking is usually a decision about the whole
-                set. With this on, deciding one closes every request for its siblings too.
-            </p>
-        </section>
+        </header>
 
         <section class="card" v-if="can('rank')">
             <h2>Set beatmap status</h2>
@@ -61,7 +51,17 @@
                 <p class="muted" v-if="error">{{ error }}</p>
                 <p class="muted" v-else-if="!requests.length">Nothing is waiting. The queue is empty.</p>
 
-                <div class="admin-request-list" v-else>
+                <template v-else>
+                <label class="admin-check">
+                    <input type="checkbox" v-model="wholeSet">
+                    <span>Apply to every difficulty of the set</span>
+                </label>
+                <p class="muted small">
+                    A request is for one difficulty, but ranking is usually a decision about the whole
+                    set. With this on, deciding one closes every request for its siblings too.
+                </p>
+
+                <div class="admin-request-list">
                     <article class="admin-request" v-for="request in requests" :key="request.request_id">
                         <!-- The card itself is the link to the map, so a nominator can
                              go and listen to it before deciding. -->
@@ -117,6 +117,7 @@
                         </div>
                     </article>
                 </div>
+                </template>
 
                 <button class="load-more" v-if="canLoad" :disabled="paging" @click="loadMore">
                     Load more

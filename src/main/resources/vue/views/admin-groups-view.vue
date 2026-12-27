@@ -9,15 +9,12 @@
         </section>
 
         <template v-else>
+            <header class="admin-head">
+                <h1>Groups</h1>
+                <button class="button button-small" v-if="can('groups')" @click="edit(null)">Create group</button>
+            </header>
+
             <section class="card">
-                <div class="admin-groups-head">
-                    <h3>Groups</h3>
-
-                    <button class="button button-small" v-if="can('groups')" @click="edit(null)">
-                        Create group
-                    </button>
-                </div>
-
                 <p class="muted" v-if="!groups.length">
                     No groups yet. Members are added from a player's staff page.
                 </p>

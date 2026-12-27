@@ -721,6 +721,27 @@ form input:focus {
 /* flag-icons paints the flag as a background image, so the element is
    empty and only needs a size, a rounding and something to lift it off
    the dark background. */
+/* Every flag has the same corners, also where it stands without the tag. */
+.fi {
+    border-radius: 3px;
+}
+
+/* A country nobody knows is "xx", and its flag a white box. */
+.fi.fi-xx {
+    background-color: #55555f;
+    background-image: none;
+}
+
+.fi.fi-xx::before {
+    content: "?";
+    display: block;
+    color: #fff;
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1.34;
+    text-align: center;
+}
+
 .country-tag {
     display: inline-block;
     margin-right: 6px;
@@ -774,9 +795,9 @@ form input:focus {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: #133449;
+    background: var(--inset-deep);
     border: 1px solid var(--accent);
-    color: var(--accent);
+    color: var(--text);
     font-size: 14px;
 }
 
@@ -785,7 +806,7 @@ form input:focus {
     flex: 1;
     height: 6px;
     border-radius: var(--radius-sm);
-    background: #1b2836;
+    background: var(--inset-deep);
     overflow: hidden;
 }
 
@@ -823,16 +844,6 @@ form input:focus {
     border-top: 1px solid var(--line);
 }
 
-.profile-followers {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 4px 10px;
-    border-radius: var(--radius-md);
-    background: #16202c;
-    font-size: 12px;
-    color: var(--muted);
-}
-
 /* ------------------------------------------------------------ score rows */
 
 .score-numbers {
@@ -850,9 +861,9 @@ form input:focus {
 .score-weight {
     padding: 1px 6px;
     border-radius: var(--radius-sm);
-    background: #16324a;
-    font-size: 10px;
-    color: var(--accent);
+    background: var(--inset-deep);
+    font-size: 11px;
+    color: var(--text-soft);
 }
 
 .score-title a {
@@ -903,7 +914,7 @@ form input:focus {
     padding: 8px 8px 0;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    background: #0d1520;
+    background: var(--inset);
 }
 
 .graph-max {
@@ -1059,7 +1070,7 @@ form input:focus {
     position: relative;
     height: 6px;
     border-radius: var(--radius-sm);
-    background: #1b2836;
+    background: var(--inset-deep);
     overflow: hidden;
 }
 
@@ -1446,7 +1457,7 @@ body {
 
 .hero-tagline {
     margin: 0 0 26px;
-    color: #c3bad6;
+    color: #f1edf7;
     font-size: 15px;
 }
 

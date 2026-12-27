@@ -89,6 +89,14 @@
                         <koneko-slot name="profile.badges" v-if="info.id" :key="info.id + ':' + mode"
                             :context="{ userId: info.id, mode: mode }"></koneko-slot>
                     </div>
+                </div>
+
+                <!-- Followers and what a visitor can do on the left, the level on the right. -->
+                <div class="profile-bar">
+                    <span class="profile-followers" :title="fmtNumber(info.followers || 0) + ' followers'">
+                        <i class="fas fa-heart" aria-hidden="true"></i>{{ fmtNumber(info.followers || 0) }}
+                        <span class="muted">{{ info.followers === 1 ? "follower" : "followers" }}</span>
+                    </span>
 
                     <!-- Friending lives on the profile, but only for a visitor
                          who is logged in, looking at somebody else, and not
@@ -117,6 +125,14 @@
                             <span class="spectate-dot"></span>Spectate
                         </a>
                     </div>
+
+                    <div class="level-row" :title="'Level ' + (stats.level || 1) + ', ' + levelProgress + '% to the next'">
+                        <span class="level-bar">
+                            <span class="level-fill" :style="{ width: levelProgress + '%' }"></span>
+                        </span>
+                        <span class="muted small">{{ levelProgress }}%</span>
+                        <span class="level-badge">{{ stats.level || 1 }}</span>
+                    </div>
                 </div>
 
                 <div class="profile-body">
@@ -124,27 +140,19 @@
 
                         <div class="profile-ranks">
                             <div class="profile-rank">
-                                <span class="profile-rank-label">Rank</span>
+                                <span class="profile-rank-label">World rank</span>
                                 <span class="profile-rank-value">{{ fmtRank(stats.rank) }}</span>
                             </div>
 
                             <div class="profile-rank">
-                                <span class="profile-rank-label">Country Rank</span>
+                                <span class="profile-rank-label">Country rank</span>
                                 <span class="profile-rank-value">{{ fmtRank(stats.country_rank) }}</span>
                             </div>
-
-                            <div class="profile-rank profile-rank-followers" v-if="!pending.header">
-                                <span class="profile-rank-label">Followers</span>
-                                <span class="profile-rank-value">{{ fmtNumber(info.followers || 0) }}</span>
-                            </div>
-
                         </div>
 
                         <!-- How the player drifted through the world ranking.
                              It sits right under the positions it belongs to. -->
                         <div class="profile-rank-graph">
-                            <span class="profile-graph-title">World rank</span>
-
                             <div class="skeleton skeleton-graph" v-if="pending.rankHistory"></div>
                             <rank-graph v-else :days="rankHistory"></rank-graph>
                         </div>
@@ -167,54 +175,73 @@
                         </div>
 
                         <div class="grade-counts">
-                            <div class="grade-count" v-for="grade in grades" :key="grade.cls">
+                            <div class="grade-count" v-for="grade in grades" :key="grade.cls" :title="grade.title">
                                 <span class="grade-mark" :class="'grade-' + grade.cls">{{ grade.mark }}</span>
-                                <span class="grade-value">{{ fmtNumber(grade.value) }}</span>
+                                <span class="grade-value">{{ fmtNumber(grade.value || 0) }}</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="profile-right">
-                        <!-- The level bar heads the numbers column: it is a
-                             summary of the same statistics listed below it. -->
-                        <div class="level-row">
-                            <span class="level-badge">{{ stats.level || 1 }}</span>
-                            <span class="level-bar">
-                                <span class="level-fill" :style="{ width: levelProgress + '%' }"></span>
-                            </span>
-                        </div>
-
                         <dl class="profile-facts">
-                            <div><dt>Joined:</dt><dd>{{ fmtRelative(info.creation_time) }}</dd></div>
-                            <div><dt>Last Activity:</dt><dd>{{ fmtRelative(info.latest_activity) }}</dd></div>
-                            <div v-if="playStyleLabels"><dt>Play style:</dt><dd>{{ playStyleLabels }}</dd></div>
-                            <div><dt>PP:</dt><dd>{{ fmtNumber(stats.pp) }}</dd></div>
-                            <div><dt>Playcount:</dt><dd>{{ fmtNumber(stats.plays) }}</dd></div>
-                            <div><dt>Replay views:</dt><dd>{{ fmtNumber(stats.replay_views) }}</dd></div>
-                            <div><dt>Total Score:</dt><dd>{{ fmtNumber(stats.tscore) }}</dd></div>
-                            <div><dt>Ranked Score:</dt><dd>{{ fmtNumber(stats.rscore) }}</dd></div>
-                            <div><dt>Max Combo:</dt><dd>{{ fmtNumber(stats.max_combo) }}</dd></div>
-                            <div><dt>Total Hits:</dt><dd>{{ fmtNumber(stats.total_hits) }}</dd></div>
-                            <div><dt>Accuracy:</dt><dd>{{ fmtAccuracy(stats.acc) }}</dd></div>
-                            <div class="played-for">
-                                <dt>Played for:</dt>
-                                <dd>{{ fmtPlaytime(stats.playtime) }}</dd>
-                            </div>
+                            <div><dt>Ranked score</dt><dd>{{ fmtNumber(stats.rscore) }}</dd></div>
+                            <div><dt>Accuracy</dt><dd>{{ fmtAccuracy(stats.acc) }}</dd></div>
+                            <div><dt>Play count</dt><dd>{{ fmtNumber(stats.plays) }}</dd></div>
+                            <div><dt>Total score</dt><dd>{{ fmtNumber(stats.tscore) }}</dd></div>
+                            <div><dt>Total hits</dt><dd>{{ fmtNumber(stats.total_hits) }}</dd></div>
+                            <div v-if="stats.plays"><dt>Hits per play</dt><dd>{{ fmtNumber(Math.round((stats.total_hits || 0) / stats.plays)) }}</dd></div>
+                            <div><dt>Max combo</dt><dd>{{ fmtNumber(stats.max_combo) }}</dd></div>
+                            <div><dt>Replays watched</dt><dd>{{ fmtNumber(stats.replay_views) }}</dd></div>
                             <!-- From lazer.jar, a server of its own: shown only when it is linked and knows the player. -->
                             <template v-if="lazer.counts">
-                                <div><dt>Favourite maps:</dt><dd>{{ fmtNumber(lazer.counts.favourites) }}</dd></div>
-                                <div><dt>Ranked maps:</dt><dd>{{ fmtNumber(lazer.counts.ranked) }}</dd></div>
-                                <div><dt>Loved maps:</dt><dd>{{ fmtNumber(lazer.counts.loved) }}</dd></div>
+                                <div><dt>Favourite maps</dt><dd>{{ fmtNumber(lazer.counts.favourites) }}</dd></div>
+                                <div><dt>Ranked maps</dt><dd>{{ fmtNumber(lazer.counts.ranked) }}</dd></div>
+                                <div><dt>Loved maps</dt><dd>{{ fmtNumber(lazer.counts.loved) }}</dd></div>
                             </template>
                         </dl>
                     </div>
                 </div>
+
+                <p class="profile-dates">
+                    <span>Joined <b :title="fmtDate(info.creation_time)">{{ fmtRelative(info.creation_time) }}</b></span>
+                    <span>Last seen <b :title="fmtDate(info.latest_activity)">{{ fmtRelative(info.latest_activity) }}</b></span>
+                    <span v-if="playStyleLabels">Plays with <b>{{ playStyleLabels }}</b></span>
+                </p>
             </div>
         </section>
 
-        <section class="card" v-if="userpageHtml">
+        <nav class="profile-nav" aria-label="Sections of this profile" v-if="!pending.header">
+            <a v-for="entry in sections" :key="entry.id" :href="'#' + entry.id">{{ entry.label }}</a>
+        </nav>
+
+        <section class="card" id="me" v-if="userpageHtml">
             <h2>About me</h2>
             <div class="doc-body" v-html="userpageHtml"></div>
+        </section>
+
+        <section class="card" id="activity" v-if="lazer.activity.length">
+            <h2>Recent activity</h2>
+
+            <div class="played" v-for="event in lazer.activity" :key="event.id">
+                <span>
+                    <template v-if="event.type === 'rank' || event.grade">
+                        <span class="grade-mark" v-if="event.grade" :class="'grade-' + lazerGrade(event.grade)">{{ event.grade }}</span>
+                        achieved rank #{{ fmtNumber(event.position) }} on
+                    </template>
+                    <template v-else-if="event.type === 'beatmapsetUpload'">uploaded </template>
+                    <template v-else-if="event.type === 'beatmapsetUpdate'">updated </template>
+                    <template v-else-if="event.type === 'beatmapsetRevive'">revived </template>
+                    <template v-else-if="event.type === 'beatmapsetApprove'">ranked </template>
+                    <template v-else>{{ event.type || "activity" }} </template>
+                    <a v-if="event.beatmap_url" :href="safeActivityUrl(event.beatmap_url)">
+                        <strong>{{ event.title }}</strong>
+                    </a>
+                    <strong v-else>{{ event.title }}</strong>
+                    <span class="muted" v-if="event.mode">&nbsp;({{ event.mode }})</span>
+                </span>
+
+                <span class="played-count">{{ fmtRelative(event.created_at) }}</span>
+            </div>
         </section>
 
         <section class="card" v-if="lazer.pinned.length">
@@ -247,32 +274,7 @@
             </div>
         </section>
 
-        <section class="card" v-if="lazer.activity.length">
-            <h2>Recent activity</h2>
-
-            <div class="played" v-for="event in lazer.activity" :key="event.id">
-                <span>
-                    <template v-if="event.type === 'rank' || event.grade">
-                        <span class="grade-mark" v-if="event.grade" :class="'grade-' + lazerGrade(event.grade)">{{ event.grade }}</span>
-                        achieved rank #{{ fmtNumber(event.position) }} on
-                    </template>
-                    <template v-else-if="event.type === 'beatmapsetUpload'">uploaded </template>
-                    <template v-else-if="event.type === 'beatmapsetUpdate'">updated </template>
-                    <template v-else-if="event.type === 'beatmapsetRevive'">revived </template>
-                    <template v-else-if="event.type === 'beatmapsetApprove'">ranked </template>
-                    <template v-else>{{ event.type || "activity" }} </template>
-                    <a v-if="event.beatmap_url" :href="safeActivityUrl(event.beatmap_url)">
-                        <strong>{{ event.title }}</strong>
-                    </a>
-                    <strong v-else>{{ event.title }}</strong>
-                    <span class="muted" v-if="event.mode">&nbsp;({{ event.mode }})</span>
-                </span>
-
-                <span class="played-count">{{ fmtRelative(event.created_at) }}</span>
-            </div>
-        </section>
-
-        <section class="card">
+        <section class="card" id="ranks">
             <div class="map-scores-head">
                 <h2>Best scores</h2>
                 <div class="variant-picker">
@@ -301,25 +303,6 @@
         </section>
 
         <section class="card">
-            <h2>Last scores</h2>
-
-            <div class="skeleton-rows" v-if="pending.recent">
-                <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
-            </div>
-
-            <template v-else>
-                <p class="muted" v-if="!recent.length">
-                    {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
-                </p>
-
-                <score-row v-for="score in recent" :key="score.id" :score="score"></score-row>
-
-                <button class="load-more" v-if="canLoad('recent')" :disabled="busy.recent"
-                    @click="loadMore('recent')">Load more</button>
-            </template>
-        </section>
-
-        <section class="card">
             <h2>First places <span class="muted" v-if="counts.first">({{ fmtNumber(counts.first) }})</span></h2>
 
             <div class="skeleton-rows" v-if="pending.first">
@@ -336,14 +319,7 @@
             </template>
         </section>
 
-        <section class="card">
-            <h2>Playcount graph</h2>
-
-            <div class="skeleton skeleton-graph" v-if="pending.playcounts"></div>
-            <playcount-graph v-else :months="playcounts"></playcount-graph>
-        </section>
-
-        <section class="card" v-if="pending.medals || achievements.length">
+        <section class="card" id="medals" v-if="pending.medals || achievements.length">
             <div class="map-scores-head">
                 <h2>
                     Medals
@@ -375,6 +351,13 @@
             </div>
         </section>
 
+        <section class="card" id="historical">
+            <h2>Playcount graph</h2>
+
+            <div class="skeleton skeleton-graph" v-if="pending.playcounts"></div>
+            <playcount-graph v-else :months="playcounts"></playcount-graph>
+        </section>
+
         <section class="card">
             <h2>Most played</h2>
 
@@ -397,6 +380,33 @@
         </section>
 
         <section class="card">
+            <div class="map-scores-head">
+                <h2>Last scores</h2>
+                <div class="variant-picker">
+                    <button class="variant-chip" v-for="option in scoreFilters" :key="option.id"
+                        :class="{ active: scoreFilter === option.id }"
+                        :title="option.title"
+                        @click="pickScoreFilter(option.id)">{{ option.name }}</button>
+                </div>
+            </div>
+
+            <div class="skeleton-rows" v-if="pending.recent">
+                <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
+            </div>
+
+            <template v-else>
+                <p class="muted" v-if="!recent.length">
+                    {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
+                </p>
+
+                <score-row v-for="score in recent" :key="score.id" :score="score"></score-row>
+
+                <button class="load-more" v-if="canLoad('recent')" :disabled="busy.recent"
+                    @click="loadMore('recent')">Load more</button>
+            </template>
+        </section>
+
+        <section class="card" id="beatmaps">
             <h2>Submitted beatmaps</h2>
 
             <div class="skeleton-rows" v-if="pending.beatmapsets">
@@ -699,9 +709,31 @@ app.component("profile-view", {
         },
         /** Without a banner the strip keeps the flat colour from the stylesheet. */
         coverStyle() {
+            // The pattern stays below, so a picture that is gone leaves no empty strip.
             return this.bannerUrl
-                ? { backgroundImage: "url(" + this.bannerUrl + ")" }
+                ? { backgroundImage: "url(" + this.bannerUrl + "), url(/css/band.svg)" }
                 : null;
+        },
+        // How often every grade was reached; the silver ones are with Hidden or Flashlight.
+        grades() {
+            return [
+                { cls: "xh", mark: "SS", title: "SS with Hidden or Flashlight", value: this.stats.xh_count },
+                { cls: "x", mark: "SS", title: "SS", value: this.stats.x_count },
+                { cls: "sh", mark: "S", title: "S with Hidden or Flashlight", value: this.stats.sh_count },
+                { cls: "s", mark: "S", title: "S", value: this.stats.s_count },
+                { cls: "a", mark: "A", title: "A", value: this.stats.a_count }
+            ];
+        },
+        // The row under the player card, with only the parts that are on the page.
+        sections() {
+            return [
+                { id: "me", label: "About me", on: this.userpageHtml },
+                { id: "activity", label: "Activity", on: this.lazer.activity.length },
+                { id: "ranks", label: "Ranks", on: true },
+                { id: "medals", label: "Medals", on: this.pending.medals || this.achievements.length },
+                { id: "historical", label: "Historical", on: true },
+                { id: "beatmaps", label: "Beatmaps", on: true }
+            ].filter(entry => entry.on);
         },
         // The groups the API sent with the profile, shown as badges.
         groups() {
@@ -717,7 +749,7 @@ app.component("profile-view", {
         levelProgress() {
             const progress = Number(this.stats.level_progress || 0);
 
-            return Math.max(0, Math.min(100, progress));
+            return Math.floor(Math.max(0, Math.min(100, progress)));
         },
         isSelf() {
             return this.$koneko.user && this.$koneko.user.id === this.info.id;
