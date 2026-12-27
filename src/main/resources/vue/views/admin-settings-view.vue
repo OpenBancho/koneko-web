@@ -86,6 +86,20 @@
                     </section>
 
                     <section class="card settings-group">
+                        <h2>osu! versions</h2>
+                        <switch-row v-model="onlyRecent" label="Only let in recent versions"
+                            hint="Off lets in every osu!(stable), however old it is."></switch-row>
+                        <template v-if="onlyRecent">
+                            <label class="field">
+                                <span class="field-label">Days behind the newest osu!</span>
+                                <input class="filter-input" type="number" min="1" max="3650" required v-model.number="game.stable.maxClientAgeDays">
+                            </label>
+                            <p class="muted small">osu! gets no updates while it is connected to this server. Players with an older version read
+                                that they have to start it once without <code>-devserver</code>.</p>
+                        </template>
+                    </section>
+
+                    <section class="card settings-group">
                         <h2>At login</h2>
                         <switch-row v-model="game.welcomeMessage.botEnabled" label="Message from the bot"></switch-row>
                         <input class="filter-input" type="text" aria-label="Text of the message" v-model="game.welcomeMessage.botMessage"
@@ -248,6 +262,11 @@
             ]
         }),
         computed: {
+            onlyRecent: {
+                // An empty field is still "on", otherwise it would vanish while somebody types.
+                get() { return this.game.stable.maxClientAgeDays !== 0; },
+                set(on) { this.game.stable.maxClientAgeDays = on ? 90 : 0; }
+            },
             tabs() {
                 return this.mail ? [...this.servers, { id: "mail", label: "Emails" }] : this.servers;
             }
@@ -313,6 +332,9 @@
         },
         created() {
             this.setTitle("Settings");
+            // Other pages link to one of the tabs, like /admin/settings#lazer.
+            const linked = window.location.hash.substring(1);
+            if (this.servers.some(server => server.id === linked)) this.tab = linked;
             this.load();
         }
     });
