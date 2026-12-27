@@ -1,0 +1,718 @@
+/*
+ * The settings of a player, and the forms to log in and sign up.
+ */
+.settings-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+}
+
+.settings-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+    flex: none;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.settings-section {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-5) var(--space-8);
+    align-items: start;
+}
+
+.settings-about p {
+    margin: 0;
+}
+
+.settings-fields {
+    min-width: 0;
+}
+
+.settings-fields .locked-body > :first-child {
+    margin-top: 0;
+}
+
+.settings-fields .stack {
+    max-width: 620px;
+}
+
+.settings-group .field {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.settings-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+}
+
+.settings-status {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.settings-split {
+    margin: var(--space-6) 0;
+    border: 0;
+    border-top: 1px solid var(--hair);
+}
+
+.settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.avatar-input {
+    display: none;
+}
+
+.avatar-picker {
+    position: relative;
+    display: block;
+    width: 76px;
+    height: 76px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.avatar-picker .settings-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.avatar-picker-label {
+    position: absolute;
+    inset: auto 0 0;
+    padding: var(--space-1) var(--space-1);
+    background: rgba(0, 0, 0, 0.72);
+    font-size: var(--size-2);
+    font-weight: 600;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.avatar-picker:hover .avatar-picker-label,
+.avatar-picker:focus-visible .avatar-picker-label {
+    opacity: 1;
+}
+
+.avatar-editor-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: var(--space-7);
+    background: rgba(0, 0, 0, 0.72);
+}
+
+.avatar-editor {
+    width: min(100%, 520px);
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    padding: var(--space-7);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+.avatar-editor-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-5);
+}
+
+.avatar-editor-actions {
+    display: flex;
+    gap: var(--space-5);
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.avatar-editor-head h3,
+.avatar-editor-head p {
+    margin-top: 0;
+}
+
+.avatar-editor-close {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--size-7);
+    cursor: pointer;
+}
+
+.avatar-crop-stage {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: var(--space-5) auto var(--space-4);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+}
+
+.avatar-crop-image {
+    display: block;
+    max-width: 100%;
+    max-height: 52vh;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+.avatar-crop-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+.avatar-crop-box {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+    cursor: move;
+}
+
+.avatar-crop-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+.avatar-crop-size {
+    margin: 0 0 var(--space-5);
+    text-align: center;
+}
+
+.handle-nw {
+    top: -7px;
+    left: -7px;
+    cursor: nwse-resize;
+}
+
+.handle-ne {
+    top: -7px;
+    right: -7px;
+    cursor: nesw-resize;
+}
+
+.handle-sw {
+    bottom: -7px;
+    left: -7px;
+    cursor: nesw-resize;
+}
+
+.handle-se {
+    bottom: -7px;
+    right: -7px;
+    cursor: nwse-resize;
+}
+
+/* The verification page: the two buttons sit side by side and wrap on a phone. */
+.verify-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    margin: var(--space-5) 0 var(--space-1);
+}
+
+/* Two-factor setup: the QR code beside the secret it encodes, so an app that cannot
+   scan - or a phone that is not to hand - can still be set up by typing. */
+.totp-setup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    align-items: flex-start;
+    margin: var(--space-5) 0 var(--space-2);
+}
+
+.totp-qr {
+    /* White regardless of the theme: a QR code on a dark background is not scannable. */
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    min-width: 200px;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.totp-qr img {
+    display: block;
+}
+
+.totp-manual {
+    flex: 1 1 220px;
+    min-width: 220px;
+}
+
+.totp-secret {
+    display: block;
+    margin: var(--space-2) 0 var(--space-3);
+    padding: var(--space-4) var(--space-4);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: var(--size-4);
+    letter-spacing: 1px;
+    word-break: break-all;
+    /* Selectable in one gesture: it exists to be copied. */
+    user-select: all;
+}
+
+.connect-page-wrapper {
+    margin: 0 auto;
+}
+
+.connect-container {
+    max-width: 820px;
+    margin: var(--space-8) auto var(--space-9);
+}
+
+.connect-hero-header {
+    text-align: center;
+    margin-bottom: var(--space-8);
+}
+
+.connect-main-title {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.connect-main-subtitle {
+    max-width: 600px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: var(--size-5);
+    line-height: 1.5;
+}
+
+.connect-cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+}
+
+.card.connect-step-panel {
+    margin: 0;
+    padding: var(--space-8) var(--space-8);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.connect-step-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: var(--space-6);
+}
+
+.connect-step-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--size-7);
+    font-weight: 800;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.connect-step-head-text {
+    flex: 1;
+}
+
+.connect-step-head-text h2 {
+    margin: 0 0 var(--space-1);
+}
+
+.connect-step-body {
+    padding-left: var(--space-10);
+}
+
+.connect-action-row {
+    display: flex;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.connect-logged-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #4ade80;
+    font-size: var(--size-4);
+    font-weight: 600;
+}
+
+.connect-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.connect-timeline-item {
+    display: flex;
+    gap: var(--space-5);
+    align-items: flex-start;
+}
+
+.connect-timeline-marker {
+    flex-shrink: 0;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--size-4);
+    margin-top: 2px;
+}
+
+.connect-timeline-content {
+    flex: 1;
+}
+
+.connect-timeline-content h4 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--size-6);
+    font-weight: 700;
+}
+
+.connect-timeline-content p {
+    margin: 0 0 var(--space-4);
+    font-size: var(--size-4);
+    line-height: 1.5;
+}
+
+.connect-terminal-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: var(--space-4) 0 var(--space-4);
+    background: #080c14;
+    border: 1.5px solid var(--hair);
+    border-radius: var(--radius-md);
+    padding: var(--space-4) var(--space-5);
+    flex-wrap: wrap;
+}
+
+.connect-terminal-prompt {
+    color: var(--muted);
+    font-family: monospace;
+    font-weight: 700;
+    user-select: none;
+}
+
+.connect-terminal-code {
+    flex: 1;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: var(--size-5);
+    font-weight: 600;
+    color: #38bdf8;
+    background: transparent !important;
+    padding: 0 !important;
+    word-break: break-all;
+}
+
+.connect-copy-btn {
+    flex-shrink: 0;
+}
+
+.connect-tip-box {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+    padding: var(--space-4) var(--space-5);
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin-top: var(--space-4);
+}
+
+.connect-tip-text {
+    font-size: var(--size-4);
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.card.connect-support-card {
+    margin-top: var(--space-8);
+    padding: var(--space-7) var(--space-8);
+    background: var(--page-bg);
+    border: 1px dashed var(--hair);
+    border-radius: var(--radius-lg);
+}
+
+.connect-support-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    flex-wrap: wrap;
+}
+
+.connect-support-text h3 {
+    margin: 0 0 var(--space-1);
+}
+
+.connect-support-text p {
+    margin: 0;
+    font-size: var(--size-4);
+}
+
+.connect-support-btn {
+    flex-shrink: 0;
+}
+
+.connect-support-btn i,
+.connect-copy-btn i {
+    margin-right: var(--space-1);
+}
+
+.connect-tip-icon {
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    margin-top: -2px;
+    border-radius: var(--radius-md);
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-size: var(--size-4);
+}
+
+.connect-pick-hint {
+    margin: 0 0 var(--space-5);
+}
+
+.connect-spoiler {
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    background: var(--raise);
+    overflow: hidden;
+}
+
+.connect-spoiler + .connect-spoiler {
+    margin-top: var(--space-4);
+}
+
+.connect-spoiler-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-6);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: background-color 0.18s var(--ease);
+}
+
+.connect-spoiler-summary::-webkit-details-marker {
+    display: none;
+}
+
+.connect-spoiler-summary:hover {
+    background: var(--raise);
+}
+
+.connect-spoiler-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-size: var(--size-5);
+}
+
+.connect-spoiler-title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.connect-spoiler-title strong {
+    font-size: var(--size-5);
+    font-weight: 800;
+}
+
+.connect-spoiler-title small {
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+.connect-spoiler-caret {
+    color: var(--muted);
+    transition: transform 0.25s var(--ease);
+}
+
+.connect-spoiler[open] > .connect-spoiler-summary .connect-spoiler-caret {
+    transform: rotate(180deg);
+}
+
+.connect-spoiler[open] > .connect-spoiler-summary {
+    border-bottom: 1px solid var(--hair);
+}
+
+.connect-spoiler-body {
+    padding: var(--space-6) var(--space-6) var(--space-6);
+}
+
+.connect-download-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-4);
+}
+
+.connect-terminal-prompt i {
+    font-size: var(--size-3);
+}
+
+/* Without a lazer server there is only one way to connect, so it is shown plainly instead of as a spoiler. */
+.connect-spoiler--single {
+    border: none;
+    background: none;
+    overflow: visible;
+}
+
+.connect-spoiler--single > .connect-spoiler-summary {
+    display: none;
+}
+
+.connect-spoiler--single > .connect-spoiler-body {
+    padding: 0;
+}
+
+/* The banner preview in Settings, shown in the same shape as the profile. */
+.banner-preview {
+    aspect-ratio: 4 / 1;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: var(--inset);
+}
+
+.banner-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* The background preview in Settings: a screen-shaped thumbnail. */
+.background-preview {
+    aspect-ratio: 16 / 9;
+    max-width: 360px;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: var(--inset);
+}
+
+.background-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 560px) {
+    .avatar-editor-backdrop {
+        padding: var(--space-4);
+    }
+
+    .avatar-editor {
+        max-height: calc(100vh - 24px);
+        padding: var(--space-5);
+    }
+}
+
+@media (max-width: 720px) {
+    .settings-head {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 820px) {
+    .settings-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-status {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .settings-status .filter-input[type="text"] {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .settings-pair {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+}
+
+@media (max-width: 640px) {
+    .connect-step-body {
+        padding-left: 0;
+    }
+}

@@ -1,0 +1,730 @@
+/*
+ * The bar at the top with its menus, the player search and the notifications.
+ */
+.nav-brand:hover {
+    text-decoration: none;
+}
+
+.nav-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nav-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.nav-user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--inset);
+}
+
+/*
+ * The bar is one flex row, and flex items shrink before they wrap. With the
+ * Staff link added it runs out of room, and the first things it squeezes are
+ * the two fixed-size images - a squeezed circle is an oval. Holding their
+ * width lets the labels and the search box give up the space instead.
+ */
+.nav-logo,
+.nav-user-avatar {
+    flex-shrink: 0;
+}
+
+.nav-user,
+.nav-actions .button {
+    white-space: nowrap;
+}
+
+.nav-menu {
+    position: relative;
+}
+
+.nav-menu-name {
+    white-space: nowrap;
+}
+
+.nav-menu-caret {
+    color: var(--muted);
+}
+
+.nav-menu-trigger.is-open .nav-menu-caret {
+    color: var(--text);
+}
+
+.nav-menu-line {
+    height: 1px;
+    margin: var(--space-1) var(--space-1);
+    background: var(--hair);
+}
+
+.nav-search .nav-search-input {
+    display: block;
+    margin: 0;
+    /* Matches the height of the account button next to it: same font size,
+       and padding that adds up to the same box. */
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--size-3);
+    line-height: 1.5;
+}
+
+.nav-extra {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.nav-toggle {
+    display: none;
+}
+
+.nav .nav-links {
+    justify-content: flex-start;
+    gap: 2px;
+}
+
+.nav-group {
+    position: relative;
+}
+
+.nav .nav-links a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    white-space: nowrap;
+}
+
+.nav .nav-group > a.is-current {
+    color: var(--text);
+}
+
+.nav .nav-group.is-open > a {
+    background: var(--raise-strong);
+    color: var(--text);
+}
+
+.nav-group-caret,
+.nav-menu-caret {
+    font-size: var(--size-1);
+    opacity: 0.7;
+}
+
+/* The padding bridges the gap between the bar and the menu, so the pointer never leaves the group on its way down. */
+.nav-group-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 40;
+    display: none;
+    min-width: 200px;
+    padding-top: var(--space-3);
+}
+
+.nav-group.is-open .nav-group-menu {
+    display: block;
+}
+
+.nav-group-menu::before {
+    content: "";
+    position: absolute;
+    inset: 8px 0 0;
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+}
+
+.nav .nav-group-menu a {
+    position: relative;
+    margin: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+}
+
+.nav .nav-group-menu a:first-child {
+    margin-top: var(--space-2);
+}
+
+.nav .nav-group-menu a:last-child {
+    margin-bottom: var(--space-2);
+}
+
+/*
+ * The search box sits in a <form>, which puts it in reach of the global
+ * `form input` rule further up the file: that rule adds `margin-top: 6px` for
+ * stacked form fields, and nothing here overrode it. In a one-row bar that
+ * margin simply pushed the box 6px below everything beside it.
+ *
+ * The form is made a flex box as well, so the input is centred against the
+ * account button rather than sitting on the form's text baseline.
+ */
+/* With the row spread properly again, the search box no longer needs to shove
+   itself to the right; that margin was compensating for the bug above. */
+.nav-search {
+    flex: 0 1 180px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    margin-left: 0;
+    position: relative;
+}
+
+.nav-search-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    z-index: 40;
+    min-width: 200px;
+    padding: var(--space-2);
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+}
+
+.nav-search-results a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: var(--size-4);
+    font-weight: 600;
+}
+
+.nav-search-results a:hover,
+.nav-search-results a:focus-visible {
+    background: var(--accent-tint);
+    text-decoration: none;
+}
+
+.nav-search-results span:not(.country-tag) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-search-results img {
+    border-radius: var(--radius-sm);
+}
+
+.nav-name {
+    font-size: var(--size-4);
+    font-weight: 800;
+}
+
+.nav-links a,
+.nav-user {
+    min-height: 36px;
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-size: var(--size-4);
+    font-weight: 600;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.nav-links a:hover,
+.nav-user:hover {
+    background: var(--hair-strong);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nav-menu-trigger,
+.nav-menu-trigger:hover,
+.nav-menu-trigger.is-open {
+    border-color: transparent;
+    border-radius: var(--radius-lg);
+    color: var(--text);
+}
+
+.nav-menu-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+    border: 1px solid transparent;
+    font: inherit;
+    cursor: pointer;
+    min-height: 36px;
+    font-size: var(--size-4);
+    font-weight: 600;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+    background: var(--raise);
+}
+
+.nav-menu-trigger:hover,
+.nav-menu-trigger.is-open {
+    background: var(--hair-strong);
+}
+
+/*
+ * Anchored to the right edge: the trigger sits at the end of the bar, and a
+ * menu opening leftwards from there cannot push the page sideways.
+ */
+.nav-menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    padding: var(--space-3);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+}
+
+.nav-menu-item {
+    border: none;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--size-4);
+    font-weight: 600;
+}
+
+.nav-menu-item:hover {
+    text-decoration: none;
+    background: var(--accent-tint);
+    color: var(--text);
+}
+
+.nav-menu-item.is-danger {
+    color: var(--danger);
+}
+
+.nav-menu-item.is-danger:hover {
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    color: var(--danger);
+}
+
+.nav::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: transparent;
+    transition: height 0.35s var(--ease), background-color 0.35s var(--ease), box-shadow 0.35s var(--ease), border-radius 0.35s var(--ease);
+}
+
+.nav-logo {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--size-3);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    transition: transform 0.35s var(--ease);
+    transform-origin: left center;
+}
+
+/*
+ * The tagline under the server name is prose, and prose wraps. In a bar that
+ * is one row high, a wrapped tagline drags the whole row taller with it.
+ */
+.nav-tagline {
+    color: var(--muted);
+    font-size: var(--size-1);
+    white-space: nowrap;
+    max-height: 20px;
+    overflow: hidden;
+    transition: max-height 0.35s var(--ease), opacity 0.25s var(--ease);
+}
+
+.nav-search-input {
+    background: rgba(255, 255, 255, 0.04);
+    width: 100%;
+    min-width: 110px;
+    min-height: 40px;
+    padding: 0 var(--space-5);
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--inset);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--size-4);
+    box-shadow: none;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), min-height 0.35s var(--ease);
+}
+
+.nav-compact .nav::before {
+    height: calc(100% - 14px);
+    background: var(--inset-deep);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.nav-compact .nav-inner {
+    transform: translateY(-7px);
+}
+
+.nav-compact .nav-logo {
+    transform: scale(0.82);
+}
+
+.nav-compact .nav-tagline {
+    max-height: 0;
+    opacity: 0;
+}
+
+.nav-compact .nav-search-input {
+    min-height: 34px;
+}
+
+/*
+ * The bar itself is a full width band; the row inside it is .nav-inner, which
+ * centres itself and spreads its contents across 1120px.
+ *
+ * The old rule further up still made .nav a flex container, and the theme
+ * never turned it off. That made .nav-inner a flex ITEM, so it shrank to fit
+ * its contents instead of filling the band: max-width never came into play,
+ * space-between had no free space to hand out, and the brand, the links, the
+ * search box and the account button ended up huddled in the middle of an
+ * otherwise empty bar. It showed worst on the home page, where the wide hero
+ * underneath makes the short bar obvious.
+ */
+/*
+ * The bar's height never changes, so nothing below it moves when it shrinks. What changes is
+ * the surface drawn behind it (::before), the row on top of it, the logo and the tagline.
+ * <html> gets .nav-compact from the scroll script in layout.html.
+ */
+/*
+ * The bar used to take the width of whatever page it sat in, so on a narrow page (How to connect is
+ * ~860px) the brand, links, search box and buttons did not fit and the search field ran over "Sign up".
+ * It now has one width everywhere, lined up with the footer, and the row can never overlap itself.
+ */
+.nav {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 var(--bleed);
+    display: block;
+    border-bottom: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0 max(var(--gutter), calc(50vw - var(--page-width) / 2));
+}
+
+.nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto;
+    padding: var(--space-4) 0;
+    width: 100%;
+    position: relative;
+    min-height: 64px;
+    padding-top: 0;
+    padding-bottom: 0;
+    transition: transform 0.35s var(--ease);
+    max-width: none;
+    gap: var(--space-5);
+}
+
+.nav-brand {
+    display: flex;
+    color: var(--text);
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+    flex: none;
+}
+
+html:not(.nav-compact) .nav :is(.nav-name, .nav-tagline, .nav-group > a, .nav-menu-trigger, .nav-toggle) {
+    color: #fff;
+}
+
+html:not(.nav-compact) .nav-group > a.is-current {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex: 1;
+    justify-content: center;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+    .nav-links {
+        order: 3;
+        flex-basis: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+    }
+
+    .nav-search {
+        width: 100%;
+    }
+
+    .nav-search-input {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .nav-brand {
+        order: 1;
+        min-width: 0;
+    }
+
+    .nav-actions {
+        order: 2;
+    }
+
+    /* The account name would only fight the brand for room; the avatar is
+           enough to open the menu. */
+    .nav-menu-name,
+    .nav-menu-caret {
+        display: none;
+    }
+
+    .nav-menu-panel {
+        position: fixed;
+        top: auto;
+        min-width: 0;
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+    }
+}
+
+@media (max-width: 480px) {
+    /* Next to "Sign up" and "Log in" there is only room for the name. */
+    .nav-tagline {
+        display: none;
+    }
+
+    .nav .nav-actions .button {
+        padding-inline: var(--space-4);
+    }
+
+    .nav .nav-logo {
+        gap: var(--space-2);
+    }
+}
+
+@media (max-width: 380px) {
+    .nav .nav-inner {
+        width: calc(100% + 16px);
+        margin-inline: -8px;
+        gap: var(--space-3);
+    }
+
+    .nav .nav-logo .nav-name {
+        font-size: var(--size-4);
+    }
+
+    .nav .nav-actions .button {
+        padding-inline: var(--space-3);
+        font-size: var(--size-3);
+    }
+}
+
+@media (max-width: 760px) {
+    /* The account menu drops down under the avatar on a phone too. It was
+       fixed to the bottom of the screen, but the bar has its own containing
+       block for fixed children, which put the panel above the top edge. */
+    .nav .nav-menu-panel {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        left: auto;
+        bottom: auto;
+        width: min(260px, calc(100vw - 28px));
+        min-width: 0;
+    }
+}
+
+@media (max-width: 1023px) {
+    /* The same width as in site-nav.vue. */
+    .nav-toggle {
+        display: grid;
+        place-items: center;
+        order: 3;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: var(--radius-md);
+        background: var(--raise);
+        color: var(--text);
+        font-size: var(--size-5);
+        cursor: pointer;
+    }
+
+    .nav .nav-brand {
+        flex: 1 1 auto;
+    }
+
+    .nav .nav-extra {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-5);
+        max-height: calc(100dvh - 80px);
+        padding: var(--space-5);
+        border: 1px solid var(--hair-strong);
+        border-radius: var(--radius-lg);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow-y: auto;
+    }
+
+    .nav .nav-extra.is-open {
+        display: flex;
+    }
+
+    .nav .nav-search {
+        flex: none;
+        display: block;
+        order: -1;
+    }
+
+    .nav .nav-search .nav-search-input {
+        width: 100%;
+        min-height: 44px;
+        font-size: var(--size-5);
+    }
+
+    .nav-search-results {
+        position: static;
+        margin-top: var(--space-3);
+        box-shadow: none;
+    }
+
+    .nav .nav-links {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: var(--space-5) var(--space-3);
+    }
+
+    .nav .nav-links a {
+        min-height: 40px;
+    }
+
+    .nav-group-caret {
+        display: none;
+    }
+
+    .nav-group-menu {
+        position: static;
+        display: block;
+        min-width: 0;
+        padding: 0;
+    }
+
+    .nav-group-menu::before {
+        display: none;
+    }
+
+    .nav .nav-group-menu a,
+    .nav .nav-group-menu a:first-child,
+    .nav .nav-group-menu a:last-child {
+        margin: 0;
+        color: var(--muted);
+    }
+}
+
+@media (max-width: 760px) {
+    .nav-inner {
+        flex-wrap: nowrap;
+    }
+
+    .nav .nav-brand,
+    .nav-brand-text {
+        min-width: 0;
+    }
+
+    .nav-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .nav-tagline {
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .nav .nav-actions {
+        gap: var(--space-2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav::before,
+    .nav-inner,
+    .nav-logo,
+    .nav-tagline,
+    .nav-search-input {
+        transition: none;
+    }
+}
+
+@media (max-width: 1023px) {
+    .nav .nav-group-menu a:hover {
+        color: var(--text);
+    }
+}
+
+/* Under the bar the band stays visible above the sheet. */
+.page > .nav {
+    margin-bottom: 44px;
+}
+
+@media (max-width: 1159px) {
+    .page > .nav {
+        margin-bottom: var(--space-4);
+    }
+}

@@ -192,5 +192,5 @@ src/main/resources/
   vue/layout.html       the single HTML layout KonekoVue serves
   vue/components/*.vue  navigation, footer, small widgets
   vue/views/*.vue       one file per route
-  public/css/koneko.css styling
+  public/css/*.css      styling, one file per subject (see AGENTS.md, "Stylesheets")
 ```

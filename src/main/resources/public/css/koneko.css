@@ -1,6 +1,18 @@
-@import url("/css/koneko-base.css");
-@import url("/css/koneko-pages.css");
-@import url("/css/koneko-settings.css");
-@import url("/css/koneko-admin.css");
-@import url("/css/koneko-features.css");
-@import url("/css/koneko-responsive.css");
+/* Everything in one file, for pages outside of layout.html. The order is the one of layout.html. */
+@import url("/css/tokens.css");
+@import url("/css/base.css");
+@import url("/css/layout.css");
+@import url("/css/controls.css");
+@import url("/css/components.css");
+@import url("/css/nav.css");
+@import url("/css/home.css");
+@import url("/css/rankings.css");
+@import url("/css/profile.css");
+@import url("/css/beatmaps.css");
+@import url("/css/scores.css");
+@import url("/css/content.css");
+@import url("/css/account.css");
+@import url("/css/spectate.css");
+@import url("/css/staff.css");
+@import url("/css/daily.css");
+@import url("/css/touch.css");

@@ -41,7 +41,7 @@ public final class SiteConfig {
         private String tagline = "";
 
         /** The block of text on the front page. Line breaks are kept. */
-        private String description = "Set your description in the staff panel, under Customize.";
+        private String description = "";
 
         /** The banner of players without one of their own. Empty leaves a plain colour. */
         @JsonProperty("profile_banner")

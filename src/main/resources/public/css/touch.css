@@ -1,0 +1,39 @@
+/*
+ * Larger targets for fingers. Last, because it has to win over everything else.
+ */
+@media (pointer: coarse) {
+    /*
+     * 44px is the size of a fingertip. Below that, taps land on the wrong row.
+     */
+    .admin-side-link {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .nav-menu-item {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .segments > :is(button, a),
+    .mode-tab,
+    .mode-variant,
+    .variant-chip,
+    .daily-segment-btn,
+    .facet-option {
+        min-height: 38px;
+    }
+
+    .diff-orb-button {
+        width: 38px;
+        height: 38px;
+    }
+
+    .pager-page,
+    .pager .button {
+        min-width: 40px;
+        min-height: 40px;
+    }
+}

@@ -1,167 +1,76 @@
 /*
- * ============================================================================
- * Beatmap listing and beatmap page
- * ============================================================================
- *
- * The layout of the game's own beatmap pages, drawn with the palette this site
- * already has: the neutral greys, the one pink accent, the three radii. No new
- * colours are introduced here except the star rating ramp, which is set inline
- * per difficulty because it is data, not decoration.
- *
- * This file is loaded after koneko.css, so the few rules that restate an
- * earlier selector (.mapset-card, .diff-bar, .mapset-grid) win on order.
+ * The beatmap listing with its cards, and the page of a beatmap.
  */
-
-/* --------------------------------------------------------- search panel */
-
-.search-panel {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 24px 28px 20px;
-    margin-bottom: 20px;
+.mapset {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--hair);
 }
 
-.search-field {
-    position: relative;
-    margin-bottom: 22px;
+.mapset:last-child {
+    border-bottom: none;
 }
 
-.search-field-input {
-    width: 100%;
-    background: var(--bg-soft);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    color: var(--text);
-    font: inherit;
-    font-size: 1rem;
-    padding: 12px 16px;
-}
-
-.search-field-input::placeholder {
-    color: var(--muted);
-}
-
-.search-field-input:focus {
-    outline: none;
-    border-color: var(--accent);
-}
-
-/*
- * A facet is a label and a row of words. The label column is fixed so the
- * choices of every row start on the same vertical line, which is what makes
- * the block readable as a table without being one.
- */
-.facet {
+.mapset-head {
     display: flex;
-    align-items: baseline;
-    gap: 20px;
-    padding: 8px 0;
-}
-
-.facet-label {
-    flex: 0 0 130px;
-    color: var(--muted);
-    font-size: 0.85rem;
-}
-
-.facet-options {
-    display: flex;
+    align-items: center;
+    gap: var(--space-4);
     flex-wrap: wrap;
-    gap: 6px 18px;
 }
 
-/* The options are text, not buttons with boxes: colour and weight carry the
-   state, the way the game's filter rows do it. */
-.facet-option,
-.sort-option {
-    background: none;
-    border: none;
-    padding: 0;
-    color: var(--muted);
-    font: inherit;
-    font-size: 0.9rem;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: color 0.12s ease-out;
-}
-
-.facet-option:hover,
-.sort-option:hover {
-    color: var(--text);
-}
-
-.facet-option.active,
-.sort-option.active {
-    color: var(--accent);
+.mapset-title {
     font-weight: 600;
 }
 
-/* ------------------------------------------------------------- sort bar */
-
-.sort-bar {
+.mapset-meta {
     display: flex;
-    align-items: center;
+    gap: var(--space-4);
+    color: var(--muted);
+    font-size: var(--size-3);
     flex-wrap: wrap;
-    gap: 20px;
-    padding: 14px 4px 16px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 22px;
 }
 
-.sort-bar-label {
-    color: var(--muted);
-    font-size: 0.85rem;
-}
-
-.sort-option.active {
-    border-bottom-color: var(--accent);
-    padding-bottom: 2px;
-}
-
-.sort-bar-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-}
-
-.layout-toggle {
-    width: 30px;
-    height: 28px;
-    background: var(--bg-soft);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 0.85rem;
-    line-height: 1;
-}
-
-.layout-toggle:hover {
-    color: var(--text);
-}
-
-.layout-toggle.active {
-    color: var(--accent-ink);
-    background: var(--accent);
+.mapset-card:hover {
     border-color: var(--accent);
+    text-decoration: none;
 }
-
-/* ------------------------------------------------------- listing results */
 
 /* Two wide rows per line on a desktop, one on a narrow screen. */
 .mapset-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
-    gap: 20px;
+    gap: var(--space-6);
 }
 
-.mapset-grid-list {
-    grid-template-columns: 1fr;
+.map-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-4) 0;
+    font-size: var(--size-4);
+    color: var(--muted);
 }
 
+.map-stats b {
+    color: var(--text);
+    font-weight: 600;
+}
 
+.search-panel {
+    background: var(--panel);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    padding: var(--space-7) var(--space-8) var(--space-6);
+    margin-bottom: var(--space-6);
+}
+
+.search-panel .search-field {
+    margin-bottom: var(--space-5);
+}
+
+.search-panel .search-field-input {
+    min-height: 48px;
+    font-size: var(--size-5);
+}
 
 .beatmapset-panel,
 .mapset-card {
@@ -180,14 +89,10 @@
     --source-display: flex;
     --stats-opacity: 0.9;
     --transition: all 180ms ease-in-out;
-
     position: relative;
     display: flex;
     align-items: stretch;
-    background-color: var(--bg-panel, #161618);
-    border: none;
-    border-radius: 10px;
-    font-size: 12px;
+    font-size: var(--size-2);
     height: var(--panel-height);
     min-height: var(--panel-height);
     min-width: 0;
@@ -205,21 +110,11 @@
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border, #26262a);
     pointer-events: none;
     z-index: 20;
     transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
-}
-
-@media (max-width: 860px) {
-
-    .beatmapset-panel,
-    .mapset-card {
-        --panel-height: 130px;
-        --main-height: 130px;
-        --play-width: 85px;
-    }
 }
 
 .beatmapset-panel:hover,
@@ -284,15 +179,13 @@
     --border-cover-opacity: 1;
 }
 
-/* -------------------------------------------------- Background covers */
-
 .beatmapset-panel__cover-container {
     position: absolute;
     inset: 0;
     display: flex;
     height: 100%;
     width: 100%;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     pointer-events: auto;
     text-decoration: none;
@@ -329,14 +222,12 @@
     background: linear-gradient(135deg, var(--bg-soft, #1c1c1f), var(--bg-alt, #131315));
 }
 
-/* -------------------------------------------------- Card content overlay */
-
 .beatmapset-panel__content {
     position: relative;
     display: flex;
     width: 100%;
     height: 100%;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     pointer-events: none;
     z-index: 1;
@@ -347,8 +238,6 @@
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
 }
-
-/* -------------------------------------------------- Left: Play container */
 
 .beatmapset-panel__play-container {
     position: relative;
@@ -398,7 +287,6 @@
     margin: 0;
     color: #fff;
     cursor: pointer;
-    outline: none;
     opacity: var(--play-icon-opacity);
     transition: opacity 150ms ease-in-out, transform 0.1s ease;
     z-index: 2;
@@ -407,19 +295,6 @@
 .beatmapset-panel__play:hover {
     color: var(--accent, #ff4d8d);
     transform: scale(1.08);
-}
-
-.play-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.5);
-    font-size: 14px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .beatmapset-panel__play:hover .play-button {
@@ -437,24 +312,13 @@
     z-index: 3;
 }
 
-.circular-progress {
-    width: 44px;
-    height: 44px;
-    transform: rotate(-90deg);
-}
-
-.circular-progress__fill {
-    color: var(--accent, #ff4d8d);
-    transition: stroke-dasharray 0.1s linear;
-}
-
 /* Top left badges (e.g. video) */
 .beatmapset-panel__play-icons {
     position: absolute;
     top: 6px;
     left: 6px;
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
     z-index: 2;
 }
 
@@ -467,12 +331,8 @@
     border-radius: var(--radius-sm, 4px);
     background: rgba(0, 0, 0, 0.65);
     color: var(--text, #f2f2f3);
-    font-size: 10px;
+    font-size: var(--size-1);
 }
-
-/* -------------------------------------------------- Middle: Info Area */
-
-/* -------------------------------------------------- Middle: Info Area */
 
 .beatmapset-panel__info {
     position: relative;
@@ -482,7 +342,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    padding: 9px 14px 10px 16px;
+    padding: var(--space-3) var(--space-5) var(--space-4) var(--space-5);
     background: var(--info-bg);
     border-radius: 9px 0 0 9px;
     transition: background 150ms ease-in-out;
@@ -499,8 +359,8 @@
 /* Title row */
 .beatmapset-panel__info-row--title {
     align-items: center;
-    gap: 8px;
-    font-size: 1.05rem;
+    gap: var(--space-3);
+    font-size: var(--size-5);
     font-weight: 700;
     line-height: 1.2;
     margin: 0;
@@ -518,25 +378,19 @@
     color: #fff;
 }
 
-.u-ellipsis-overflow {
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-}
-
 /* Badges (NSFW, Featured, etc.) */
 .beatmapset-panel__badge-container {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     flex-shrink: 0;
 }
 
 .beatmapset-badge {
     display: inline-block;
-    padding: 2px 7px;
+    padding: 2px var(--space-2);
     border-radius: 10000px;
-    font-size: 13px;
+    font-size: var(--size-3);
     font-weight: 700;
     line-height: 1;
 }
@@ -553,7 +407,7 @@
 
 /* Artist row - tight to Title */
 .beatmapset-panel__info-row--artist {
-    font-size: 0.83rem;
+    font-size: var(--size-3);
     font-weight: 600;
     color: var(--text, #f2f2f3);
     opacity: 0.88;
@@ -564,7 +418,7 @@
 
 /* Source row */
 .beatmapset-panel__info-row--source {
-    font-size: 0.72rem;
+    font-size: var(--size-2);
     font-weight: 600;
     color: var(--muted, #a1a1a6);
     line-height: 1.2;
@@ -574,7 +428,7 @@
 
 /* Mapper row - tight to Artist */
 .beatmapset-panel__info-row--mapper {
-    font-size: 0.76rem;
+    font-size: var(--size-2);
     color: var(--muted, #a1a1a6);
     line-height: 1.2;
     margin-top: 1px;
@@ -597,25 +451,25 @@
 .beatmapset-panel__info-row--stats {
     display: flex;
     align-items: center;
-    gap: 14px;
-    font-size: 0.72rem;
+    gap: var(--space-5);
+    font-size: var(--size-2);
     color: var(--muted, #a1a1a6);
     line-height: 1.2;
     opacity: var(--stats-opacity);
     transition: opacity 150ms ease-in-out;
-    margin-top: 5px;
+    margin-top: var(--space-1);
     margin-bottom: 0;
 }
 
 .beatmapset-panel__stats-item {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-1);
     white-space: nowrap;
 }
 
 .beatmapset-panel__stats-item-icon {
-    font-size: 0.7rem;
+    font-size: var(--size-1);
     color: var(--muted, #a1a1a6);
 }
 
@@ -624,9 +478,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--space-4);
     margin-top: auto;
-    padding-top: 4px;
+    padding-top: var(--space-1);
     text-decoration: none;
     pointer-events: auto;
 }
@@ -634,7 +488,7 @@
 .beatmapset-panel__extra-item {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     min-width: 0;
 }
 
@@ -647,55 +501,17 @@
 }
 
 /* Status Pill in official osu! panel style */
-.beatmapset-status--panel,
-.status-pill {
+.beatmapset-status--panel {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     height: 19px;
-    padding: 0 9px;
+    padding: 0 var(--space-3);
     border-radius: var(--radius-sm, 4px);
-    font-size: 13px;
+    font-size: var(--size-3);
     font-weight: 800;
     line-height: 19px;
     white-space: nowrap;
-}
-
-.status-ranked,
-.status-approved {
-    background: #88b300;
-    color: #14090e;
-}
-
-.status-loved {
-    background: var(--accent, #ff4d8d);
-    color: #fff;
-}
-
-.status-qualified {
-    background: #4fc0ff;
-    color: #14090e;
-}
-
-.status-pending,
-.status-work-in-progress,
-.status-wip {
-    background: #ea0;
-    color: #14090e;
-}
-
-.status-graveyard {
-    background: #36363a;
-    color: #a1a1a6;
-}
-
-/* Status pill large for beatmap page */
-.status-pill-large {
-    height: auto;
-    padding: 4px 18px;
-    text-transform: capitalize;
-    font-size: 0.78rem;
-    text-align: center;
 }
 
 /* Game mode icons */
@@ -703,27 +519,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-right: 6px;
+    margin-right: var(--space-2);
     color: var(--muted, #a1a1a6);
     flex-shrink: 0;
-}
-
-.mode-icon-glyph {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 15px;
-    height: 15px;
-}
-
-.mode-icon-glyph svg {
-    width: 100%;
-    height: 100%;
-}
-
-.mode-icon-small {
-    width: 13px;
-    height: 13px;
 }
 
 /* Difficulty dots (vertical capsules) */
@@ -740,15 +538,6 @@
 .beatmapset-panel:hover .beatmapset-panel__beatmap-dot:hover {
     transform: scaleY(1.25);
 }
-
-.diff-dots-more {
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: var(--muted, #a1a1a6);
-    margin-left: 2px;
-}
-
-/* -------------------------------------------------- Right: Slide-out menu */
 
 .beatmapset-panel__menu-container {
     position: relative;
@@ -794,7 +583,7 @@
     height: 100%;
     opacity: var(--menu-opacity);
     transition: opacity 150ms ease-in-out;
-    padding: 6px 0;
+    padding: var(--space-2) 0;
 }
 
 .beatmapset-panel__menu-item {
@@ -806,7 +595,7 @@
     background: none;
     border: none;
     color: var(--muted, #a1a1a6);
-    font-size: 14px;
+    font-size: var(--size-4);
     cursor: pointer;
     text-decoration: none;
     border-radius: var(--radius-sm, 4px);
@@ -818,178 +607,40 @@
     background: rgba(255, 255, 255, 0.08);
 }
 
-/* -------------------------------------------------- Hover popup (difficulties) */
-
-.beatmaps-popup,
-.mapset-card-diffs {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 50;
-    background-color: var(--bg-panel, #161618);
-    background-image: linear-gradient(90deg, rgba(22, 22, 24, 0.98) 0%, rgba(22, 22, 24, 0.94) 100%);
-    border: 1px solid var(--accent, #ff4d8d);
-    border-top: none;
-    border-radius: 0 0 10px 10px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
-    padding: 10px 14px 14px;
-    pointer-events: auto;
-    animation: popupFade 0.15s ease-out;
+.circular-progress {
+    width: 44px;
+    height: 44px;
+    transform: rotate(-90deg);
 }
 
-@keyframes popupFade {
-    from {
-        opacity: 0;
-        transform: translateY(-2px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.circular-progress__fill {
+    color: var(--accent, #ff4d8d);
+    transition: stroke-dasharray 0.1s linear;
 }
 
-.beatmaps-popup__content {
-    max-height: 260px;
-    overflow-y: auto;
-    padding-right: 6px;
-}
-
-.beatmaps-popup__group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.beatmaps-popup-item {
-    display: block;
-    color: var(--text, #f2f2f3);
-    text-decoration: none;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm, 6px);
-    transition: background-color 0.12s ease, transform 0.1s ease;
-}
-
-.beatmaps-popup-item:hover {
-    background: var(--bg-soft, #1c1c1f);
-    text-decoration: none;
-    transform: translateX(3px);
-}
-
-.beatmaps-popup-item:hover .beatmap-list-item__version {
-    text-decoration: underline;
-    color: #fff;
-}
-
-.beatmap-list-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.85rem;
-    min-width: 0;
-}
-
-.beatmap-list-item__col--icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--muted, #a1a1a6);
-    width: 16px;
-}
-
-.difficulty-badge {
+.mode-icon-glyph {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    min-width: 68px;
-    height: 22px;
-    padding: 0 10px;
-    border-radius: 10000px;
-    color: rgba(0, 0, 0, 0.88);
-    font-weight: 700;
-    font-size: 0.74rem;
     justify-content: center;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    flex-shrink: 0;
-    letter-spacing: 0.02em;
+    width: 15px;
+    height: 15px;
 }
 
-.difficulty-badge__icon {
-    font-size: 0.72rem;
-    line-height: 1;
+.mode-icon-glyph svg {
+    width: 100%;
+    height: 100%;
 }
 
-.difficulty-badge__rating {
-    line-height: 1;
-    font-family: inherit;
+.mode-icon-small {
+    width: 13px;
+    height: 13px;
 }
 
-.beatmap-list-item__col--main {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.beatmap-list-item__version {
-    color: var(--text, #f2f2f3);
-    font-size: 0.88rem;
+.diff-dots-more {
+    font-size: var(--size-1);
     font-weight: 600;
-    letter-spacing: 0.01em;
-    transition: color 0.12s ease;
-}
-
-/* Fancy scrollbar helper */
-.u-fancy-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-}
-
-.u-fancy-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    background-color: transparent;
-}
-
-.u-fancy-scrollbar::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
-}
-
-.u-fancy-scrollbar::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 255, 255, 0.4);
-}
-
-/* ============================================================ beatmap page */
-
-.beatmap-hero {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--bg-panel);
-    margin-bottom: 18px;
-}
-
-.beatmap-hero-cover {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-}
-
-.beatmap-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(14, 14, 16, 0.6), rgba(14, 14, 16, 0.88));
-}
-
-.beatmap-hero-inner {
-    position: relative;
-    z-index: 1;
-    padding: 26px 30px 30px;
+    color: var(--muted, #a1a1a6);
+    margin-left: 2px;
 }
 
 /*
@@ -1003,13 +654,13 @@
 .diff-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 10px 12px;
-    margin-bottom: 24px;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4);
+    margin-bottom: var(--space-7);
     max-height: 132px;
     overflow-y: auto;
     background: rgba(0, 0, 0, 0.4);
-    border: 1px solid var(--border);
+    border: 1px solid var(--hair);
     border-radius: var(--radius-md);
 }
 
@@ -1022,6 +673,10 @@
 }
 
 .diff-orb {
+    color: #06121c;
+    font-size: var(--size-1);
+    font-weight: 700;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1047,138 +702,22 @@
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) inset;
 }
 
-/* The title block on the left, the numbers on the right. */
-.beatmap-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 350px;
-    gap: 36px;
-    align-items: start;
-}
-
-.beatmap-hero-tags {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-}
-
-.star-pill {
-    display: inline-block;
-    flex: none;
-    white-space: nowrap;
-    padding: 2px 11px;
-    border-radius: 999px;
-    color: #14090e;
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-/* Never calculated. Grey and worded, so it cannot be read as "easy". */
-.star-pill-unrated {
-    background: var(--bg-soft);
-    border: 1px solid var(--border);
-    color: var(--muted);
-}
-
-.beatmap-hero-version {
-    color: var(--text);
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.beatmap-hero-counts {
-    display: flex;
-    gap: 14px;
-    color: var(--muted);
-    font-size: 0.78rem;
-}
-
-.beatmap-title {
-    margin: 14px 0 0;
-    font-size: 2rem;
-    line-height: 1.15;
-}
-
-.beatmap-artist {
-    margin: 4px 0 22px;
-    color: var(--muted);
-    font-size: 1.05rem;
-}
-
-.beatmap-mapper {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.beatmap-mapper-text {
-    line-height: 1.45;
-}
-
-.beatmap-mapper-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-soft);
-    border: 1px solid var(--border);
-    color: var(--accent);
-    font-weight: 700;
-}
-
-.beatmap-mapper-text {
-    display: flex;
-    flex-direction: column;
-    font-size: 0.85rem;
-}
-
-/* ------------------------------------------------------ the numbers column */
-
-.beatmap-hero-side {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 20px 22px;
-    background: rgba(0, 0, 0, 0.42);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-}
-
-.beatmap-counters {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    padding-bottom: 4px;
-    text-align: center;
-}
-
-.beatmap-counters div {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 0.75rem;
-}
-
-.beatmap-counters b {
-    font-size: 0.95rem;
-}
-
 /* The settings bars. Every one of them runs 0-10, which is why a single
    percentage scale works for all of them. */
 .diff-attrs {
+    max-width: 460px;
+    margin-bottom: var(--space-6);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-4);
 }
 
 .diff-attr {
     display: grid;
     grid-template-columns: 96px 1fr 34px;
     align-items: center;
-    gap: 10px;
-    font-size: 0.78rem;
+    gap: var(--space-4);
+    font-size: var(--size-2);
 }
 
 .diff-attr-label {
@@ -1186,13 +725,16 @@
 }
 
 .diff-attr-bar {
+    position: relative;
     height: 6px;
     border-radius: 999px;
-    background: var(--bg-soft);
+    background: var(--inset);
     overflow: hidden;
 }
 
 .diff-attr-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
     display: block;
     height: 100%;
     background: var(--accent);
@@ -1202,37 +744,214 @@
     text-align: right;
 }
 
-.pass-rate {
+.beatmaps-popup,
+.mapset-card-diffs {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background-color: var(--bg-panel, #161618);
+    background-image: linear-gradient(90deg, rgba(22, 22, 24, 0.98) 0%, rgba(22, 22, 24, 0.94) 100%);
+    border: 1px solid var(--accent, #ff4d8d);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    pointer-events: auto;
+    animation: popupFade 0.15s ease-out;
+}
+
+.beatmaps-popup__content {
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: var(--space-2);
+}
+
+.beatmaps-popup__group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
 }
 
-.pass-bar {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--bg-soft);
-    overflow: hidden;
-}
-
-.pass-fill {
+.beatmaps-popup-item {
     display: block;
-    height: 100%;
-    background: var(--accent-soft);
+    color: var(--text, #f2f2f3);
+    text-decoration: none;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm, 6px);
+    transition: background-color 0.12s ease, transform 0.1s ease;
 }
 
-/* ------------------------------------------------------ the two fact cards */
+.beatmaps-popup-item:hover {
+    background: var(--bg-soft, #1c1c1f);
+    text-decoration: none;
+    transform: translateX(3px);
+}
+
+.beatmaps-popup-item:hover .beatmap-list-item__version {
+    text-decoration: underline;
+    color: #fff;
+}
+
+.beatmap-list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--size-3);
+    min-width: 0;
+}
+
+.beatmap-list-item__col--icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted, #a1a1a6);
+    width: 16px;
+}
+
+.beatmap-list-item__col--main {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.beatmap-list-item__version {
+    color: var(--text, #f2f2f3);
+    font-size: var(--size-4);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: color 0.12s ease;
+}
+
+.beatmap-hero-cover {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.beatmap-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 14, 16, 0.6), rgba(14, 14, 16, 0.88));
+}
+
+.beatmap-hero-inner {
+    position: relative;
+    z-index: 1;
+    padding: var(--space-7) var(--gutter) var(--space-8);
+}
+
+/* The title block on the left, the numbers on the right. */
+.beatmap-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: var(--space-8);
+    align-items: start;
+}
+
+.beatmap-hero-tags {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+}
+
+.beatmap-hero-version {
+    color: var(--text);
+    font-size: var(--size-4);
+    font-weight: 600;
+}
+
+.beatmap-hero-counts {
+    display: flex;
+    gap: var(--space-5);
+    color: var(--muted);
+    font-size: var(--size-2);
+}
+
+.beatmap-title {
+    margin: var(--space-5) 0 0;
+    font-size: var(--size-9);
+    line-height: 1.15;
+}
+
+.beatmap-artist {
+    margin: var(--space-1) 0 var(--space-6);
+    color: var(--muted);
+    font-size: var(--size-5);
+}
+
+.beatmap-mapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.beatmap-mapper-text {
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    font-size: var(--size-3);
+}
+
+.beatmap-mapper-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.beatmap-hero-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-6);
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+}
+
+.beatmap-counters {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    padding-bottom: var(--space-1);
+    text-align: center;
+}
+
+.beatmap-counters div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--size-2);
+}
+
+.beatmap-counters b {
+    font-size: var(--size-4);
+}
 
 .beatmap-facts dl {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 36px;
+    gap: var(--space-4) var(--space-8);
     margin: 0;
 }
 
 .beatmap-facts dt {
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--size-3);
 }
 
 .beatmap-facts dd {
@@ -1242,33 +961,173 @@
 }
 
 .beatmap-facts .is-wide dd {
-    font-size: 13px;
+    font-size: var(--size-3);
     font-weight: 400;
     line-height: 1.7;
 }
 
-/* ------------------------------------------------------------- narrow view */
+.difficulty-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 68px;
+    height: 22px;
+    padding: 0 var(--space-4);
+    border-radius: 10000px;
+    color: rgba(0, 0, 0, 0.88);
+    font-weight: 700;
+    font-size: var(--size-2);
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+}
+
+.difficulty-badge__icon {
+    font-size: var(--size-2);
+    line-height: 1;
+}
+
+.difficulty-badge__rating {
+    line-height: 1;
+    font-family: inherit;
+}
+
+/* Fancy scrollbar helper */
+.u-fancy-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.u-fancy-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    background-color: transparent;
+}
+
+.u-fancy-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.25);
+    border-radius: var(--radius-md);
+}
+
+.u-fancy-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+.pass-rate {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.pass-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--inset);
+    overflow: hidden;
+}
+
+.pass-fill {
+    display: block;
+    height: 100%;
+    background: var(--accent-soft);
+}
+
+.set-stars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    justify-content: flex-end;
+    max-width: 140px;
+}
+
+.pack-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 48px;
+    margin-bottom: var(--space-1);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--raise);
+    color: var(--text);
+    font-weight: 400;
+}
+
+.pack-row:hover {
+    background: var(--accent-tint);
+    text-decoration: none;
+}
+
+.pack-tag {
+    min-width: 44px;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.pack-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
 
 @media (max-width: 860px) {
+    .beatmapset-panel,
+    .mapset-card {
+        --panel-height: 130px;
+        --main-height: 130px;
+        --play-width: 85px;
+    }
+
     .beatmap-hero-grid {
         grid-template-columns: 1fr;
     }
 
     .beatmap-title {
-        font-size: 1.5rem;
-    }
-
-    .facet {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-    }
-
-    .facet-label {
-        flex: none;
+        font-size: var(--size-7);
     }
 
     .mapset-grid {
         grid-template-columns: 1fr;
     }
+}
+
+@media (max-width: 760px) {
+    .pack-date {
+        display: none;
+    }
+
+    .set-row {
+        gap: var(--space-4);
+        padding-right: var(--space-4);
+    }
+}
+
+@keyframes popupFade {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page > .search-panel {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+    border-top: 1px solid var(--hair);
+    background: var(--panel);
+}
+
+.page > .beatmap-hero {
+    position: relative;
+    padding: 0;
+    background: var(--panel);
+    overflow: hidden;
+}
+
+.beatmap-hero-side .diff-attrs {
+    max-width: none;
 }

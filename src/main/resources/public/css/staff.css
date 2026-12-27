@@ -1,0 +1,1296 @@
+/*
+ * The staff panel.
+ */
+.admin-side {
+    position: sticky;
+    top: 18px;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    flex: 0 0 200px;
+    gap: var(--space-5);
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.admin-side-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+    min-height: 38px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-md);
+    color: var(--text-soft);
+    font-size: var(--size-4);
+    font-weight: 600;
+}
+
+.admin-side-link.is-active {
+    font-weight: 600;
+    background: var(--accent-tint);
+}
+
+.admin-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--size-4);
+    margin: var(--space-2) 0;
+}
+
+.admin-profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+}
+
+.admin-profile-text {
+    min-width: 0;
+}
+
+/* A small filled circle is enough to say "online" and survives being placed
+   next to a name of any length. */
+.admin-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    flex: 0 0 auto;
+}
+
+.admin-dot.is-online {
+    background: #57d977;
+    box-shadow: 0 0 6px rgba(87, 217, 119, 0.8);
+}
+
+.admin-badge {
+    padding: 2px var(--space-3);
+    border-radius: 999px;
+    font-size: var(--size-3);
+    background: rgba(255, 255, 255, 0.09);
+    white-space: nowrap;
+}
+
+.admin-badge.is-bad {
+    background: rgba(255, 86, 86, 0.22);
+    color: #ff9c9c;
+}
+
+.admin-badge.is-warn {
+    background: rgba(255, 186, 71, 0.2);
+    color: #ffd08a;
+}
+
+.admin-badge.is-good {
+    background: rgba(87, 217, 119, 0.18);
+    color: #9be8ad;
+}
+
+.admin-request-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.admin-request {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.admin-request-body {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.admin-request-cover {
+    width: 120px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    flex: 0 0 auto;
+}
+
+.admin-request-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+.admin-request-title .badge {
+    margin-left: var(--space-2);
+}
+
+.admin-request-title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-request-meta {
+    font-size: var(--size-3);
+    opacity: 0.78;
+}
+
+.admin-request-meta.muted {
+    opacity: 1;
+}
+
+.admin-request-meta.warn {
+    color: #ffd08a;
+    opacity: 1;
+}
+
+.admin-request-actions .filter-input {
+    flex: 1 1 110px;
+    width: auto;
+    min-width: 0;
+}
+
+.admin-request-actions {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.admin-meter {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+.admin-meter-fill {
+    height: 100%;
+    background: #57d977;
+    transition: width 0.3s ease;
+}
+
+.admin-meter-fill.is-hot {
+    background: #ff5656;
+}
+
+/*
+ * .filter-input carries `flex: 1 1 260px`, written for use directly inside
+ * .filters - a row flex, where that basis is a width. The panel wraps its
+ * inputs in a labelled .field, which is a *column* flex, so the very same
+ * basis was read along the vertical axis and turned every input and select
+ * into a 260px tall box. Scoped to the panel so no existing page shifts.
+ */
+.admin-layout .field > .filter-input {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.admin-layout .filters .field {
+    min-width: 0;
+}
+
+/*
+ * The sidebar and the navigation bar survive a section change now, so the only
+ * thing left that can move is the frame around the content: a short section
+ * used to pull the footer up, and the next one pushed it back down.
+ */
+.admin-layout .admin-main {
+    min-height: 70vh;
+}
+
+/* Text fields are as tall as their rows say, not as tall as one line. */
+.admin-layout :is(.site-section, .settings-group) textarea.filter-input {
+    height: auto;
+    min-height: 0;
+}
+
+.admin-side-group {
+    display: grid;
+    gap: 2px;
+}
+
+.admin-side-title {
+    padding: 0 var(--space-4) var(--space-1);
+    color: var(--muted);
+    font-size: var(--size-3);
+    font-weight: 600;
+}
+
+.admin-side .admin-side-plugins:not(:has(a)) {
+    display: none;
+}
+
+.admin-side-link i {
+    width: 18px;
+    color: var(--muted);
+    font-size: var(--size-4);
+    text-align: center;
+}
+
+.admin-side-link:hover {
+    background: var(--raise);
+    text-decoration: none;
+}
+
+.admin-side-link.is-active,
+.admin-side-link.is-active i {
+    color: var(--accent);
+}
+
+.admin-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px var(--space-5);
+}
+
+.admin-head h1 {
+    margin: 0;
+    font-size: var(--size-7);
+    font-weight: 700;
+}
+
+.admin-head p {
+    grid-column: 1;
+    margin: 0;
+}
+
+.admin-head > .button {
+    grid-area: 1 / 2 / span 2;
+}
+
+.admin-head .admin-badges {
+    grid-column: 1 / -1;
+    margin-top: var(--space-4);
+}
+
+.admin-page > .card.entry-list {
+    display: grid;
+    padding: var(--space-2);
+}
+
+.admin-page > .settings-group {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.admin-page .card.settings-group > * {
+    margin: 0;
+    max-width: 640px;
+}
+
+.admin-page .page-access .filter-input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.admin-page .settings-status .filter-input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-search {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+}
+
+.admin-page .admin-search > * {
+    margin: 0;
+}
+
+.admin-search .filter-input {
+    min-width: 0;
+}
+
+.admin-search select.filter-input {
+    flex: 0 1 180px;
+}
+
+.admin-players tbody tr {
+    position: relative;
+}
+
+.admin-players td {
+    height: 52px;
+    white-space: nowrap;
+}
+
+.admin-players-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.admin-players-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.admin-players-link:hover {
+    text-decoration: none;
+}
+
+.admin-players tbody tr:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.admin-players-avatar {
+    position: relative;
+    flex: none;
+    height: 32px;
+}
+
+.admin-players-avatar img {
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+}
+
+.admin-players-avatar .admin-dot {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--panel);
+    box-shadow: none;
+}
+
+.admin-players-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-back {
+    justify-self: start;
+    align-self: flex-start;
+    color: var(--muted);
+    font-size: var(--size-4);
+    font-weight: 600;
+}
+
+.admin-back i {
+    font-size: var(--size-1);
+}
+
+.admin-page > .card.player-sheet {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.admin-layout .rich-toolbar .filter-input {
+    flex: none;
+    width: auto;
+    margin: 0 var(--space-1) 0 0;
+}
+
+.admin-layout .rich-extra > * {
+    margin: 0;
+}
+
+/* The panel is a narrow column of sections beside the page. The column is fixed
+   width and does not scroll away, because it is how you move between sections. */
+.admin-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-8);
+    margin-bottom: var(--gap-section);
+}
+
+.admin-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-section);
+}
+
+.admin-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-section);
+}
+
+.admin-page .card > h3 + .muted.small {
+    margin-top: -8px;
+}
+
+.admin-action-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.admin-action-row .button {
+    margin: 0;
+}
+
+/* The reset link, shown under the action buttons for as long as the page stays open. */
+.admin-reset-link {
+    margin-top: var(--space-5);
+    padding: var(--space-5);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-reset-link > * {
+    margin: 0 0 var(--space-3);
+}
+
+.admin-reset-link > :last-child {
+    margin-bottom: 0;
+}
+
+.admin-reset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.admin-reset-input {
+    flex: 1 1 260px;
+    min-width: 0;
+    font-family: var(--mono, monospace);
+    font-size: var(--size-3);
+}
+
+.admin-profile {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-5);
+}
+
+.admin-profile-text > * {
+    margin: 0 0 var(--space-3);
+}
+
+.admin-profile-text > :last-child {
+    margin-bottom: 0;
+}
+
+.admin-profile-text h2 {
+    font-size: var(--size-6);
+}
+
+.admin-profile-text p .button + .button {
+    margin-left: var(--space-3);
+}
+
+.admin-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* The staff panel's groups page. */
+.admin-groups-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.admin-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--hair);
+}
+
+.admin-group:first-of-type {
+    border-top: none;
+}
+
+.admin-group-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+    flex: 1;
+}
+
+.admin-group-side {
+    display: flex;
+    gap: var(--space-3);
+    flex: 0 0 auto;
+}
+
+.admin-group-members {
+    flex-basis: 100%;
+    padding: var(--space-1) 0 var(--space-1) var(--space-4);
+}
+
+.admin-group-member {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-1) 0;
+}
+
+/* Alerts of the marketplace and the themes page. */
+.admin-theme-alert {
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-5);
+    font-size: var(--size-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.admin-theme-alert.is-success {
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #4ade80;
+}
+
+.admin-theme-alert.is-error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #f87171;
+}
+
+/*
+ * A condition the server is still in, rather than a request that failed. Amber instead of
+ * red because the action usually succeeded - it just will not survive a restart - and it
+ * carries no close button, so it needs to read as persistent rather than as a failure.
+ */
+.admin-theme-alert.is-warning {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fbbf24;
+}
+
+/* ---- Marketplace and themes ---- */
+.market-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.market-tabs,
+.market-tools,
+.market-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.market-tab {
+    min-height: 36px;
+    padding: 0 var(--space-5);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--size-4);
+    cursor: pointer;
+}
+
+.market-tab:hover {
+    border-color: var(--accent);
+}
+
+.market-tab[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+
+.market-count {
+    margin-left: var(--space-1);
+    font-variant-numeric: tabular-nums;
+}
+
+.market-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.market-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+}
+
+.market-card.is-selected {
+    border-color: var(--accent);
+}
+
+.market-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.market-open:hover .market-picture {
+    filter: brightness(1.08);
+}
+
+.market-open:focus-visible,
+.market-tab:focus-visible,
+.market-thumb:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.market-picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+}
+
+.market-picture-none {
+    display: grid;
+    place-items: center;
+    background: var(--picture-page, var(--inset));
+}
+
+.market-picture-letter {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.market-picture-panel {
+    display: grid;
+    gap: var(--space-4);
+    width: 60%;
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--picture-panel);
+}
+
+.market-picture-line {
+    height: 8px;
+    border-radius: var(--radius-sm);
+    background: var(--picture-text);
+}
+
+.market-picture-button {
+    width: 45%;
+    height: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--picture-accent);
+}
+
+.market-body {
+    flex: 1;
+    padding: var(--space-4) var(--space-5) 0;
+}
+
+.market-body p {
+    margin: var(--space-1) 0 0;
+}
+
+.market-name {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.market-body .market-name {
+    font-size: var(--size-5);
+}
+
+.market-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.market-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 34px;
+    padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+/* The large view of one plugin or theme. */
+.market-detail {
+    max-width: min(1100px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: var(--space-6);
+    color: var(--text);
+}
+
+.market-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: var(--space-6);
+}
+
+.market-gallery .market-picture {
+    border-radius: var(--radius-md);
+}
+
+.market-thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.market-thumb {
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    background: none;
+    cursor: pointer;
+}
+
+.market-thumb[aria-pressed="true"] {
+    border-color: var(--accent);
+}
+
+.market-thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+}
+
+.market-details {
+    white-space: pre-line;
+}
+
+.market-about .market-actions {
+    margin-top: var(--space-5);
+}
+
+.site-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-5) var(--space-6);
+}
+
+.site-section > h3,
+.site-section > .site-wide {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.site-section .field,
+.site-section .muted {
+    margin: 0;
+}
+
+/* Always in reach, however long the page is. */
+.site-save {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.site-save p {
+    margin: 0;
+}
+
+.figure-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+}
+
+.figure-row > div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.figure-row dt,
+.service-facts dt {
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+.figure-row dd {
+    margin: 0;
+    font-size: var(--size-8);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.service-list {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.service-list .card {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.service-list p {
+    margin: 0;
+}
+
+.service-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+}
+
+.service-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--accent-tint);
+    color: var(--accent);
+}
+
+.service-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.service-state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-4);
+    border-radius: 999px;
+    background: var(--inset);
+    color: var(--text-soft);
+    font-size: var(--size-3);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.service-state::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+.service-state.is-running::before {
+    background: #57d977;
+}
+
+.service-state.is-refused::before {
+    background: #f5b945;
+}
+
+.service-state.is-down::before {
+    background: var(--danger);
+}
+
+.service-meters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-4) var(--space-7);
+}
+
+.service-meter-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-4);
+    font-variant-numeric: tabular-nums;
+}
+
+.service-meters .admin-meter {
+    background: var(--inset-deep);
+}
+
+.service-meters .admin-meter-fill:not(.is-hot) {
+    background: var(--accent);
+}
+
+.service-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-5) var(--space-7);
+    margin: 0;
+}
+
+.service-facts dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.page-access {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.page-access code {
+    color: var(--muted);
+}
+
+.log-entry {
+    border-top: 1px solid var(--hair);
+}
+
+.log-entry summary {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr) auto 12px;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-md);
+    list-style: none;
+    cursor: pointer;
+}
+
+.log-entry summary::-webkit-details-marker {
+    display: none;
+}
+
+.log-entry summary:hover {
+    background: var(--raise);
+}
+
+.log-entry summary .admin-badge {
+    justify-self: start;
+}
+
+.log-entry summary i {
+    color: var(--muted);
+    font-size: var(--size-1);
+}
+
+.log-entry[open] summary i {
+    transform: rotate(180deg);
+}
+
+.log-entry-text {
+    display: flex;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.log-entry-who {
+    flex: none;
+    max-width: 60%;
+}
+
+.log-entry-who,
+.log-entry-reason {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The opened part shows the whole text. */
+.log-entry[open] .log-entry-reason {
+    display: none;
+}
+
+.log-entry-more {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-2) var(--space-3) var(--space-5);
+}
+
+.log-entry-message {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.player-sheet > .form-note {
+    margin: 0;
+}
+
+.player-sheet .service-facts {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.player-sheet-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+}
+
+.player-sheet-head .admin-profile-text {
+    flex: 1;
+}
+
+.player-sheet h1 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--size-7);
+}
+
+.player-sheet h1 .fi {
+    font-size: var(--size-6);
+}
+
+.player-sheet-seen {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.player-actions {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--hair);
+}
+
+.player-actions:first-of-type {
+    border-top: 0;
+}
+
+.player-stats :is(th, td) {
+    white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+    /* On a narrow screen the column becomes a row across the top: the
+       sections still reachable, without eating half the width. */
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .admin-side {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .admin-side-label {
+        white-space: nowrap;
+    }
+
+    .admin-profile {
+        flex-direction: column;
+    }
+}
+
+@media (min-width: 821px) {
+    /* The column follows the page instead of scrolling away from it, which is the
+       other half of "the sidebar should stay put". */
+    .admin-layout .admin-side {
+        position: sticky;
+        top: 74px;
+        align-self: start;
+    }
+}
+
+@media (max-width: 760px) {
+    .market-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 820px) {
+    .admin-layout .admin-side {
+        position: static;
+        flex: none;
+        flex-direction: row;
+        gap: 2px;
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .admin-layout .admin-main {
+        width: 100%;
+    }
+
+    .admin-side-group {
+        display: contents;
+    }
+
+    .admin-side-title {
+        display: none;
+    }
+
+    .admin-side-link {
+        flex: none;
+    }
+
+    .page-access {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+}
+
+@media (max-width: 760px) {
+    .admin-players .is-extra {
+        display: none;
+    }
+
+    /* Two columns fit, so this table need not scroll like the others do. */
+    .table.admin-players {
+        display: table;
+    }
+
+    .admin-players td .admin-badges {
+        display: grid;
+        justify-items: start;
+        gap: 2px;
+    }
+
+    .admin-players-link .fi {
+        display: none;
+    }
+
+    .admin-players-name {
+        max-width: 40vw;
+    }
+
+    .log-entry summary {
+        grid-template-columns: minmax(0, 1fr) auto 12px;
+        gap: var(--space-2) var(--space-4);
+    }
+
+    .log-entry-text {
+        flex-direction: column;
+        gap: 0;
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .log-entry-who {
+        max-width: none;
+    }
+
+    .player-sheet-head {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    /* The button below, so that the roles get the width beside the picture. */
+    .player-sheet-head > .button {
+        flex: 1 0 100%;
+    }
+
+    .player-sheet .service-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow-wrap: anywhere;
+    }
+
+    .admin-search {
+        flex-wrap: wrap;
+    }
+
+    .admin-search > input.filter-input {
+        flex: 1 1 100%;
+    }
+
+    .admin-search > select.filter-input {
+        flex: 1 1 140px;
+        width: auto;
+    }
+
+    .player-sheet-head .admin-profile-avatar {
+        width: 64px;
+        height: 64px;
+    }
+
+    .player-actions {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+}
+
+@media (max-width: 860px) {
+    .admin-layout {
+        gap: var(--space-5);
+    }
+}
+
+@media (max-width: 760px) {
+    .admin-group-main {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+    }
+}
+
+.admin-side-link.is-active:hover {
+    background: var(--accent-tint);
+}
+
+@media (max-width: 760px) {
+    .market-detail {
+        max-width: calc(100vw - 24px);
+    }
+}
+
+/* A plugin may wrap its card in a box of its own. */
+.admin-page > div > .card:only-child {
+    margin: 0;
+}

@@ -1,0 +1,187 @@
+/*
+ * Watching a player live.
+ */
+.spectate-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.spectate-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+}
+
+.spectate-player {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--text);
+    min-width: 0;
+}
+
+.spectate-player:hover {
+    text-decoration: none;
+}
+
+.spectate-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    background: var(--inset);
+}
+
+.spectate-name {
+    display: block;
+    font-weight: 700;
+    font-size: var(--size-5);
+}
+
+.spectate-sub {
+    display: block;
+}
+
+.spectate-live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 3px var(--space-3);
+    border-radius: 999px;
+    border: 1px solid var(--hair);
+    font-size: var(--size-1);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+
+.spectate-live.on {
+    color: #fff;
+    border-color: transparent;
+    background: #e5304f;
+}
+
+.spectate-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.spectate-live.on .spectate-dot {
+    animation: spectate-pulse 1.4s ease-in-out infinite;
+}
+
+.spectate-tools {
+    margin-left: auto;
+    display: flex;
+    gap: var(--space-3);
+}
+
+.spectate-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #0b0b10;
+}
+
+.spectate-stage:fullscreen {
+    border-radius: 0;
+    aspect-ratio: auto;
+    width: 100vw;
+    height: 100vh;
+}
+
+.spectate-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.spectate-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+    background: rgba(8, 8, 12, 0.8);
+    pointer-events: none;
+}
+
+.spectate-overlay-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 420px;
+    text-align: center;
+    color: #fff;
+    font-weight: 600;
+}
+
+.spectate-overlay-text .fas {
+    font-size: var(--size-8);
+    opacity: 0.8;
+}
+
+.spectate-chip {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    transform: translateX(-50%);
+    padding: var(--space-1) var(--space-4);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: var(--size-2);
+    pointer-events: none;
+}
+
+.spectate-map-title {
+    font-weight: 700;
+}
+
+.spectate-map-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+}
+
+.spectate-mod {
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-sm, 4px);
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    font-weight: 700;
+    font-size: var(--size-1);
+    color: var(--text);
+}
+
+.spectate-note {
+    margin: 0;
+}
+
+.profile-watch .spectate-dot {
+    color: #e5304f;
+    animation: spectate-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spectate-live.on .spectate-dot {
+        animation: none;
+    }
+
+    .profile-watch .spectate-dot {
+        animation: none;
+    }
+}
+@keyframes spectate-pulse {
+    50% { opacity: 0.25; }
+}

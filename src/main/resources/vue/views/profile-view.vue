@@ -157,27 +157,29 @@
                             <rank-graph v-else :days="rankHistory"></rank-graph>
                         </div>
 
-                        <div class="profile-quick">
-                            <div class="profile-quick-item">
-                                <span class="profile-quick-label">Medals</span>
-                                <span class="profile-quick-value">{{ fmtNumber(medals.length) }}</span>
+                        <div class="profile-totals">
+                            <div class="profile-quick">
+                                <div class="profile-quick-item">
+                                    <span class="profile-quick-label">Medals</span>
+                                    <span class="profile-quick-value">{{ fmtNumber(medals.length) }}</span>
+                                </div>
+
+                                <div class="profile-quick-item">
+                                    <span class="profile-quick-label">pp</span>
+                                    <span class="profile-quick-value">{{ fmtNumber(stats.pp) }}</span>
+                                </div>
+
+                                <div class="profile-quick-item">
+                                    <span class="profile-quick-label">Played for</span>
+                                    <span class="profile-quick-value">{{ fmtPlaytime(stats.playtime) }}</span>
+                                </div>
                             </div>
 
-                            <div class="profile-quick-item">
-                                <span class="profile-quick-label">pp</span>
-                                <span class="profile-quick-value">{{ fmtNumber(stats.pp) }}</span>
-                            </div>
-
-                            <div class="profile-quick-item">
-                                <span class="profile-quick-label">Played for</span>
-                                <span class="profile-quick-value">{{ fmtPlaytime(stats.playtime) }}</span>
-                            </div>
-                        </div>
-
-                        <div class="grade-counts">
-                            <div class="grade-count" v-for="grade in grades" :key="grade.cls" :title="grade.title">
-                                <span class="grade-mark" :class="'grade-' + grade.cls">{{ grade.mark }}</span>
-                                <span class="grade-value">{{ fmtNumber(grade.value || 0) }}</span>
+                            <div class="grade-counts">
+                                <div class="grade-count" v-for="grade in grades" :key="grade.cls" :title="grade.title">
+                                    <span class="grade-mark" :class="'grade-' + grade.cls">{{ grade.mark }}</span>
+                                    <span class="grade-value">{{ fmtNumber(grade.value || 0) }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>

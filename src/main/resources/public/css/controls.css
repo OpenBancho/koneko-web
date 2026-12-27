@@ -1,0 +1,1121 @@
+/*
+ * Everything to press or fill in: buttons, fields, filters, the modes, switches, pagers.
+ */
+.link-button:hover {
+    text-decoration: underline;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+form label {
+    display: block;
+    margin-bottom: var(--space-5);
+    font-size: var(--size-4);
+    color: var(--muted);
+}
+
+form input {
+    display: block;
+    width: 100%;
+    margin-top: var(--space-2);
+    background: var(--inset);
+}
+
+form input:disabled,
+.filter-input:disabled,
+.filter-select:disabled,
+.field select:disabled,
+textarea:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+form input,
+.filter-input,
+.filter-select,
+.field select,
+.field input,
+.search-field-input {
+    min-height: 40px;
+    padding: 0 var(--space-5);
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--inset);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--size-4);
+    box-shadow: none;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+form input::placeholder,
+.filter-input::placeholder,
+.nav-search-input::placeholder,
+.search-field-input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+form input:hover:not(:disabled),
+.filter-input:hover:not(:disabled),
+.filter-select:hover:not(:disabled),
+.field select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+    border-color: var(--hair-strong);
+    background-color: var(--inset);
+}
+
+form input:focus,
+.filter-input:focus,
+.filter-select:focus,
+.field select:focus,
+.field input:focus,
+.nav-search-input:focus,
+.search-field-input:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background-color: var(--inset-deep);
+    box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+.filter-input {
+    flex: 1 1 260px;
+    min-width: 200px;
+}
+
+/* The global `form input` rule is not in reach here, but these live in a plain
+   div rather than a form, so the widths are set explicitly. */
+.admin-dialog-field .filter-input {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.admin-dialog-field textarea.filter-input {
+    resize: vertical;
+    font: inherit;
+}
+
+.admin-dialog-field.is-expect .filter-input {
+    font-size: var(--size-5);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border: 2px solid #ff4d4d;
+}
+
+.filter-input,
+.filter-select,
+.field select {
+    height: 38px;
+}
+
+.load-more {
+    margin-top: var(--space-4);
+    padding: var(--space-2) var(--space-5);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: var(--size-3);
+    cursor: pointer;
+}
+
+.load-more:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.load-more:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* The field that has to be answered with a given word. */
+.admin-dialog-field.is-expect .field-label {
+    font-size: var(--size-4);
+    font-weight: 800;
+    color: #ff8a8a;
+}
+
+.field-hint {
+    display: block;
+    margin-top: var(--space-1);
+}
+
+.field .filter-input {
+    flex: none;
+    width: 100%;
+}
+
+/* A field spaces its label and its control itself, and a row of fields its controls: the margins of a plain form
+   would push them out of line with the button next to them. */
+.field input,
+.field select,
+.field textarea {
+    margin-top: 0;
+}
+
+.field-label,
+form .field > .field-label {
+    margin: 0;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: var(--size-3);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.mode-tabs,
+.mode-variants {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    border: none;
+}
+
+.mode-tabs {
+    margin-right: auto;
+}
+
+.mode-variants {
+    margin-left: auto;
+}
+
+.mode-tab,
+.mode-variant {
+    white-space: nowrap;
+}
+
+.mode-tab:hover:not(:disabled),
+.mode-variant:hover:not(:disabled) {
+    border-color: transparent;
+}
+
+.mode-tab.active,
+.mode-variant.active,
+.mode-tab.active:hover,
+.mode-variant.active:hover {
+    border-color: var(--accent);
+}
+
+.mode-tab:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.mode-variant:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+    max-width: 520px;
+}
+
+/* The gap of the stack is the space between two fields. */
+.stack > .field {
+    margin-bottom: 0;
+}
+
+/* The filter styles were written for the filter bars, where fields sit next to
+   each other: .filter-input carries flex: 1 1 260px so a field can grow in a
+   row. A form field is a column, and in a column that 260px is a height -
+   which is what made these boxes tall and empty. Inside a form the inputs are
+   plain full width boxes instead. */
+.stack .filter-input {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: var(--space-4) var(--space-4);
+    border-radius: var(--radius-lg);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--size-4);
+}
+
+.stack .filter-input:focus {
+    outline: none;
+}
+
+.stack textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.stack .button {
+    align-self: flex-start;
+}
+
+.checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.checks .check {
+    margin: 0;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--size-4);
+    color: var(--muted);
+}
+
+.form-note,
+.form-error {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    font-size: var(--size-4);
+}
+
+.form-note {
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    background: rgba(74, 222, 128, 0.08);
+    color: #b7f5cd;
+}
+
+.form-error {
+    border: 1px solid rgba(255, 122, 138, 0.4);
+    background: rgba(255, 122, 138, 0.08);
+    color: #ffc3cb;
+}
+
+.form-note.is-warning {
+    border-color: color-mix(in srgb, #f5b945 40%, transparent);
+    background: color-mix(in srgb, #f5b945 10%, transparent);
+    color: var(--text);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-5);
+}
+
+form.form-grid label {
+    margin: 0;
+}
+
+.form-grid textarea {
+    display: block;
+    width: 100%;
+    margin-top: var(--space-2);
+    resize: vertical;
+}
+
+.form-grid .filter-select {
+    display: block;
+    width: 100%;
+    margin-top: var(--space-2);
+    resize: vertical;
+}
+
+.form-grid input[readonly] {
+    color: var(--muted);
+}
+
+.form-wide {
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+form .form-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+}
+
+.settings-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 var(--space-1);
+}
+
+.rich-toolbar > button:not(.button) {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-soft);
+    cursor: pointer;
+}
+
+.rich-toolbar > button:not(.button):hover {
+    background: var(--raise);
+}
+
+.rich-toolbar > button.is-on:not(.button) {
+    background: var(--accent-tint);
+    color: var(--accent);
+}
+
+.card-narrow form > .button + .button {
+    margin-left: var(--space-3);
+}
+
+.button:active {
+    background: var(--accent-dark);
+}
+
+.button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Scoped to the primary button on purpose: the ghost and danger variants own
+   their hover, and a blanket rule here would repaint them pink. */
+.button:not(.button-ghost):not(.button-danger):disabled:hover,
+.button:not(.button-ghost):not(.button-danger)[disabled]:hover {
+    background: var(--accent);
+}
+
+.button-ghost:active {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.plain-list + .button {
+    margin-top: var(--space-5);
+}
+
+.button-ghost.is-danger {
+    color: var(--danger);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    padding: 0 var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: var(--size-4);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease), filter 0.18s var(--ease);
+}
+
+.button-ghost,
+.button-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    padding: 0 var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--size-4);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease), filter 0.18s var(--ease);
+}
+
+.button:hover:not(:disabled),
+.button-ghost:hover:not(:disabled),
+.button-danger:hover:not(:disabled) {
+    filter: none;
+    text-decoration: none;
+}
+
+.button:hover:not(:disabled) {
+    background: var(--accent-soft);
+}
+
+.button:active:not(:disabled),
+.button-ghost:active:not(:disabled),
+.button-danger:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.button:disabled,
+.button-ghost:disabled,
+.button-danger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.button-ghost,
+.button-quiet {
+    border-color: var(--hair-strong);
+    background: var(--raise);
+    color: var(--text);
+}
+
+.button-ghost:hover:not(:disabled) {
+    border-color: var(--hair-strong);
+    background: var(--raise-strong);
+}
+
+.button-danger,
+.button-danger:hover:not(:disabled) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--danger) 70%, #000);
+    color: #fff;
+}
+
+.button-small {
+    min-height: 32px;
+    padding: 0 var(--space-4);
+    font-size: var(--size-3);
+}
+
+/*
+ * A filter row aligns its controls along their bottom edge, because a field
+ * with a label above it is taller than a bare input next to it. Buttons are
+ * given the same height as the inputs they sit beside.
+ */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    align-items: flex-end;
+}
+
+.filters > .button {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 38px;
+}
+
+.filters .field-grow {
+    flex: 1 1 220px;
+}
+
+.filters .field {
+    margin-bottom: 0;
+}
+
+.filters > .button,
+.filters > .admin-check {
+    height: 40px;
+    margin: 0;
+}
+
+/*
+ * A field the browser has filled in for you is painted with the browser's own
+ * background -- white, on a dark page. The inset shadow is the standard way to
+ * cover it, because the background property itself is ignored here.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 1000px var(--inset) inset;
+    box-shadow: 0 0 0 1000px var(--inset) inset;
+    caret-color: var(--text);
+}
+
+input[type="checkbox"] {
+    min-height: 0;
+    padding: 0;
+    accent-color: var(--accent);
+}
+
+input[type="radio"] {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--accent);
+    flex: none;
+    width: auto;
+}
+
+textarea:focus-visible {
+    border-radius: var(--radius-md);
+}
+
+textarea {
+    min-height: 40px;
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--inset);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--size-4);
+    box-shadow: none;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+textarea,
+textarea.filter-input {
+    padding: var(--space-4) var(--space-5);
+}
+
+/*
+ * Native checkboxes ignore the page's colours entirely and render in the
+ * platform's own blue, which was the last unbranded blue left on the site.
+ */
+input[type="checkbox"]:not(.switch) {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1.5px solid #3d3d42;
+    border-radius: var(--radius-sm);
+    background: var(--inset);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+}
+
+input[type="checkbox"]:not(.switch):hover {
+    border-color: var(--accent);
+}
+
+input[type="checkbox"]:not(.switch):checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+input[type="checkbox"]:not(.switch):checked::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--accent-ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    cursor: pointer;
+}
+
+.switch-row-text {
+    display: grid;
+    gap: 2px;
+}
+
+.switch-row-label {
+    color: var(--text);
+    font-weight: 600;
+}
+
+input.switch {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 24px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--hair-strong);
+    border-radius: 999px;
+    background: var(--inset-deep);
+    cursor: pointer;
+    appearance: none;
+    transition: background-color 0.18s var(--ease);
+}
+
+input.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+input.switch:checked,
+input.switch:checked:hover {
+    border-color: transparent;
+    background: var(--accent);
+}
+
+input.switch:checked::after {
+    background: var(--accent-ink);
+    transform: translateX(16px);
+}
+
+input.switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.captcha {
+    display: flex;
+    justify-content: center;
+    margin: var(--space-5) 0 var(--space-1);
+    min-height: 78px;
+}
+
+/* Six digits, spaced out and centred, so a mistyped one is easy to spot. */
+.code-input {
+    letter-spacing: 6px;
+    text-align: center;
+    max-width: 220px;
+}
+
+.row-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+}
+
+.search-field {
+    position: relative;
+    margin-bottom: var(--space-6);
+}
+
+.search-field-input {
+    width: 100%;
+}
+
+/*
+ * A facet is a label and a row of words. The label column is fixed so the
+ * choices of every row start on the same vertical line, which is what makes
+ * the block readable as a table without being one.
+ */
+.facet {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-6);
+    padding: var(--space-3) 0;
+}
+
+.facet-label {
+    flex: 0 0 130px;
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+.facet-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+}
+
+/* The options are text, not buttons with boxes: colour and weight carry the
+   state, the way the game's filter rows do it. */
+.facet-option,
+.sort-option {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--size-4);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.12s ease-out;
+}
+
+.facet-option:hover,
+.sort-option:hover {
+    color: var(--text);
+}
+
+.facet-option.active,
+.sort-option.active {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.sort-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-1) var(--space-5);
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: var(--space-6);
+}
+
+.sort-option.active {
+    border-bottom-color: var(--accent);
+    padding-bottom: 2px;
+}
+
+.layout-toggle {
+    width: 30px;
+    height: 28px;
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: var(--size-3);
+    line-height: 1;
+}
+
+.layout-toggle:hover {
+    color: var(--text);
+}
+
+.layout-toggle.active {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+/* The colour scheme picker in Settings. */
+.swatch-group {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.swatch-label {
+    font-size: var(--size-3);
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.swatch,
+.swatch-custom {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid var(--hair);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.swatch:disabled,
+.swatch-custom:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.swatch.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+}
+
+.swatch-custom {
+    position: relative;
+    overflow: hidden;
+    background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+}
+
+.swatch-custom input {
+    position: absolute;
+    inset: -8px;
+    width: 60px;
+    height: 60px;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.swatch-value {
+    margin-left: var(--space-1);
+    font-variant-numeric: tabular-nums;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-5);
+    font-size: var(--size-2);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.pager:has(.pager-page) {
+    justify-content: center;
+}
+
+.pager-page {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.pager-page:hover:not(:disabled) {
+    background: var(--raise-strong);
+    color: var(--text);
+}
+
+.pager-page.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.pager-page:disabled {
+    cursor: default;
+}
+
+.entry-row > input,
+.form-grid .entry-row .filter-select {
+    margin: 0;
+}
+
+/* One picked out of a few: the modes, the tabs of the settings. */
+.segments,
+.mode-tabs,
+.mode-variants {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: var(--inset-deep);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.segments {
+    align-self: flex-start;
+}
+
+.segments > :is(button, a),
+.mode-tab,
+.mode-variant {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: 32px;
+    padding: 0 var(--space-5);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--size-4);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.segments > :is(button, a):hover,
+.mode-tab:hover:not(:disabled),
+.mode-variant:hover:not(:disabled) {
+    background: var(--raise);
+    color: var(--text);
+}
+
+.segments > :is([aria-selected="true"], [aria-current="page"], [aria-pressed="true"], .active),
+.segments > [aria-current="page"]:hover,
+.mode-tab.active,
+.mode-tab.active:hover,
+.mode-variant.active,
+.mode-variant.active:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.segments > :is(button, a):focus-visible,
+.mode-tab:focus-visible,
+.mode-variant:focus-visible {
+    outline-offset: -2px;
+}
+
+@media (max-width: 720px) {
+    .mode-tabs,
+    .mode-variants {
+        grid-auto-flow: row;
+        grid-auto-columns: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .mode-tabs,
+    .mode-variants {
+        flex-wrap: wrap;
+        margin: 0;
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 760px) {
+    .filters > *,
+    .filter-input,
+    .filter-select {
+        flex: 1 1 100%;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .field textarea {
+        font-size: var(--size-5);
+    }
+}
+
+@media (max-width: 640px) {
+    /* Modes as a 2x2 grid so every label fits in full; variants as one row
+           of three. The active one keeps its filled background. */
+    .mode-bar .mode-tabs,
+    .mode-bar .mode-variants {
+        display: grid;
+        gap: var(--space-2);
+        margin: 0;
+        width: 100%;
+    }
+
+    .mode-bar .mode-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mode-bar .mode-variants {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mode-bar .mode-tab,
+    .mode-bar .mode-variant {
+        padding: var(--space-4) var(--space-2);
+        font-size: var(--size-3);
+        text-align: center;
+        overflow: visible;
+        text-overflow: clip;
+    }
+}
+
+@media (max-width: 860px) {
+    .facet {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+    }
+
+    .facet-label {
+        flex: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    input.switch,
+    input.switch::after {
+        transition: none;
+    }
+
+    .button,
+    .button-ghost,
+    .button-danger {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* The small version of the modes above, for the filters of a list. */
+.variant-picker {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: var(--inset-deep);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.variant-chip {
+    flex: none;
+    min-width: 34px;
+    min-height: 26px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--size-2);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.variant-chip:hover:not(:disabled) {
+    background: var(--raise);
+    color: var(--text);
+}
+
+.variant-chip.active,
+.variant-chip.active:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.variant-chip:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* On a phone every choice is visible instead of hidden behind the edge. */
+@media (max-width: 760px) {
+    .segments {
+        flex-wrap: wrap;
+    }
+}

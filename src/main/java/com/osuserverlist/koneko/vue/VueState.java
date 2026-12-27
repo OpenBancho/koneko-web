@@ -87,13 +87,22 @@ public final class VueState {
         return fastload;
     }
 
+    /** The text of the example config was never meant for players: a server that kept it has no description. */
+    static String description(String text) {
+        String written = text == null ? "" : text.strip();
+        boolean example = written.startsWith("Write the description of your server here")
+                || written.startsWith("Set your description in the staff panel");
+
+        return example ? "" : written;
+    }
+
     private static Map<String, Object> site(boolean loggedIn) {
         SiteConfig config = App.site;
 
         Map<String, Object> site = new LinkedHashMap<>();
         site.put("name", config.getServer().getName());
         site.put("tagline", config.getServer().getTagline());
-        site.put("description", config.getServer().getDescription());
+        site.put("description", description(config.getServer().getDescription()));
         site.put("profileBanner", config.getServer().getProfileBanner());
 
         Map<String, Object> links = new LinkedHashMap<>();

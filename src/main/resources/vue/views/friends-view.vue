@@ -19,10 +19,10 @@
     </section>
 
     <template v-else>
-        <div class="mode-tabs">
-            <button class="mode-tab" type="button" :class="{ active: tab === 'followers' }"
+        <div class="segments">
+            <button type="button" :class="{ active: tab === 'followers' }"
                 @click="tab = 'followers'">Followers</button>
-            <button class="mode-tab" type="button" :class="{ active: tab === 'blocked' }"
+            <button type="button" :class="{ active: tab === 'blocked' }"
                 @click="openBlocked">Blocked<span v-if="blockedLoaded"> ({{ blocked.length }})</span></button>
         </div>
 

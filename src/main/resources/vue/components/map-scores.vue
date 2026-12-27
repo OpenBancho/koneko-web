@@ -87,7 +87,7 @@
                     <th class="numeric">Combo</th>
                     <th>Grade and mods</th>
                     <th class="numeric">pp</th>
-                    <th>When</th>
+                    <th class="extra-only">When</th>
                     <!-- The arrow column: the row is clickable, and an empty
                          header would not say so. -->
                     <th></th>
@@ -126,7 +126,7 @@
                         <span class="mods" v-if="fmtMods(score.mods, score.lazer_score).length">{{ fmtMods(score.mods, score.lazer_score).join(", ") }}</span>
                     </td>
                     <td class="numeric">{{ fmtDecimal(score.pp, 0) }}</td>
-                    <td class="muted">{{ fmtRelative(score.play_time) }}</td>
+                    <td class="muted extra-only">{{ fmtRelative(score.play_time) }}</td>
                     <td class="score-open">
                         <a v-if="score.id" :href="'/api/v1/get_replay?id=' + score.id"
                             title="Download replay (.osr)" @click.stop><i class="fas fa-download" aria-hidden="true"></i></a>

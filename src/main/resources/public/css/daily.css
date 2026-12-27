@@ -1,0 +1,563 @@
+/*
+ * The daily challenge, on its public page and in the staff panel.
+ */
+.daily-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+}
+
+.daily-left > .card,
+.daily-right > .card {
+    margin: 0 0 var(--space-6);
+}
+
+.daily-right {
+    position: sticky;
+    top: 16px;
+}
+
+.daily-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-5);
+}
+
+.daily-step-n {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--size-3);
+    font-weight: 700;
+}
+
+.daily-step-n.is-idle {
+    background: var(--inset);
+    color: var(--muted);
+    border: 1px solid var(--hair);
+}
+
+.daily-locked {
+    opacity: 0.7;
+}
+
+.daily-locked p {
+    margin: 0;
+}
+
+.daily-notice {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--hair);
+    font-size: var(--size-4);
+}
+
+.daily-notice-ok {
+    border-color: #2f7d4f;
+    background: rgba(79, 255, 130, 0.08);
+}
+
+.daily-notice-error {
+    border-color: #a63a4c;
+    background: rgba(255, 78, 111, 0.1);
+}
+
+.daily-notice-warn {
+    border-color: #8a7a2c;
+    background: rgba(242, 242, 97, 0.07);
+}
+
+/* toolbar: search, status, mode */
+.daily-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.daily-search {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.daily-status {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+.daily-segment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.daily-segment-btn,
+.daily-tab {
+    appearance: none;
+    font: inherit;
+    font-size: var(--size-3);
+    color: var(--muted);
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    padding: var(--space-1) var(--space-5);
+    cursor: pointer;
+}
+
+.daily-segment-btn:hover,
+.daily-tab:hover {
+    border-color: var(--accent-soft);
+    color: var(--text);
+}
+
+.daily-segment-btn.is-on,
+.daily-tab.is-on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+
+.daily-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 0;
+}
+
+.daily-tabs-label {
+    font-size: var(--size-3);
+}
+
+.daily-empty {
+    margin: var(--space-5) 0 var(--space-1);
+}
+
+.daily-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+}
+
+.daily-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.daily-card:hover {
+    border-color: var(--accent-soft);
+    transform: translateY(-1px);
+}
+
+.daily-card.is-picked {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.daily-card-skeleton {
+    height: 210px;
+    border-radius: var(--radius-md);
+}
+
+.daily-card-cover {
+    position: relative;
+    height: 96px;
+    background: var(--panel) center / cover no-repeat;
+}
+
+.daily-card-status {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+}
+
+.daily-card-time {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    padding: 1px var(--space-3);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.62);
+    font-size: var(--size-2);
+}
+
+.daily-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: var(--space-4) var(--space-4) var(--space-4);
+    min-width: 0;
+}
+
+.daily-card-title,
+.daily-card-artist {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.daily-card-artist {
+    font-size: var(--size-4);
+}
+
+.daily-card-mapper {
+    font-size: var(--size-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.daily-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+}
+
+.daily-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font: inherit;
+    font-size: var(--size-2);
+    font-weight: 600;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    padding: 1px var(--space-3) 1px var(--space-2);
+    cursor: pointer;
+}
+
+.daily-pill:hover {
+    border-color: var(--accent-soft);
+}
+
+.daily-pill.is-picked {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.daily-pill-orb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.daily-pill-more {
+    font-size: var(--size-2);
+}
+
+/* the picked set: banner and difficulty list */
+.daily-cover {
+    display: block;
+    width: 76px;
+    height: 52px;
+    border-radius: var(--radius-sm);
+    background: var(--panel) center / cover no-repeat;
+    flex-shrink: 0;
+}
+
+.daily-cover-big {
+    width: 120px;
+    height: 68px;
+}
+
+.daily-banner {
+    display: flex;
+    align-items: flex-end;
+    min-height: 110px;
+    border-radius: var(--radius-md);
+    background: var(--panel) center / cover no-repeat;
+    overflow: hidden;
+    margin-bottom: var(--space-4);
+}
+
+.daily-banner-text {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: var(--space-8) var(--space-5) var(--space-4);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0));
+    font-size: var(--size-3);
+}
+
+.daily-banner-text strong {
+    font-size: var(--size-5);
+}
+
+.daily-diffs {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.daily-diff {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1.2fr) auto minmax(0, 2fr) auto;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+}
+
+.daily-diff:hover {
+    border-color: var(--accent-soft);
+}
+
+.daily-diff.is-picked {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.daily-diff-orb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.daily-diff-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.daily-diff-mode {
+    font-size: var(--size-2);
+    color: var(--muted);
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    padding: 0 var(--space-3);
+}
+
+.daily-diff-stats {
+    font-size: var(--size-2);
+}
+
+.daily-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+}
+
+.daily-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.daily-mods {
+    margin-top: var(--space-5);
+}
+
+.daily-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.daily-chip {
+    appearance: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 84px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--hair);
+    background: var(--inset);
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.daily-chip-a {
+    font-weight: 700;
+    font-size: var(--size-5);
+    letter-spacing: 0.04em;
+}
+
+.daily-chip-n {
+    font-size: var(--size-1);
+}
+
+.daily-chip.is-allowed {
+    border-color: #4fc0ff;
+    color: #4fc0ff;
+    background: rgba(79, 192, 255, 0.1);
+}
+
+.daily-chip.is-required {
+    border-color: var(--accent);
+    color: var(--accent-soft);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.daily-chip-legend {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hair);
+}
+
+.daily-chip-legend.is-allowed {
+    border-color: #4fc0ff;
+    color: #4fc0ff;
+}
+
+.daily-chip-legend.is-required {
+    border-color: var(--accent);
+    color: var(--accent-soft);
+}
+
+.daily-summary {
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+}
+
+.daily-summary-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.daily-list {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+}
+
+.daily-item {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: var(--inset);
+}
+
+.daily-item.is-today {
+    border-color: var(--accent);
+}
+
+.daily-item.is-past {
+    opacity: 0.6;
+}
+
+.daily-item.is-editing {
+    box-shadow: 0 0 0 1px var(--accent-soft) inset;
+}
+
+.daily-item-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.daily-item-date {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    font-weight: 700;
+}
+
+.daily-item-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.daily-item-meta {
+    font-size: var(--size-2);
+}
+
+.daily-item-actions {
+    grid-column: 2;
+    display: flex;
+    gap: var(--space-2);
+}
+
+.daily-remove:hover {
+    color: #ff4e6f;
+}
+
+.daily-live {
+    color: #7cff4e;
+}
+
+.daily-idle {
+    color: var(--muted);
+}
+
+/* .filter-input is `flex: 1 1 260px`, meant for a row: in the column of a labelled field that 260px becomes the
+   height. A field in the daily challenge form keeps its own natural height and a sensible width. */
+.daily-field .filter-input {
+    flex: 0 0 auto;
+    min-width: 0;
+    width: 210px;
+}
+
+.daily-field select.filter-input {
+    width: 170px;
+}
+
+@media (max-width: 1000px) {
+    .daily-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .daily-diff {
+        grid-template-columns: 14px minmax(0, 1fr) auto;
+    }
+
+    .daily-diff-mode,
+    .daily-diff-stats {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .daily-field select.filter-input {
+        width: 100%;
+    }
+}
+
+@media (max-width: 760px) {
+    .daily-search,
+    .daily-status {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}

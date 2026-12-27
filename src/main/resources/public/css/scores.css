@@ -1,0 +1,687 @@
+/*
+ * The page of a score, and the score list of a beatmap.
+ */
+.score-grade {
+    width: 40px;
+    text-align: center;
+    font-weight: 700;
+    font-size: var(--size-6);
+}
+
+.score-map {
+    flex: 1;
+    min-width: 0;
+}
+
+.score-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.score-meta {
+    display: flex;
+    gap: var(--space-4);
+    color: var(--muted);
+    font-size: var(--size-3);
+    flex-wrap: wrap;
+}
+
+.score-pp {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.score-numbers {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.score-pp .unit {
+    font-size: var(--size-1);
+    color: var(--muted);
+}
+
+.score-weight {
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--inset-deep);
+    font-size: var(--size-1);
+    color: var(--text-soft);
+}
+
+.score-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.score-title a:hover {
+    color: var(--accent);
+}
+
+.score-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    /* The separator is drawn as a background so it does not sit on top of the
+       rounded corners of the banner. */
+    border-bottom: none;
+    box-shadow: inset 0 -1px 0 var(--hair);
+}
+
+.score-row:last-child {
+    border-bottom: none;
+    box-shadow: none;
+}
+
+.score-row:hover .score-cover {
+    opacity: 1;
+}
+
+.score-cover {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0.85;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+    /* Transparent on the left, then a little denser at every step. */
+    -webkit-mask-image: linear-gradient( to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.08) 30%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0.42) 78%, rgba(0, 0, 0, 0.62) 100% );
+    mask-image: linear-gradient( to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.08) 30%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0.42) 78%, rgba(0, 0, 0, 0.62) 100% );
+}
+
+/* Everything except the banner is lifted above it. */
+.score-row > *:not(.score-cover) {
+    position: relative;
+    z-index: 1;
+}
+
+/* The scrim over the banner is what keeps these readable. A text shadow on
+   top of it would be decoration rather than legibility. */
+/* The pp stand where the picture is at its brightest, so they bring their own ground. */
+.score-row .score-cover ~ .score-numbers {
+    align-self: stretch;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 104px;
+    margin: -10px -14px -10px 0;
+    padding: var(--space-2) var(--space-5);
+    background: rgba(0, 0, 0, 0.66);
+    color: #fff;
+}
+
+.score-row .score-numbers {
+    color: var(--text);
+}
+
+.score-row .score-numbers:hover {
+    text-decoration: none;
+}
+
+.score-row .score-cover ~ .score-numbers :is(.unit, .score-weight) {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.score-row .score-weight {
+    padding: 0;
+    background: none;
+}
+
+.score-row .score-numbers,
+.score-row .score-meta {
+    position: relative;
+    z-index: 1;
+}
+
+/* The best play of the board, and the one of the reader. */
+.score-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--raise);
+}
+
+.score-top:hover,
+.score-top.score-mine {
+    background: var(--raise-strong);
+}
+
+.score-top-place {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.score-top-grade {
+    min-width: 34px;
+    font-size: var(--size-8);
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+}
+
+.score-top-avatar {
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+.score-top-player {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.score-top-player a {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+}
+
+.score-top dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin: 0 0 0 auto;
+}
+
+.score-top dt {
+    color: var(--muted);
+    font-size: var(--size-2);
+}
+
+.score-top dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* A row that is a score: the whole thing opens the play, so it says so with the
+   pointer instead of relying on the small permalink being noticed. */
+.score-clickable {
+    cursor: pointer;
+}
+
+.table tbody tr.score-clickable:hover td {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* The arrow at the end of a leaderboard row. Quiet until the row is hovered,
+   the way a chevron in a list behaves. */
+.score-open {
+    width: 1px;
+    text-align: right;
+}
+
+.score-open a {
+    color: var(--muted);
+    font-size: var(--size-6);
+    line-height: 1;
+    text-decoration: none;
+}
+
+.score-clickable:hover .score-open a {
+    color: var(--accent);
+}
+
+/* Whose play it is, under the map title on the score page. */
+.score-player {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
+    font-weight: 600;
+}
+
+.score-player a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.score-player a:hover {
+    color: var(--accent);
+}
+
+.score-panel-head {
+    padding: var(--space-6) var(--gutter);
+}
+
+.score-map-title {
+    margin: 0;
+    font-size: var(--size-7);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+}
+
+.score-map-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.score-map-title a:hover {
+    color: var(--accent);
+}
+
+.score-map-title .muted {
+    font-size: var(--size-6);
+}
+
+.score-map-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-3) 0 0;
+    font-size: var(--size-4);
+}
+
+/* The mode, as the small lettered disc the client puts in front of a
+   difficulty name. */
+.score-mode-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 2px solid var(--muted);
+    font-size: var(--size-1);
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--text);
+}
+
+.score-version {
+    font-weight: 600;
+}
+
+.score-banner {
+    position: relative;
+    overflow: hidden;
+    min-height: 260px;
+}
+
+.score-banner-cover {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.5;
+}
+
+/* The scrim. The numbers on top of a busy background are the whole point of the
+   panel, so the cover is dimmed rather than the text being outlined. */
+.score-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 14, 16, 0.62), rgba(14, 14, 16, 0.9));
+}
+
+.score-banner-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-6);
+    padding: var(--space-7) var(--gutter);
+}
+
+.score-banner-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.score-mod-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.score-banner-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-7);
+    flex-wrap: wrap;
+}
+
+/* The grade, at the size the game prints it: the first thing the eye lands on. */
+.score-grade-huge {
+    flex: none;
+    font-size: 5.5rem;
+    font-weight: 700;
+    line-height: 0.9;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.score-total-block {
+    flex: none;
+}
+
+.score-total {
+    font-size: 3.4rem;
+    font-weight: 300;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+/* Player, time, mode, status: a label column and a value column, so the four
+   read as one block instead of a sentence. */
+.score-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    font-size: var(--size-4);
+}
+
+.score-fact {
+    display: flex;
+    gap: var(--space-4);
+}
+
+/* The labels share a width so the values line up as a column, which is what
+   makes the block read as a table without being one. */
+.score-fact dt {
+    flex: none;
+    width: 74px;
+    color: var(--muted);
+}
+
+.score-fact dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.score-banner-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-top: auto;
+}
+
+.score-panel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    padding: var(--space-6) var(--gutter);
+    border-top: 1px solid var(--hair);
+    background: var(--page-bg);
+}
+
+.score-player-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-lg);
+    background: var(--inset);
+    color: inherit;
+    text-decoration: none;
+    min-width: 240px;
+}
+
+.score-player-card:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+}
+
+.score-player-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.score-player-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.score-player-name {
+    font-size: var(--size-5);
+    font-weight: 600;
+}
+
+.score-player-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.score-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: flex-end;
+}
+
+.score-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.score-pickers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-left: auto;
+}
+
+.map-scores .score-place {
+    width: 42px;
+    color: var(--muted);
+}
+
+.map-scores .score-grade-cell {
+    font-weight: 700;
+    margin-right: var(--space-2);
+}
+
+.map-scores tr.score-mine td {
+    background: rgba(255, 209, 102, 0.08);
+}
+
+.map-scores .score-open a {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+}
+
+.map-scores .score-open {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.map-scores .pager {
+    margin-top: var(--space-4);
+}
+
+/* The grades in a column, dim except the one that was earned: a grade only
+   means something next to the ones the play did not get. */
+.grade-ladder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: none;
+}
+
+.grade-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 22px;
+    border-radius: var(--radius-sm);
+    background: rgba(0, 0, 0, 0.35);
+    font-size: var(--size-2);
+    font-weight: 700;
+    opacity: 0.28;
+}
+
+.grade-step.active {
+    opacity: 1;
+    box-shadow: 0 0 0 1px currentColor inset;
+}
+
+/* The judgement colours of the client, so a row of counts is read by colour
+   before it is read by label. */
+.judgement.j-300 .metric-label {
+    color: #66ccff;
+}
+
+.judgement.j-geki .metric-label {
+    color: #99e5ff;
+}
+
+.judgement.j-100 .metric-label {
+    color: #88e57e;
+}
+
+.judgement.j-katu .metric-label {
+    color: #b6f0ac;
+}
+
+.judgement.j-50 .metric-label {
+    color: #f5d47a;
+}
+
+.judgement.j-miss .metric-label {
+    color: #ff7a8a;
+}
+
+/* The colours osu! itself uses for the judgements. */
+.hit-300 {
+    color: #66ccff;
+}
+
+.hit-geki {
+    color: #99e5ff;
+}
+
+.hit-100 {
+    color: #88e57e;
+}
+
+.hit-katu {
+    color: #b6f0ac;
+}
+
+.hit-50 {
+    color: #f5d47a;
+}
+
+.hit-miss {
+    color: #ff7a8a;
+}
+
+@media (max-width: 760px) {
+    .score-top dl {
+        flex: 1 0 100%;
+        margin: 0;
+    }
+}
+
+@media (max-width: 720px) {
+    /* The banner becomes one column: the grade ladder lies down above the play
+           rather than squeezing the score into a corner. */
+    .score-banner-inner {
+        flex-direction: column;
+        padding: var(--space-5);
+    }
+
+    .grade-ladder {
+        flex-direction: row;
+    }
+
+    .score-grade-huge {
+        font-size: 4rem;
+    }
+
+    .score-total {
+        font-size: var(--size-9);
+    }
+
+    .score-metrics {
+        align-items: flex-start;
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .score-row .score-cover ~ .score-numbers {
+        min-width: 0;
+        padding-inline: var(--space-4) var(--space-4);
+    }
+}
+
+/* ---------------------------------------------------------------- the list of a beatmap */
+.map-scores-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+}
+
+.card .map-scores-head h2 {
+    margin: 0;
+}
+
+.score-pickers {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.score-pickers .filter-input {
+    flex: none;
+    width: 72px;
+    min-width: 0;
+    min-height: 32px;
+    height: 32px;
+}
+
+.page > .score-panel {
+    padding: 0;
+    background: var(--panel);
+    overflow: hidden;
+}
+
+/* Two short words over three lines are harder to read than a list that scrolls. */
+.map-scores .table td,
+.map-scores .table th {
+    white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+    .map-scores .table td,
+    .map-scores .table th {
+        padding-right: var(--space-2);
+        padding-left: var(--space-2);
+    }
+}

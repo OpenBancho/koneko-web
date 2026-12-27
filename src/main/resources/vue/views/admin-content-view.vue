@@ -5,8 +5,8 @@
             <p class="muted">What you write here shows up on the website and in osu!(lazer).</p>
         </header>
 
-        <div class="mode-tabs" role="group" aria-label="Kind">
-            <button class="mode-tab" type="button" v-for="entry in kinds" :key="entry.id"
+        <div class="segments" role="group" aria-label="Kind">
+            <button type="button" v-for="entry in kinds" :key="entry.id"
                 :class="{ active: kind === entry.id }" :aria-pressed="kind === entry.id ? 'true' : 'false'"
                 @click="pick(entry.id)">{{ entry.label }}</button>
         </div>

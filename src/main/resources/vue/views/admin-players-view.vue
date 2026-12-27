@@ -12,8 +12,8 @@
                 <button class="button" type="submit">Search</button>
             </form>
 
-            <div class="mode-tabs" role="group" aria-label="Show">
-                <button class="mode-tab" type="button" v-for="(label, id) in filters" :key="id"
+            <div class="segments" role="group" aria-label="Show">
+                <button type="button" v-for="(label, id) in filters" :key="id"
                     :class="{ active: filter === id }" :aria-pressed="filter === id ? 'true' : 'false'"
                     @click="show(id)">{{ label }}</button>
             </div>

@@ -1,0 +1,118 @@
+/*
+ * The tokens: every colour, distance, text size and corner of the site.
+ *
+ * Every section has a colour of its own (site-nav.vue writes it to <html data-section>), and the surfaces and the
+ * accent are made from it. A theme from the marketplace sets the same variables, so no other file may write a colour,
+ * a distance or a text size of its own: it takes the closest one from here.
+ */
+:root {
+    /* ---- colours */
+    --hue: 333;
+    /* How light the accent is. Violet and blue look darker than the other colours and get a little more. */
+    --light: 72%;
+    --vivid: 100%;
+
+    --page-bg: hsl(var(--hue) 18% 8%);
+    --panel: hsl(var(--hue) 14% 17%);
+    --inset: hsl(var(--hue) 17% 11%);
+    --inset-deep: hsl(var(--hue) 20% 7%);
+    --hair: rgba(255, 255, 255, 0.07);
+    --hair-strong: rgba(255, 255, 255, 0.13);
+    --raise: color-mix(in srgb, var(--text) 5%, transparent);
+    --raise-strong: color-mix(in srgb, var(--text) 10%, transparent);
+
+    --text: hsl(var(--hue) 20% 97%);
+    --text-soft: hsl(var(--hue) 12% 87%);
+    --muted: hsl(var(--hue) 10% 70%);
+
+    --accent: hsl(var(--hue) var(--vivid) var(--light));
+    --accent-soft: hsl(var(--hue) var(--vivid) 81%);
+    --accent-dark: hsl(var(--hue) var(--vivid) 60%);
+    --accent-ink: hsl(var(--hue) 60% 9%);
+    --accent-tint: hsl(var(--hue) var(--vivid) 72% / 0.15);
+
+    --danger: #ff7d90;
+    --good: #57d977;
+    --warn: #f5b945;
+
+    /* The old names, for themes and plugins that use them. */
+    --bg: var(--page-bg);
+    --bg-alt: var(--page-bg);
+    --bg-card: var(--panel);
+    --bg-panel: var(--panel);
+    --bg-soft: var(--inset);
+    --border: var(--hair);
+    --line: var(--hair);
+
+    /* ---- distances: 1-4 inside a component, 5-7 between things that belong together, 8-10 between parts */
+    --space-1: 4px;
+    --space-2: 6px;
+    --space-3: 8px;
+    --space-4: 12px;
+    --space-5: 16px;
+    --space-6: 20px;
+    --space-7: 24px;
+    --space-8: 32px;
+    --space-9: 48px;
+    --space-10: 64px;
+
+    /* What the distances of a page are made of. Change one here and every page follows. */
+    --page-width: 1120px;
+    --gutter: 28px;
+    --gap-section: var(--space-7);
+    --pad-card: var(--space-7);
+    --page-end: 56px;
+
+    /* ---- text sizes: 1 tags, 2 fine print, 3 labels, 4 controls and tables, 5 text, 6 headings, 7-9 titles */
+    --size-1: 0.6875rem;
+    --size-2: 0.75rem;
+    --size-3: 0.8125rem;
+    --size-4: 0.9rem;
+    --size-5: 1rem;
+    --size-6: 1.125rem;
+    --size-7: 1.375rem;
+    --size-8: 1.75rem;
+    --size-9: 2.25rem;
+
+    /* ---- corners, layers, motion */
+    --radius-sm: 6px;
+    --radius-md: 9px;
+    --radius-lg: 14px;
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 760px) {
+    :root {
+        --gutter: 16px;
+        --gap-section: var(--space-5);
+        --pad-card: var(--space-5);
+        --page-end: 40px;
+    }
+}
+
+[data-section="leaderboard"] {
+    --hue: 130;
+    --vivid: 55%;
+}
+
+[data-section="beatmaps"] {
+    --hue: 200;
+    --vivid: 90%;
+}
+
+[data-section="social"] {
+    --hue: 255;
+    --light: 77%;
+}
+
+[data-section="help"] {
+    --hue: 28;
+    --vivid: 90%;
+}
+
+[data-section="staff"] {
+    --hue: 225;
+    --light: 77%;
+    --vivid: 90%;
+}

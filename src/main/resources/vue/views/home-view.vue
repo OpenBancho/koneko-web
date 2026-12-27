@@ -54,101 +54,188 @@
             </div>
         </section>
 
+        <!-- One row under the other. The cards of a row are as tall as the tallest of them, so no column ends early,
+             however much or little a server has to show. -->
         <div class="home-grid">
-        <div class="home-main">
-        <section class="home-news" v-if="news.length">
-            <div class="home-panel-head">
-                <h2>News</h2>
-                <a class="home-panel-more" href="/news">All news</a>
-            </div>
-
-            <news-card v-for="post in news" :key="post.id" :post="post"></news-card>
-        </section>
-
-        <!-- The best osu!standard score of the server, as a looping video rendered by bancho.jar.
-             The bar on top names the play; the clip itself ends on the results screen. While
-             bancho.jar is still drawing it the bar is shown over a placeholder, and without any
-             score at all the panel is not shown. -->
-        <section class="card best-replay" v-if="home.showBestReplay && bestReplay && bestReplay.score">
-            <div class="best-replay-bar">
-                <span class="best-replay-label">Best play</span>
-
-                <a class="best-replay-player" v-if="bestReplay.player"
-                   :href="'/u/' + bestReplay.player.id">{{ bestReplay.player.name }}</a>
-
-                <a class="best-replay-map" v-if="bestReplay.beatmap"
-                   :href="'/beatmapsets/' + bestReplay.beatmap.set_id">
-                    {{ bestReplay.beatmap.artist }} - {{ bestReplay.beatmap.title }}
-                </a>
-
-                <span class="best-replay-chip" v-if="bestReplay.beatmap" title="Difficulty">
-                    {{ bestReplay.beatmap.version }}
-                </span>
-                <span class="best-replay-chip" v-if="bestReplay.beatmap" title="Star rating">
-                    &#9733; {{ fmtDecimal(bestReplay.beatmap.diff, 2) }}
-                </span>
-                <span class="best-replay-chip" v-if="replayMods.length" title="Mods">
-                    {{ replayMods.join(", ") }}
-                </span>
-
-                <a class="best-replay-pp" :href="'/scores/' + bestReplay.score.id">
-                    {{ fmtDecimal(bestReplay.score.pp, 0) }}<span class="unit">pp</span>
-                </a>
-            </div>
-
-            <div class="best-replay-stage">
-                <video v-if="bestReplay.status === 'ready' && bestReplay.video_url"
-                       ref="replayVideo" class="best-replay-video"
-                       :src="bestReplay.video_url" autoplay loop muted playsinline preload="auto"></video>
-
-                <div class="best-replay-pending" v-else>
-                    <span class="best-replay-spinner" aria-hidden="true"></span>
-                    Rendering the replay...
+            <section v-if="news.length">
+                <div class="card-head">
+                    <h2>News</h2>
+                    <a class="card-more" href="/news">All news</a>
                 </div>
 
-                <button type="button" class="best-replay-sound" v-if="bestReplay.status === 'ready'"
-                        @click="toggleReplaySound"
-                        :aria-label="replayMuted ? 'Turn the sound on' : 'Turn the sound off'">
-                    {{ replayMuted ? "Sound off" : "Sound on" }}
-                </button>
-            </div>
-        </section>
-
-        <!-- Each panel can be turned off in config.yml or stays away while it has nothing to show, and each one
-             fails on its own, so a missing list never takes the front page down with it. -->
-            <div class="card home-panel" v-if="home.showTopScores">
-                <div class="home-panel-head">
-                    <h2>Best scores</h2>
-                    <a class="home-panel-more" href="/leaderboard/top-plays">All top plays</a>
+                <div class="home-news">
+                    <news-card v-for="post in news" :key="post.id" :post="post"></news-card>
                 </div>
+            </section>
 
-                <p class="muted" v-if="loading && !topScores.length">Loading...</p>
-                <p class="muted" v-else-if="!topScores.length">No score has been set yet.</p>
+            <!-- Wide cards take two thirds of a row, narrow ones share the rest, and whatever is left in a row is filled.
+                 Each panel can be turned off in config.yml or stays away while it has nothing to show, and each one
+                 fails on its own, so a missing list never takes the front page down with it. -->
+            <div class="home-row">
+                <!-- The best osu!standard score of the server, as a looping video rendered by bancho.jar.
+                     The bar on top names the play; the clip itself ends on the results screen. While
+                     bancho.jar is still drawing it the bar is shown over a placeholder, and without any
+                     score at all the panel is not shown. -->
 
-                <ul class="home-list" v-else>
-                    <li class="home-list-row" v-for="(score, index) in topScores"
-                        :key="score.id || index">
-                        <span class="home-list-rank">{{ index + 1 }}</span>
+                <section class="card home-wide best-replay" v-if="home.showBestReplay && bestReplay && bestReplay.score">
+                    <div class="best-replay-bar">
+                        <span class="best-replay-label">Best play</span>
 
-                        <div class="home-list-main">
-                            <a class="home-list-name" v-if="score.beatmap"
-                                :href="'/scores/' + score.id">
-                                {{ score.beatmap.artist }} - {{ score.beatmap.title }}
-                                <span class="muted" v-if="score.beatmap.version">[{{ score.beatmap.version }}]</span>
-                            </a>
-                            <a class="home-list-name" v-else :href="'/scores/' + score.id">Unknown beatmap</a>
+                        <a class="best-replay-player" v-if="bestReplay.player"
+                           :href="'/u/' + bestReplay.player.id">{{ bestReplay.player.name }}</a>
 
-                            <span class="home-list-sub">
-                                <a v-if="score.player" :href="'/u/' + score.player.id">{{ score.player.name }}</a>
-                                <span v-else>Unknown player</span>
-                                &middot; {{ fmtAccuracy(score.acc) }}
-                                <span v-if="scoreMods(score).length">&middot; {{ scoreMods(score).join(", ") }}</span>
-                            </span>
+                        <a class="best-replay-map" v-if="bestReplay.beatmap"
+                           :href="'/beatmapsets/' + bestReplay.beatmap.set_id">
+                            {{ bestReplay.beatmap.artist }} - {{ bestReplay.beatmap.title }}
+                        </a>
+
+                        <span class="best-replay-chip" v-if="bestReplay.beatmap" title="Difficulty">
+                            {{ bestReplay.beatmap.version }}
+                        </span>
+                        <span class="best-replay-chip" v-if="bestReplay.beatmap" title="Star rating">
+                            &#9733; {{ fmtDecimal(bestReplay.beatmap.diff, 2) }}
+                        </span>
+                        <span class="best-replay-chip" v-if="replayMods.length" title="Mods">
+                            {{ replayMods.join(", ") }}
+                        </span>
+
+                        <a class="best-replay-pp" :href="'/scores/' + bestReplay.score.id">
+                            {{ fmtDecimal(bestReplay.score.pp, 0) }}<span class="unit">pp</span>
+                        </a>
+                    </div>
+
+                    <div class="best-replay-stage">
+                        <video v-if="bestReplay.status === 'ready' && bestReplay.video_url"
+                               ref="replayVideo" class="best-replay-video"
+                               :src="bestReplay.video_url" autoplay loop muted playsinline preload="auto"></video>
+
+                        <div class="best-replay-pending" v-else>
+                            <span class="best-replay-spinner" aria-hidden="true"></span>
+                            Rendering the replay...
                         </div>
 
-                        <span class="home-list-pp">{{ fmtDecimal(score.pp, 0) }}<span class="unit">pp</span></span>
-                    </li>
-                </ul>
+                        <button type="button" class="best-replay-sound" v-if="bestReplay.status === 'ready'"
+                                @click="toggleReplaySound"
+                                :aria-label="replayMuted ? 'Turn the sound on' : 'Turn the sound off'">
+                            {{ replayMuted ? "Sound off" : "Sound on" }}
+                        </button>
+                    </div>
+                </section>
+
+                <div class="home-side" v-if="daily || topPlayers.length">
+                    <a class="card home-daily" v-if="daily" href="/leaderboard/daily">
+                        <span class="home-daily-title">Today's daily challenge</span>
+                        <span class="muted">{{ fmtNumber(daily.players) }} {{ daily.players === 1 ? "player has" : "players have" }} set a score so far</span>
+                    </a>
+
+                    <section class="card" v-if="topPlayers.length">
+                        <div class="card-head">
+                            <h2>Top players</h2>
+                            <a class="card-more" :href="'/leaderboard' + modeSuffix">Ranking</a>
+                        </div>
+
+                        <ol class="mini-ranking">
+                            <li v-for="player in topPlayers" :key="player.id">
+                                <span class="mini-rank">{{ player.rank }}</span>
+                                <country-flag :code="player.country"></country-flag>
+                                <a :href="'/u/' + player.id + modeSuffix">{{ player.name }}</a>
+                                <span class="mini-value">{{ fmtNumber(player.pp) }}<span class="unit">pp</span></span>
+                            </li>
+                        </ol>
+                    </section>
+                </div>
+
+                <div class="card home-wide home-scores" v-if="home.showTopScores">
+                    <div class="card-head">
+                        <h2>Best scores</h2>
+                        <a class="card-more" href="/leaderboard/top-plays">All top plays</a>
+                    </div>
+
+                    <p class="muted" v-if="loading && !topScores.length">Loading...</p>
+                    <p class="muted" v-else-if="!topScores.length">No score has been set yet.</p>
+
+                    <ul class="home-list" v-else>
+                        <li class="home-list-row" v-for="(score, index) in topScores"
+                            :key="score.id || index">
+                            <span class="home-list-rank">{{ index + 1 }}</span>
+
+                            <div class="home-list-main">
+                                <a class="home-list-name" v-if="score.beatmap"
+                                    :href="'/scores/' + score.id">
+                                    {{ score.beatmap.artist }} - {{ score.beatmap.title }}
+                                    <span class="muted" v-if="score.beatmap.version">[{{ score.beatmap.version }}]</span>
+                                </a>
+                                <a class="home-list-name" v-else :href="'/scores/' + score.id">Unknown beatmap</a>
+
+                                <span class="home-list-sub">
+                                    <a v-if="score.player" :href="'/u/' + score.player.id">{{ score.player.name }}</a>
+                                    <span v-else>Unknown player</span>
+                                    &middot; {{ fmtAccuracy(score.acc) }}
+                                    <span v-if="scoreMods(score).length">&middot; {{ scoreMods(score).join(", ") }}</span>
+                                </span>
+                            </div>
+
+                            <span class="home-list-pp">{{ fmtDecimal(score.pp, 0) }}<span class="unit">pp</span></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card" v-if="home.showNewPlayers">
+                    <div class="card-head">
+                        <h2>New players</h2>
+                    </div>
+
+                    <p class="muted" v-if="loading && !newPlayers.length">Loading...</p>
+                    <p class="muted" v-else-if="!newPlayers.length">Nobody has registered yet.</p>
+
+                    <ul class="home-list" v-else>
+                        <li class="home-list-row" v-for="player in newPlayers" :key="player.id">
+                            <img class="home-list-avatar" :src="avatarUrl(player.id)" :alt="player.name">
+
+                            <div class="home-list-main">
+                                <a class="home-list-name" :href="'/u/' + player.id">
+                                    <span class="country-tag" v-if="flagClass(player.country)"
+                                        :class="flagClass(player.country)"
+                                        :title="player.country.toUpperCase()"></span>
+                                    {{ player.name }}
+                                </a>
+                                <span class="home-list-sub">joined {{ fmtRelative(player.creation_time) }}</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <section class="card" v-if="topCountries.length">
+                    <div class="card-head">
+                        <h2>Top countries</h2>
+                        <a class="card-more" :href="'/leaderboard/countries' + modeSuffix">Ranking</a>
+                    </div>
+
+                    <ol class="mini-ranking">
+                        <li v-for="row in topCountries" :key="row.country">
+                            <span class="mini-rank">{{ row.rank }}</span>
+                            <country-flag :code="row.country"></country-flag>
+                            <a :href="'/leaderboard?country=' + row.country + (home.leaderboardMode ? '&mode=' + home.leaderboardMode : '')">{{ countryName(row.country) }}</a>
+                            <span class="mini-value">{{ fmtNumber(row.pp) }}<span class="unit">pp</span></span>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="card" v-if="topClans.length">
+                    <div class="card-head">
+                        <h2>Top clans</h2>
+                        <a class="card-more" :href="'/leaderboard/clans' + modeSuffix">Ranking</a>
+                    </div>
+
+                    <ol class="mini-ranking">
+                        <li v-for="clan in topClans" :key="clan.id">
+                            <span class="mini-rank">{{ clan.rank }}</span>
+                            <span class="clan-tag">{{ clan.tag }}</span>
+                            <a :href="'/clans/' + clan.id + modeSuffix">{{ clan.name }}</a>
+                            <span class="mini-value">{{ fmtNumber(clan.pp) }}<span class="unit">pp</span></span>
+                        </li>
+                    </ol>
+                </section>
             </div>
 
             <section class="card" v-if="site.description">
@@ -157,88 +244,7 @@
             </section>
         </div>
 
-        <aside class="home-side">
-            <a class="card home-daily" v-if="daily" href="/leaderboard/daily">
-                <span class="home-daily-title">Today's daily challenge</span>
-                <span class="muted">{{ fmtNumber(daily.players) }} {{ daily.players === 1 ? "player has" : "players have" }} set a score so far</span>
-            </a>
-
-            <section class="card home-panel" v-if="topPlayers.length">
-                <div class="home-panel-head">
-                    <h2>Top players</h2>
-                    <a class="home-panel-more" :href="'/leaderboard' + modeSuffix">Ranking</a>
-                </div>
-
-                <ol class="mini-ranking">
-                    <li v-for="player in topPlayers" :key="player.id">
-                        <span class="mini-rank">{{ player.rank }}</span>
-                        <country-flag :code="player.country"></country-flag>
-                        <a :href="'/u/' + player.id + modeSuffix">{{ player.name }}</a>
-                        <span class="mini-value">{{ fmtNumber(player.pp) }}<span class="unit">pp</span></span>
-                    </li>
-                </ol>
-            </section>
-
-            <section class="card home-panel" v-if="topCountries.length">
-                <div class="home-panel-head">
-                    <h2>Top countries</h2>
-                    <a class="home-panel-more" :href="'/leaderboard/countries' + modeSuffix">Ranking</a>
-                </div>
-
-                <ol class="mini-ranking">
-                    <li v-for="row in topCountries" :key="row.country">
-                        <span class="mini-rank">{{ row.rank }}</span>
-                        <country-flag :code="row.country"></country-flag>
-                        <a :href="'/leaderboard?country=' + row.country + (home.leaderboardMode ? '&mode=' + home.leaderboardMode : '')">{{ countryName(row.country) }}</a>
-                        <span class="mini-value">{{ fmtNumber(row.pp) }}<span class="unit">pp</span></span>
-                    </li>
-                </ol>
-            </section>
-
-            <section class="card home-panel" v-if="topClans.length">
-                <div class="home-panel-head">
-                    <h2>Top clans</h2>
-                    <a class="home-panel-more" :href="'/leaderboard/clans' + modeSuffix">Ranking</a>
-                </div>
-
-                <ol class="mini-ranking">
-                    <li v-for="clan in topClans" :key="clan.id">
-                        <span class="mini-rank">{{ clan.rank }}</span>
-                        <span class="clan-tag">{{ clan.tag }}</span>
-                        <a :href="'/clans/' + clan.id + modeSuffix">{{ clan.name }}</a>
-                        <span class="mini-value">{{ fmtNumber(clan.pp) }}<span class="unit">pp</span></span>
-                    </li>
-                </ol>
-            </section>
-
-            <div class="card home-panel" v-if="home.showNewPlayers">
-                <div class="home-panel-head">
-                    <h2>New players</h2>
-                </div>
-
-                <p class="muted" v-if="loading && !newPlayers.length">Loading...</p>
-                <p class="muted" v-else-if="!newPlayers.length">Nobody has registered yet.</p>
-
-                <ul class="home-list" v-else>
-                    <li class="home-list-row" v-for="player in newPlayers" :key="player.id">
-                        <img class="home-list-avatar" :src="avatarUrl(player.id)" :alt="player.name">
-
-                        <div class="home-list-main">
-                            <a class="home-list-name" :href="'/u/' + player.id">
-                                <span class="country-tag" v-if="flagClass(player.country)"
-                                    :class="flagClass(player.country)"
-                                    :title="player.country.toUpperCase()"></span>
-                                {{ player.name }}
-                            </a>
-                            <span class="home-list-sub">joined {{ fmtRelative(player.creation_time) }}</span>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </aside>
-        </div>
-
-                <koneko-slot name="page.bottom"></koneko-slot>
+        <koneko-slot name="page.bottom"></koneko-slot>
         <koneko-slot name="home.bottom"></koneko-slot>
 
         <site-footer></site-footer>

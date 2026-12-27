@@ -1,0 +1,516 @@
+/*
+ * The front page: the picture, the figures of the server, and rows of cards.
+ */
+.hero-band {
+    position: relative;
+    margin: 0 var(--bleed);
+    padding: 128px calc(-1 * var(--bleed)) 116px;
+    background: var(--band) center / cover;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* The picture reaches up behind the bar. */
+.page > .nav:has(~ .hero-band) {
+    margin-bottom: -64px;
+}
+
+.page > .hero-band {
+    margin-bottom: 0;
+}
+
+/* The figures are the header of the sheet and reach into the picture. */
+.page > .stat-strip {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: -48px;
+    margin-bottom: 0;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--panel);
+    text-align: center;
+}
+
+.stat-strip-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-1) var(--space-4);
+}
+
+.stat-strip-item + .stat-strip-item {
+    border-left: 1px solid var(--hair);
+}
+
+.stat-strip-value {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--size-8);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stat-strip-label {
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+.home-grid {
+    position: relative;
+    display: grid;
+    gap: var(--gap-section);
+    margin-right: calc(-1 * var(--gutter));
+    margin-left: calc(-1 * var(--gutter));
+    padding: var(--gap-section) var(--gutter) 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.stat-strip ~ .home-grid {
+    border-radius: 0;
+}
+
+.home-grid > * {
+    min-width: 0;
+}
+
+/* As many cards next to each other as fit, all as tall as the tallest. The ones that wrap share the row they get. */
+.home-row,
+.home-news {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-section);
+}
+
+.home-row > *,
+.home-news > * {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+.home-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-section);
+    min-width: 0;
+}
+
+.home-side > .card:last-child {
+    flex: 1;
+}
+
+/* Next to each other there is no room for a picture beside the text. */
+.home-news .news-card {
+    flex-direction: column;
+}
+
+.home-news .news-card-picture {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    height: 140px;
+    min-height: 0;
+}
+
+.home-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-list-row:first-child {
+    padding-top: 0;
+}
+
+.home-daily,
+.home-daily:hover {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.home-daily:hover {
+    background: color-mix(in srgb, var(--panel), var(--text) 5%);
+}
+
+.hero-description {
+    max-width: 70ch;
+    white-space: pre-line;
+    color: var(--text-soft);
+}
+
+.mini-ranking {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (max-width: 1159px) {
+    .page > .stat-strip,
+    .home-grid {
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .hero-band {
+        padding-top: 108px;
+        padding-bottom: 88px;
+    }
+
+    .page > .stat-strip {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-4) 0;
+    }
+
+    .stat-strip-item:nth-child(3) {
+        border-left: 0;
+    }
+}
+
+.hero-actions {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+    flex-wrap: wrap;
+}
+
+.hero-video-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.88;
+}
+
+/* The overlay is what keeps a bright screenshot readable behind the text. */
+.hero-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(14, 14, 16, 0.92));
+    z-index: 1;
+}
+
+.hero-logo {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto var(--space-6);
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--size-8);
+    font-weight: 700;
+    overflow: hidden;
+}
+
+.hero-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-tagline {
+    margin: 0 0 var(--space-7);
+    color: #f1edf7;
+    font-size: var(--size-4);
+}
+
+.hero-band .hero-actions {
+    justify-content: center;
+}
+
+.hero-actions .button,
+.hero-actions .button-ghost {
+    min-height: 48px;
+    padding: 0 var(--space-8);
+    font-size: var(--size-5);
+}
+
+.hero-band:not([style*="url("]):not(.has-video-bg) {
+    background-image: url("/css/band.svg");
+    background-position: center top;
+    background-size: auto;
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 2;
+    margin: 0 auto;
+    max-width: 900px;
+}
+
+.hero-title {
+    margin: 0 0 var(--space-4);
+    font-weight: 700;
+    line-height: 1.05;
+    font-size: clamp(2.2rem, 3vw + 1rem, 3.4rem);
+    letter-spacing: -0.02em;
+}
+
+.home-list-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--hair);
+}
+
+.home-list-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.home-list-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    background: var(--inset);
+    flex: none;
+}
+
+/* The position in the best scores list: same width as an avatar, so the two
+   panels line up side by side. */
+.home-list-rank {
+    width: 36px;
+    flex: none;
+    text-align: center;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.home-list-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.home-list-name {
+    color: var(--text);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-list-name:hover {
+    color: var(--accent);
+}
+
+.home-list-sub {
+    font-size: var(--size-3);
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-list-pp {
+    flex: none;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.home-list-pp .unit {
+    font-size: var(--size-2);
+    margin-left: 2px;
+    color: var(--muted);
+}
+
+.home-daily:hover {
+    text-decoration: none;
+}
+
+.home-daily-title {
+    color: var(--accent);
+    font-size: var(--size-6);
+    font-weight: 700;
+}
+
+.best-replay-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--hair);
+    min-width: 0;
+}
+
+.best-replay-label {
+    font-size: var(--size-3);
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.best-replay-player {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.best-replay-map {
+    min-width: 0;
+    flex: 1 1 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font-weight: 500;
+}
+
+.best-replay-player:hover,
+.best-replay-map:hover {
+    text-decoration: underline;
+}
+
+.best-replay-chip {
+    padding: 2px var(--space-4);
+    border-radius: 999px;
+    border: 1px solid var(--hair);
+    background: var(--inset);
+    font-size: var(--size-3);
+    white-space: nowrap;
+}
+
+.best-replay-pp {
+    margin-left: auto;
+    font-size: var(--size-6);
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.best-replay-pp .unit {
+    font-size: var(--size-2);
+    margin-left: 2px;
+    color: var(--muted);
+}
+
+.best-replay-stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+}
+
+.best-replay-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.best-replay-pending {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    color: #c8c8d4;
+}
+
+.best-replay-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: var(--accent);
+    animation: best-replay-spin 0.9s linear infinite;
+}
+
+.best-replay-sound {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: var(--space-1) var(--space-4);
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: var(--size-3);
+    cursor: pointer;
+}
+
+.best-replay-sound:hover {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.play-pp .unit,
+.mini-value .unit {
+    margin-left: 2px;
+    color: var(--muted);
+    font-size: var(--size-2);
+    font-weight: 400;
+}
+
+.mini-ranking li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 38px;
+    font-variant-numeric: tabular-nums;
+}
+
+.mini-rank {
+    flex: 0 0 16px;
+    color: var(--muted);
+    font-weight: 700;
+    text-align: right;
+}
+
+.mini-ranking a {
+    color: var(--text);
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .best-replay-spinner {
+        animation: none;
+    }
+}
+
+@keyframes best-replay-spin {
+    to { transform: rotate(360deg); }
+}
+
+.card.best-replay {
+    padding: 0;
+    overflow: hidden;
+}
+
+@media (min-width: 901px) {
+    /* Two thirds and one third; three narrow ones also fill a row. */
+    .home-row > * {
+        flex: 1 1 28%;
+    }
+
+    .home-row > .home-wide {
+        flex: 2 1 56%;
+    }
+
+    /* Without a video the best scores open the page. */
+    .home-row:not(:has(.best-replay)) > .home-scores {
+        order: -1;
+    }
+}

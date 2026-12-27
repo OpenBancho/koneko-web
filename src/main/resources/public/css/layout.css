@@ -1,0 +1,358 @@
+/*
+ * The frame of a page: the coloured band at the top, the sheet with the header on it, the distances between the parts,
+ * and the footer.
+ *
+ * A page is <div class="page"> with <site-nav>, <page-head>, its cards and <site-footer> as direct children. It needs
+ * no margins of its own: "the rhythm" below puts --gap-section under every child and --page-end above the footer.
+ */
+.page {
+    --sheet: color-mix(in srgb, var(--panel) 45%, var(--page-bg));
+    --band: color-mix(in oklab, var(--accent-dark) 62%, #0d0b12);
+    /* From the edge of the column to the edge of the window. */
+    --bleed: calc(50% - 50vw);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--page-width);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+    overflow-y: clip;
+}
+
+/*
+ * The band is drawn behind the top of the page, the sheet behind everything from the header down. Both are pseudo
+ * elements with a negative z-index, so no page has to be wrapped in anything. The sheet is simply taller than any page;
+ * .page cuts it off at its own end, and the footer covers the last part of it.
+ */
+.page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 50vw);
+    z-index: -1;
+    width: 100vw;
+    height: 340px;
+    background: linear-gradient(180deg, transparent 40%, var(--page-bg) 98%), url("/css/band.svg") center top / auto 277px,
+        var(--band);
+}
+
+.page-head::before,
+.home-grid::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: 100000px;
+    border-radius: inherit;
+    background: var(--sheet);
+}
+
+/* ---------------------------------------------------------------- the rhythm */
+.page > * {
+    margin-top: 0;
+    margin-bottom: var(--gap-section);
+}
+
+/* A strip belongs to the part above it, runs over the full width of the sheet and leaves no gap. */
+.page > :is(.page-head, .mode-bar, .search-panel, .beatmap-hero, .score-panel, .profile-card, .profile-nav, .stat-strip) {
+    margin-right: calc(-1 * var(--gutter));
+    margin-left: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+    padding-left: var(--gutter);
+    border: 0;
+    border-radius: 0;
+}
+
+.page > .page-head:has(~ :is(.mode-bar, .search-panel, .beatmap-hero, .score-panel)),
+.page > .mode-bar:has(~ .profile-card),
+.page > .profile-card:has(~ .profile-nav) {
+    margin-bottom: 0;
+}
+
+/* On a clan page the modes come after its card. */
+.page > .page-head:has(~ .card ~ .mode-bar) {
+    margin-bottom: var(--gap-section);
+}
+
+/* A slot nobody fills and a pager without pages are not there. */
+.page > :is(koneko-slot, div):empty {
+    display: none;
+}
+
+/* Columns and lists of cards space their cards themselves. */
+:is(.admin-page, .admin-main, .home-grid, .home-row, .home-side, .wiki, .daily-left, .daily-right) > .card {
+    margin: 0;
+}
+
+/* ---------------------------------------------------------------- the header */
+.page > .page-head {
+    position: relative;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--panel);
+}
+
+.page-head-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 84px;
+    padding: var(--space-5) 0;
+}
+
+.page-head-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: var(--size-6);
+}
+
+.page-head-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.page-head h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.page-head-text p {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+    font-size: var(--size-4);
+}
+
+.page-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* The first tab starts where the title and the cards start, so its padding hangs over. */
+.page-tabs,
+.page > .profile-nav {
+    display: flex;
+    gap: var(--space-1);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0 calc(var(--gutter) - var(--space-4));
+    border-top: 1px solid var(--hair);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.page-tabs::-webkit-scrollbar,
+.page > .profile-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.page-tabs a,
+.page > .profile-nav a {
+    flex: none;
+    padding: 13px var(--space-4) 12px;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.page-tabs a:hover,
+.page > .profile-nav a:hover {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.page-tabs a[aria-current="page"],
+.page > .profile-nav a[aria-current="true"] {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+}
+
+.page-tabs a:focus-visible,
+.page > .profile-nav a:focus-visible {
+    outline-offset: -3px;
+}
+
+/* The modes are the second strip of the header. */
+.mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-5);
+    background: var(--panel);
+}
+
+.page > .mode-bar {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-top: 1px solid var(--hair);
+}
+
+/* ---------------------------------------------------------------- the footer */
+/* auto on the top margin eats the free space of a short page, so the footer is always at the bottom edge. */
+.page > .footer {
+    position: relative;
+    margin: auto var(--bleed) 0;
+    /* The room above it. As a margin it would be lost, auto already is one. */
+    border-top: calc(var(--page-end) - var(--gap-section)) solid transparent;
+    padding: var(--space-9) max(var(--gutter), calc(50vw - var(--page-width) / 2 + var(--gutter)))
+        calc(var(--space-7) + env(safe-area-inset-bottom));
+    background: var(--inset-deep) padding-box;
+    color: var(--muted);
+    font-size: var(--size-4);
+}
+
+.footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-8) var(--space-10);
+    padding-bottom: var(--space-9);
+}
+
+.footer-brand {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    flex: 1 1 300px;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 440px;
+}
+
+.footer-logo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+    overflow: hidden;
+}
+
+.footer-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.footer-name {
+    color: var(--text);
+    font-size: var(--size-6);
+    font-weight: 700;
+}
+
+.footer-blurb {
+    grid-column: 1 / -1;
+    margin: 0;
+    line-height: 1.65;
+}
+
+.footer-columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-8) var(--space-10);
+    margin-left: auto;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 116px;
+}
+
+.footer-column-title {
+    margin: 0 0 var(--space-1);
+    color: var(--text);
+    font-size: var(--size-4);
+    font-weight: 700;
+}
+
+.footer-column a {
+    color: var(--muted);
+    font-weight: 600;
+    transition: color 0.12s ease-out;
+}
+
+.footer-column a:hover {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.footer-column-plugins:empty {
+    display: none;
+}
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--hair);
+    font-size: var(--size-3);
+}
+
+.footer-built {
+    margin-left: auto;
+}
+
+@media (max-width: 1159px) {
+    .page > .page-head {
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .page-head-row {
+        gap: var(--space-4);
+        min-height: 64px;
+        padding: var(--space-4) 0;
+    }
+
+    .page-head-icon {
+        width: 36px;
+        height: 36px;
+        font-size: var(--size-4);
+    }
+
+    .page-head h1 {
+        font-size: 1.25rem;
+    }
+
+    .mode-bar {
+        flex-wrap: wrap;
+    }
+
+    .page > .footer {
+        padding-top: var(--space-8);
+    }
+
+    .footer-top {
+        padding-bottom: var(--space-8);
+    }
+
+    .footer-columns {
+        gap: var(--space-7) var(--space-9);
+        margin-left: 0;
+    }
+
+    .footer-built {
+        width: 100%;
+        margin-left: 0;
+    }
+}

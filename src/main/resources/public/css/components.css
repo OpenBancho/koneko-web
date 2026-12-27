@@ -1,0 +1,1491 @@
+/*
+ * Cards, badges, tables, lists, dialogs and the other parts that more than one page uses.
+ */
+/* ---------------------------------------------------------------- cards */
+/* A wide table scrolls inside its own card instead of pushing the whole page sideways. */
+.card {
+    padding: var(--pad-card);
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    overflow-x: auto;
+}
+
+/* The padding is the room around the content: the first and the last thing in a card add nothing to it. */
+.card > :first-child {
+    margin-top: 0;
+}
+
+.card > :last-child {
+    margin-bottom: 0;
+}
+
+.card h2,
+.card h3 {
+    margin: 0 0 var(--space-5);
+    font-size: var(--size-6);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* The heading of a card with something next to it: a link to more, filters, a button. */
+.card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-5);
+}
+
+.card .card-head h2,
+.card-head h2 {
+    margin: 0;
+    font-size: var(--size-6);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.card-more {
+    color: var(--muted);
+    font-size: var(--size-4);
+    font-weight: 600;
+}
+
+.card-more:hover {
+    color: var(--accent);
+}
+
+/* One form in the middle of the page: log in, sign up, a link from a mail. */
+.page > .card-narrow {
+    width: 100%;
+    max-width: 440px;
+    margin: var(--space-9) auto var(--gap-section);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-5);
+    margin: var(--space-7) 0;
+}
+
+.stat-card {
+    padding: var(--space-5);
+    text-align: center;
+}
+
+.stat-value {
+    font-size: var(--size-8);
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: var(--size-3);
+    color: var(--muted);
+}
+
+/* nested cards: one step lighter, a tighter corner */
+.stat-card {
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: var(--raise);
+    box-shadow: none;
+}
+
+.avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-lg);
+    background: var(--inset);
+    object-fit: cover;
+}
+
+.badge {
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    padding: 1px var(--space-4);
+    font-size: var(--size-2);
+    color: var(--text);
+}
+
+/* The place the play holds on the map's board. */
+.badge-rank {
+    border-color: rgba(102, 204, 255, 0.45);
+    background: rgba(102, 204, 255, 0.12);
+    color: #a8dcff;
+    font-variant-numeric: tabular-nums;
+}
+
+.badge-quiet {
+    border-color: var(--hair);
+    background: transparent;
+    color: var(--muted);
+}
+
+.badge-warn {
+    border-color: rgba(245, 212, 122, 0.45);
+    background: rgba(245, 212, 122, 0.1);
+    color: #f7e3a8;
+}
+
+.badge,
+.badge-rank {
+    border-radius: 999px;
+}
+
+.grade-b {
+    color: #6fb1ff;
+}
+
+.grade-c,
+.grade-d,
+.grade-f {
+    color: #ff7a7a;
+}
+
+.grade-xh {
+    color: #dbe6f0;
+}
+
+.grade-x {
+    color: #f0c93c;
+}
+
+.grade-sh {
+    color: #dbe6f0;
+}
+
+.grade-s {
+    color: #f0c93c;
+}
+
+.grade-a {
+    color: #74d16a;
+}
+
+/* flag-icons paints the flag as a background image, so the element is
+   empty and only needs a size, a rounding and something to lift it off
+   the dark background. */
+/* Every flag has the same corners, also where it stands without the tag. */
+.fi {
+    border-radius: 3px;
+}
+
+/* A country nobody knows is "xx", and its flag a white box. */
+.fi.fi-xx {
+    background-color: #55555f;
+    background-image: none;
+}
+
+.fi.fi-xx::before {
+    content: "?";
+    display: block;
+    color: #fff;
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1.34;
+    text-align: center;
+}
+
+.country-tag {
+    display: inline-block;
+    margin-right: var(--space-2);
+    border-radius: var(--radius-sm);
+    vertical-align: -2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+    cursor: default;
+}
+
+.level-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 360px;
+}
+
+.level-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--inset-deep);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-size: var(--size-4);
+}
+
+.level-bar {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--inset-deep);
+    overflow: hidden;
+}
+
+.level-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--accent);
+}
+
+.mods {
+    margin-left: var(--space-3);
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-sm);
+    background: #43391a;
+    color: #f0c93c;
+    font-size: var(--size-1);
+    letter-spacing: 0.04em;
+}
+
+.table th.numeric,
+.table td.numeric {
+    text-align: right;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 100%;
+}
+
+/*
+ * 6px of horizontal padding is what made columns look glued together. The
+ * outer edges lose their padding instead, so the first and last column line up
+ * with the edges of the card rather than sitting a few pixels inside them.
+ */
+.table th,
+.table td {
+    text-align: left;
+    padding: var(--space-3) var(--space-4);
+    vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+    padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+    padding-right: 0;
+}
+
+/* Figures line up in columns when every digit is the same width -- ranks,
+   scores, pp and player counts all sit in tables here. */
+.table td,
+.stat-value,
+.rank-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+.table tbody tr {
+    transition: background-color 0.12s ease-out;
+}
+
+.table th {
+    border-bottom: 1px solid var(--hair);
+    color: var(--muted);
+    font-size: var(--size-3);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.table td {
+    border-bottom: 1px solid var(--hair);
+    font-size: var(--size-4);
+}
+
+.table tbody tr:hover td {
+    background: var(--accent-tint);
+}
+
+.rank-cell {
+    color: var(--muted);
+}
+
+.page .rank-table {
+    display: table;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.rank-table th,
+.rank-table td {
+    padding: 0 var(--space-4);
+    white-space: nowrap;
+}
+
+.rank-table th {
+    height: 28px;
+}
+
+.rank-table td {
+    height: 44px;
+    background: var(--raise);
+    color: var(--muted);
+    transition: background-color 0.12s ease-out;
+}
+
+.rank-table th:first-child,
+.rank-table td:first-child {
+    padding-left: var(--space-5);
+}
+
+.rank-table th:last-child,
+.rank-table td:last-child {
+    padding-right: var(--space-5);
+}
+
+.rank-table td:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.rank-table td:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.rank-table .rank-cell {
+    width: 1%;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.rank-table td.rank-main {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.rank-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.rank-name a,
+a.rank-name,
+.plain-list a {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.rank-name a:hover,
+a.rank-name:hover,
+.plain-list a:hover,
+.mini-ranking a:hover {
+    color: var(--accent);
+}
+
+.rank-name .country-tag,
+.play-sub .country-tag,
+.plain-list .country-tag,
+.mini-ranking .country-tag {
+    flex: none;
+    margin: 0;
+}
+
+.rank-flag {
+    display: inline-flex;
+}
+
+.rank-avatar {
+    flex: none;
+    border-radius: var(--radius-sm);
+    background: var(--inset-deep);
+    object-fit: cover;
+}
+
+.rank-name a.clan-tag {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.rank-name a.clan-tag:hover,
+a.clan-tag:hover {
+    color: var(--accent-ink);
+}
+
+.announcement-icon {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-soft);
+    color: var(--accent-soft);
+    font-size: var(--size-1);
+    font-weight: 700;
+}
+
+.announcement {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: 0 calc(50% - 50vw);
+    padding: 9px calc(50vw - 50%);
+    background: var(--page-bg);
+    border-bottom: 1px solid var(--hair);
+    color: var(--muted);
+    font-size: var(--size-2);
+    margin-left: var(--bleed);
+    margin-right: var(--bleed);
+    padding-left: calc(-1 * var(--bleed));
+    padding-right: calc(-1 * var(--bleed));
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--inset);
+    border-radius: var(--radius-md);
+}
+
+/* The sheen that travels across a placeholder. */
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.09) 55%, transparent 100%);
+    animation: skeleton-sheen 1.35s ease-in-out infinite;
+}
+
+.skeleton-line {
+    height: 14px;
+    width: 60%;
+    border-radius: var(--radius-md);
+}
+
+.skeleton-title {
+    height: 26px;
+    width: 45%;
+}
+
+.skeleton-line-wide {
+    width: 85%;
+}
+
+.skeleton-line-short {
+    width: 30%;
+}
+
+/* The player card: avatar on the left, name and numbers on the right. */
+.skeleton-profile {
+    display: flex;
+    gap: var(--space-7);
+    align-items: flex-start;
+}
+
+.skeleton-avatar {
+    width: 128px;
+    height: 128px;
+    border-radius: var(--radius-lg);
+    flex: none;
+}
+
+.skeleton-lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    flex: 1;
+    min-width: 0;
+}
+
+.skeleton-row {
+    height: 54px;
+    border-radius: var(--radius-lg);
+}
+
+.skeleton-graph {
+    height: 160px;
+    border-radius: var(--radius-lg);
+}
+
+.skeleton-medals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.skeleton-medal {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+}
+
+.skeleton-rows .skeleton-row {
+    height: 44px;
+    border-radius: var(--radius-md);
+}
+
+/* A list of scores or beatmaps. */
+.skeleton-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.mod-chip {
+    padding: 3px var(--space-4);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--size-2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.metric-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* One number under its label. The label is a chip rather than a line of text so
+   a row of them reads as a scoreboard, which is what it is. */
+.metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 84px;
+}
+
+.metric-label {
+    width: 100%;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--inset);
+    font-size: var(--size-3);
+    font-weight: 700;
+    text-align: center;
+    color: var(--muted);
+}
+
+.metric-value {
+    font-size: var(--size-6);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-dialog-title {
+    margin: 0;
+    font-size: var(--size-5);
+}
+
+.admin-dialog-text {
+    margin: var(--space-3) 0 0;
+    font-size: var(--size-3);
+    color: var(--muted);
+}
+
+.admin-dialog-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+}
+
+.admin-dialog-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.admin-dialog-hint {
+    font-size: var(--size-2);
+    color: var(--muted);
+}
+
+.admin-dialog-check input {
+    width: auto;
+    margin: 0;
+    accent-color: var(--accent, #ff66aa);
+}
+
+.admin-dialog-error {
+    margin: var(--space-4) 0 0;
+    font-size: var(--size-3);
+    color: #ff6b81;
+}
+
+.admin-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+}
+
+/* A declaration the person must read before the action (vouching for a player). Meant to be impossible to miss: red,
+   large, first in the dialog, with the answer to type below it. */
+.admin-dialog.is-wide {
+    max-width: 600px;
+}
+
+.admin-dialog-notice {
+    margin: var(--space-5) 0 var(--space-2);
+    padding: var(--space-5) var(--space-5) var(--space-5);
+    border: 2px solid #ff4d4d;
+    border-radius: var(--radius-md, 8px);
+    background: linear-gradient(180deg, rgba(255, 77, 77, 0.22), rgba(255, 77, 77, 0.08));
+    box-shadow: 0 0 0 4px rgba(255, 77, 77, 0.14);
+}
+
+.admin-dialog-notice-badge {
+    display: inline-block;
+    padding: 3px var(--space-4);
+    border-radius: 999px;
+    background: #ff4d4d;
+    color: #fff;
+    font-size: var(--size-2);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.admin-dialog-notice-title {
+    margin: var(--space-4) 0 var(--space-4);
+    font-size: var(--size-7);
+    line-height: 1.25;
+    color: #fff;
+}
+
+.admin-dialog-notice-list {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding-left: var(--space-7);
+    font-size: var(--size-4);
+    font-weight: 650;
+    line-height: 1.45;
+    color: #fff;
+}
+
+.admin-dialog-notice-list li::marker {
+    color: #ff6b6b;
+    font-weight: 800;
+}
+
+.admin-dialog-notice-note {
+    margin: var(--space-5) 0 0;
+    font-size: var(--size-2);
+    line-height: 1.4;
+    color: #ffd0d0;
+}
+
+.admin-dialog {
+    width: 100%;
+    max-width: 420px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-6) var(--space-5);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    background: var(--panel);
+    border: 1px solid var(--hair);
+}
+
+/* A long list of privileges scrolls inside the dialog instead of pushing the
+   buttons off the bottom of it. */
+.admin-dialog-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-1) var(--space-4);
+    margin-top: 2px;
+    max-height: 232px;
+    overflow-y: auto;
+    padding: var(--space-3);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: var(--inset);
+}
+
+.admin-dialog-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--size-3);
+    cursor: pointer;
+    padding: var(--space-1) 2px;
+    border-radius: var(--radius-sm);
+}
+
+.admin-dialog-check:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.admin-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-7);
+    background: rgba(6, 6, 8, 0.66);
+    backdrop-filter: blur(2px);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+.market-detail::backdrop,
+.picture-viewer::backdrop {
+    background: rgba(6, 6, 8, 0.75);
+}
+
+/* Opening it puts the focus on the window itself, which needs no frame. */
+.market-detail:focus-visible,
+.picture-viewer:focus-visible {
+    outline: none;
+}
+
+.picture-viewer {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.picture-viewer img {
+    display: block;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 92px);
+    border-radius: var(--radius-md);
+    cursor: zoom-out;
+}
+
+.picture-viewer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+}
+
+/* On the dark backdrop in every theme. */
+.picture-viewer-title {
+    color: #f2f2f3;
+}
+
+.picture-field {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.picture-field-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.picture-field-preview {
+    max-width: 180px;
+    height: 56px;
+    border-radius: var(--radius-sm);
+    background: var(--inset);
+    object-fit: contain;
+}
+
+.picture-field-preview.is-avatar {
+    width: 56px;
+    object-fit: cover;
+}
+
+.picture-field-button {
+    margin: 0;
+}
+
+.picture-field-button:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.picture-field-button.is-busy {
+    pointer-events: none;
+}
+
+.entry {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    color: var(--text);
+}
+
+.entry:hover {
+    background: var(--raise);
+    text-decoration: none;
+}
+
+.entry > .fa-chevron-right {
+    color: var(--muted);
+    font-size: var(--size-2);
+}
+
+.entry-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-weight: 400;
+}
+
+.entry-editor {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.entry-row {
+    display: grid;
+    grid-template-columns: 110px 150px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
+}
+
+.rich-editor {
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-md);
+    background: var(--inset);
+}
+
+.rich-toolbar {
+    position: sticky;
+    top: 56px;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--hair);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: var(--panel);
+}
+
+.rich-toolbar .rich-switch {
+    margin: 0 0 0 auto;
+}
+
+.rich-extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--hair);
+}
+
+.rich-page,
+.form-grid .rich-plain {
+    min-height: 360px;
+    margin: 0;
+    padding: var(--space-5) var(--space-6);
+    border: 0;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background: none;
+}
+
+.rich-page:focus,
+.form-grid .rich-plain:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.rich-page img {
+    cursor: pointer;
+}
+
+/* Lighter than elsewhere: the browser takes a bold look for bold text. */
+.rich-page a {
+    font-weight: inherit;
+    cursor: text;
+}
+
+/* An option of the game stays in one piece. */
+.card-narrow code {
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.page > .card[id] {
+    scroll-margin-top: 124px;
+}
+
+.card-danger {
+    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+/* A field the server rejected. Paired with the .error message text that the
+   forms already render underneath. */
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+    border-color: #e5484d;
+}
+
+/* A group's badge: a small pill in the group's own colour. The colour comes
+   from the inline style (see groupStyle in layout.html); these rules only
+   give it shape. */
+.group-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 1px var(--space-3);
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: var(--size-2);
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+/* Leaderboard rows are tight, so the badge shrinks a little there. */
+.group-badge-small {
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    font-size: var(--size-1);
+}
+
+a.group-badge:hover {
+    text-decoration: none;
+    filter: brightness(1.2);
+}
+
+.sort-bar-label {
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+.sort-bar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-left: auto;
+}
+
+.u-ellipsis-overflow {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm, 4px);
+    font-weight: 800;
+    line-height: 19px;
+    white-space: nowrap;
+}
+
+.status-ranked,
+.status-approved {
+    background: #88b300;
+    color: #14090e;
+}
+
+.status-loved {
+    background: var(--accent, #ff4d8d);
+    color: #fff;
+}
+
+.status-qualified {
+    background: #4fc0ff;
+    color: #14090e;
+}
+
+.status-pending,
+.status-work-in-progress,
+.status-wip {
+    background: #ea0;
+    color: #14090e;
+}
+
+.status-graveyard {
+    background: #36363a;
+    color: #a1a1a6;
+}
+
+/* Status pill large for beatmap page */
+.status-pill-large {
+    height: auto;
+    padding: var(--space-1) var(--space-5);
+    text-transform: capitalize;
+    font-size: var(--size-2);
+    text-align: center;
+}
+
+.status-check {
+    font-weight: 800;
+    color: #4ade80;
+}
+
+.star-pill {
+    display: inline-block;
+    flex: none;
+    white-space: nowrap;
+    padding: 2px var(--space-4);
+    border-radius: 999px;
+    color: #14090e;
+    font-size: var(--size-2);
+    font-weight: 700;
+}
+
+/* Never calculated. Grey and worded, so it cannot be read as "easy". */
+.star-pill-unrated {
+    background: var(--inset);
+    border: 1px solid var(--hair);
+    color: var(--muted);
+}
+
+.star-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/*
+    --- The strip a restricted account sees on every page ---
+
+    It is the bottom row of the bar, not a floating element: the bar is sticky,
+    so the strip travels with it and never drifts across the page. The bar is
+    a wrapping flex row, so a full width child simply takes a line of its own,
+    inside the content width the rest of the bar uses.
+
+    Tinted rather than filled, so whatever is behind the bar reads through it.
+*/
+.restriction-banner {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: rgba(150, 24, 40, 0.72);
+    color: #fff;
+}
+
+.restriction-banner-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-4);
+    /* A shade darker than the rest of the strip, so the label reads as its own
+       column without being a separate box. */
+    background: rgba(20, 4, 8, 0.45);
+    flex: none;
+}
+
+.restriction-banner-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    font-size: var(--size-1);
+    font-weight: 700;
+    line-height: 1;
+    flex: none;
+}
+
+.restriction-banner-label-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.restriction-banner-title {
+    font-weight: 700;
+    font-size: var(--size-2);
+    line-height: 1.3;
+}
+
+.restriction-banner-subtitle {
+    font-size: var(--size-2);
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.restriction-banner-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-1) var(--space-4);
+    flex: 1;
+    min-width: 0;
+}
+
+.restriction-banner-text {
+    margin: 0;
+    font-size: var(--size-2);
+    line-height: 1.3;
+}
+
+.restriction-banner-link {
+    color: #ffcc4d;
+    font-size: var(--size-2);
+    line-height: 1.3;
+}
+
+.restriction-banner-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+/* Custom badge: a supporter perk, shown next to the ranks on a profile and
+   previewed on the settings page. Small on purpose - it sits in a row of
+   numbers and must not outweigh them. */
+/* A badge is a small plate, not a pill: a rectangular picture on the left and
+   the name next to it, the way the game shows them. */
+.user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 260px;
+    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-sm);
+    background: var(--inset);
+    line-height: 1;
+}
+
+.user-badge-icon {
+    /* Landscape on purpose: the picture is stored as a 2:1 rectangle, so these
+       two numbers are its real proportions and nothing is squashed. */
+    width: 48px;
+    height: 24px;
+    border-radius: 3px;
+    object-fit: cover;
+    flex: 0 0 auto;
+    background: var(--panel);
+}
+
+.user-badge-name {
+    font-size: var(--size-3);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* A panel the account cannot use yet: the real controls stay in place and get
+   blurred, with a single line of text sitting on top of them. The veil is a
+   sibling of the blurred body, because a blur on the parent would take the
+   message down with it. */
+.locked {
+    position: relative;
+}
+
+.locked-body {
+    transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.locked.is-locked .locked-body {
+    filter: blur(4px);
+    opacity: 0.5;
+    /* Nothing under the blur is meant to be reachable, not even by tabbing. */
+    pointer-events: none;
+    user-select: none;
+}
+
+.locked-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    text-align: center;
+}
+
+.locked-veil span {
+    font-size: var(--size-3);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+}
+
+.clan-tag {
+    display: inline-block;
+    flex: none;
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-size: var(--size-2);
+    font-weight: 700;
+    line-height: 18px;
+}
+
+a.clan-tag:hover {
+    background: var(--accent);
+    text-decoration: none;
+}
+
+.clan-crown {
+    color: var(--accent);
+    font-size: var(--size-2);
+}
+
+.empty-state {
+    padding: var(--space-8) var(--space-5);
+    text-align: center;
+}
+
+.empty-state h2 {
+    margin: 0 0 var(--space-2);
+}
+
+.empty-state p {
+    max-width: 52ch;
+    margin: 0 auto var(--space-5);
+    color: var(--muted);
+}
+
+.empty-state p:empty {
+    display: none;
+}
+
+.notice {
+    margin: 0 0 var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--accent-tint);
+    color: var(--text);
+}
+
+.notice-error {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.play-list,
+.set-list,
+.pack-list,
+.plain-list,
+.player-cards,
+.comment-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plain-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    min-height: 48px;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--hair);
+}
+
+.plain-list li:last-child {
+    border-bottom: 0;
+}
+
+.plain-list-text {
+    display: grid;
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.plain-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-left: auto;
+}
+
+.player-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-4);
+}
+
+.player-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--raise);
+    color: var(--text);
+}
+
+.player-card:hover {
+    background: var(--accent-tint);
+    text-decoration: none;
+}
+
+.player-card img {
+    border-radius: var(--radius-sm);
+    background: var(--inset-deep);
+    object-fit: cover;
+}
+
+.player-card-text strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.player-card-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Readers who asked for less motion get a quiet pulse instead. */
+    .skeleton::after {
+        animation: skeleton-pulse 1.6s ease-in-out infinite;
+        transform: none;
+        background: rgba(236, 233, 243, 0.05);
+    }
+}
+
+@media (max-width: 720px) {
+    .skeleton-profile {
+        flex-direction: column;
+    }
+
+    .skeleton-avatar {
+        width: 96px;
+        height: 96px;
+    }
+}
+
+@media (max-width: 760px) {
+    /* Tables scroll inside themselves instead of widening the page. */
+    .table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table th,
+    .table td {
+        white-space: nowrap;
+    }
+
+    .admin-dialog {
+        max-width: calc(100vw - 24px);
+    }
+}
+
+@media (max-width: 700px) {
+    /* On a narrow screen the two columns stack, and the label wraps. */
+    .restriction-banner {
+        flex-direction: column;
+    }
+
+    .restriction-banner-subtitle {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 760px) {
+    .rank-table th,
+    .rank-table td {
+        padding: 0 var(--space-2);
+    }
+
+    .rank-table .rank-name > a:not(.clan-tag):not(.rank-flag):not(.group-badge),
+    .rank-table a.rank-name > span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .rank-table .rank-avatar {
+        display: none;
+    }
+
+    .plain-list-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .entry-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1000px) {
+    /* The numbers of the ranking are what it is for, and they have to fit first. */
+    .rank-name .group-badge {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    /* The name gets what the figures leave, and is cut off instead of widening the table. */
+    .rank-table td:has(.rank-name) {
+        width: 99%;
+        max-width: 0;
+    }
+}
+
+@keyframes skeleton-sheen {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes skeleton-pulse {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 0.9; }
+}
+
+/* Numbers with a name above them, in columns. */
+.fact-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: var(--space-5) var(--space-7);
+    margin: var(--space-7) 0 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--hair);
+}
+
+.fact-strip dt {
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+.fact-strip dd {
+    margin: 2px 0 0;
+    font-size: var(--size-6);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .fact-strip {
+        grid-template-columns: 1fr 1fr;
+    }
+}

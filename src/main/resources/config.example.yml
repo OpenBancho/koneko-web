@@ -13,12 +13,9 @@ server:
   # Optional one-liner under the server name in the navigation bar.
   tagline: "play, submit, rank"
 
-  # The description on the front page. Plain text; line breaks are kept.
-  description: |
-    Write the description of your server here. Plain text, blank lines make
-    paragraphs.
-
-    You can change this text in the staff panel, under Customize.
+  # The description on the front page and in the footer. Plain text; line breaks are kept. Without one, neither shows
+  # anything. It can also be written in the staff panel, under Customize.
+  description: ""
 
 links:
   # Discord invite. Leave empty to hide the button.

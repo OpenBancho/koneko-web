@@ -270,7 +270,7 @@
 
                 return pages[item.id] ? pages[item.id].test(path) : !item.external && path === item.href;
             },
-            /** Every section has a colour of its own, see osu-theme.css. */
+            /** Every section has a colour of its own, see tokens.css. */
             markSection() {
                 const pages = this.sectionPages();
 

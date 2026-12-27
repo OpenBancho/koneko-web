@@ -30,24 +30,28 @@
         integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
         crossorigin="anonymous" referrerpolicy="no-referrer">
     
-    <link rel="stylesheet" href="/css/koneko-base.css?v=sheet-1">
-    <link rel="stylesheet" href="/css/koneko-pages.css?v=sheet-1">
-    <link rel="stylesheet" href="/css/koneko-settings.css?v=reorg-1">
-    <link rel="stylesheet" href="/css/koneko-admin.css?v=staff-1">
-    <link rel="stylesheet" href="/css/koneko-features.css?v=sheet-1">
-    <link rel="stylesheet" href="/css/koneko-responsive.css?v=reorg-2">
-
-    <link rel="stylesheet" href="/css/beatmaps.css?v=sheet-1">
-
-    <link rel="stylesheet" href="/css/home-panels.css?v=sheet-1">
-
-    <link rel="stylesheet" href="/css/koneko-community.css?v=staff-1">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
 
-    <link rel="stylesheet" href="/css/osu-theme.css?v=sheet-1">
+    <!-- The order is part of the design: tokens, shared parts, then the pages. See AGENTS.md, "Stylesheets". -->
+    <link rel="stylesheet" href="/css/tokens.css?v=1">
+    <link rel="stylesheet" href="/css/base.css?v=1">
+    <link rel="stylesheet" href="/css/layout.css?v=1">
+    <link rel="stylesheet" href="/css/controls.css?v=1">
+    <link rel="stylesheet" href="/css/components.css?v=1">
+    <link rel="stylesheet" href="/css/nav.css?v=1">
+    <link rel="stylesheet" href="/css/home.css?v=1">
+    <link rel="stylesheet" href="/css/rankings.css?v=1">
+    <link rel="stylesheet" href="/css/profile.css?v=1">
+    <link rel="stylesheet" href="/css/beatmaps.css?v=1">
+    <link rel="stylesheet" href="/css/scores.css?v=1">
+    <link rel="stylesheet" href="/css/content.css?v=1">
+    <link rel="stylesheet" href="/css/account.css?v=1">
+    <link rel="stylesheet" href="/css/spectate.css?v=1">
+    <link rel="stylesheet" href="/css/staff.css?v=1">
+    <link rel="stylesheet" href="/css/daily.css?v=1">
+    <link rel="stylesheet" href="/css/touch.css?v=1">
 
 @pluginHead
 </head>
@@ -453,7 +457,8 @@
                 const colour = /^[0-9a-fA-F]{6}$/.test(raw) ? raw : "8a8a8a";
 
                 return {
-                    color: "#" + colour,
+                    // Mixed with the text colour, so it can be read on dark and on light themes.
+                    color: "color-mix(in oklab, #" + colour + " 60%, var(--text))",
                     borderColor: "#" + colour,
                     backgroundColor: "#" + colour + "1f"
                 };

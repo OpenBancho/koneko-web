@@ -1,0 +1,252 @@
+/*
+ * The rankings of players, countries and clans, and the top plays.
+ */
+.play-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    font-size: var(--size-4);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.play-row,
+.set-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 56px;
+    margin-bottom: var(--space-1);
+    padding-right: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--raise);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+}
+
+.play-place {
+    flex: 0 0 44px;
+    padding-left: var(--space-5);
+    font-weight: 700;
+}
+
+.play-cover {
+    align-self: stretch;
+    flex: 0 0 96px;
+    background: var(--inset-deep) center / cover;
+}
+
+.play-grade {
+    flex: 0 0 28px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.play-main {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2) 0;
+}
+
+.play-title,
+.play-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.play-title {
+    display: block;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.play-title:hover {
+    color: var(--accent);
+}
+
+.play-title .muted {
+    font-weight: 400;
+}
+
+.play-sub {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--size-4);
+}
+
+.play-sub > a:not(.clan-tag) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The difficulty gives way first, and the time never. */
+.play-sub > .muted {
+    flex: 0 1000 auto;
+    min-width: 0;
+}
+
+.play-sub > .muted:last-child {
+    flex: none;
+}
+
+.play-sub a:not(.clan-tag) {
+    color: var(--text-soft);
+}
+
+.play-sub .muted {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.play-mods {
+    color: var(--muted);
+    font-size: var(--size-3);
+    font-weight: 600;
+}
+
+.play-acc {
+    flex: 0 0 64px;
+    color: var(--muted);
+    text-align: right;
+}
+
+.play-pp {
+    flex: 0 0 68px;
+    color: var(--accent);
+    font-weight: 700;
+    text-align: right;
+}
+
+.country-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    margin-bottom: var(--space-5);
+}
+
+.country-head > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.country-head .country-tag {
+    width: 56px;
+    height: 42px;
+    margin: 0;
+    border-radius: var(--radius-sm);
+}
+
+.card .country-head h2 {
+    margin: 0;
+    font-size: var(--size-7);
+}
+
+.country-head p {
+    margin: 0;
+}
+
+.daily-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-6);
+    min-height: 200px;
+    overflow: hidden;
+}
+
+.card.daily-hero {
+    border: 0;
+}
+
+/* Keeps the text readable on any cover. */
+.daily-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(12, 10, 18, 0.92), rgba(12, 10, 18, 0.45));
+}
+
+.daily-hero > * {
+    position: relative;
+}
+
+.daily-hero-text {
+    flex: 1;
+    min-width: 0;
+    color: #f4f2f8;
+}
+
+.daily-hero-text p {
+    margin: 0;
+}
+
+.card .daily-hero-text h2 {
+    margin: 2px 0;
+    font-size: var(--size-8);
+}
+
+.daily-hero-text h2 a {
+    color: inherit;
+}
+
+.daily-hero .field-label {
+    color: #f4f2f8;
+}
+
+.daily-hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding-top: var(--space-4);
+}
+
+@media (max-width: 760px) {
+    .play-sub .clan-tag,
+    .play-sub .muted:last-child,
+    .play-mods,
+    .play-acc {
+        display: none;
+    }
+
+    .play-row {
+        gap: var(--space-4);
+        padding-right: var(--space-4);
+    }
+
+    .play-cover {
+        flex-basis: 48px;
+    }
+
+    .play-place {
+        flex-basis: 36px;
+        padding-left: var(--space-4);
+    }
+
+    .play-pp {
+        flex-basis: 56px;
+    }
+
+    .daily-hero {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+    }
+
+    .country-head {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 1000px) {
+    /* The name of the map and of the player need the room more. */
+    .play-row .play-cover {
+        display: none;
+    }
+}

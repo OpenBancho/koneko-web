@@ -3,8 +3,8 @@
         <div class="comments-head">
             <h2>Comments <span class="muted" v-if="total">({{ fmtNumber(total) }})</span></h2>
 
-            <div class="mode-variants" role="group" aria-label="Order" v-if="comments.length > 1">
-                <button class="mode-variant" type="button" v-for="(label, id) in { new: 'New', old: 'Old', top: 'Top' }"
+            <div class="segments" role="group" aria-label="Order" v-if="comments.length > 1">
+                <button type="button" v-for="(label, id) in { new: 'New', old: 'Old', top: 'Top' }"
                     :key="id" :class="{ active: sort === id }" :aria-pressed="sort === id ? 'true' : 'false'"
                     @click="sort = id; load()">{{ label }}</button>
             </div>
