@@ -118,6 +118,7 @@ public final class App {
             // smaller limits, so this only has to clear the largest of them.
             config.http.maxRequestSize = 8L * 1024 * 1024;
 
+            BanchoApi.passOnVisitors(config);
             ViewRoutes.register(config);
             AuthRoutes.register(config);
             DataRoutes.register(config);

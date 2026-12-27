@@ -14,6 +14,11 @@
                 by itself &mdash; there is nothing to click here.
             </p>
 
+            <p class="muted">
+                Did we send you an email? Then open its link first: the game only lets you in once your
+                address is confirmed.
+            </p>
+
             <ol>
                 <li>Close osu! if it is running.</li>
                 <li>

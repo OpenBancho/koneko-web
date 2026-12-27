@@ -84,6 +84,8 @@ public final class ViewRoutes {
         // Redeeming a password reset link staff handed out. Ungated for the same reason the
         // login form is: whoever opens it cannot log in, which is why they were given a link.
         config.routes.get("/reset-password", KonekoVue.component("reset-password-view"));
+        // The link of a verification mail. Whoever opens it may be on another device, without a session.
+        config.routes.get("/verify-email", KonekoVue.component("verify-email-view"));
         // Where the game client sends a player whose account asks for a code: the client opens
         // it by itself and the person looking at it is, by definition, not logged in anywhere -
         // so this one is ungated too. The client hash in the address is what identifies the

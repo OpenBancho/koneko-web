@@ -3,6 +3,7 @@ package com.osuserverlist.koneko.routes;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -156,13 +157,18 @@ public final class AuthRoutes {
         }
     }
 
+    /** An authenticator code (6 digits) or a backup code (8 letters and digits), or null when it is neither. */
+    static String loginCode(String raw) {
+        String code = raw == null ? "" : raw.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
+        return code.matches("[0-9]{6}|[A-Z0-9]{8}") ? code : null;
+    }
+
     private static void loginVerify(Context ctx) {
         String challenge = field(ctx, "challenge");
-        String rawCode = field(ctx, "code");
-        String code = rawCode == null ? "" : rawCode.replaceAll("[^0-9]", "");
+        String code = loginCode(field(ctx, "code"));
 
-        if (code.length() != 6) {
-            ctx.status(400).json(Map.of("status", "The code is six digits."));
+        if (code == null) {
+            ctx.status(400).json(Map.of("status", "Enter the 6 digits from your app, or one of your 8-character backup codes."));
             return;
         }
 
@@ -173,7 +179,7 @@ public final class AuthRoutes {
         }
 
         try {
-            // Digits only, so nothing can escape JSON quotes.
+            // Letters and digits only, so nothing can escape JSON quotes.
             App.api.request("POST", "/api/v1/me/2fa", null, "{\"action\":\"verify\",\"code\":\"" + code + "\"}",
                     "application/json", pending.tokens().getAccessToken());
         } catch (ApiException e) {

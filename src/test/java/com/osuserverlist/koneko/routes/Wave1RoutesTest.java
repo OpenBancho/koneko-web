@@ -94,6 +94,15 @@ class Wave1RoutesTest {
     }
 
     @Test
+    void loginTakesAuthenticatorAndBackupCodes() {
+        assertEquals("123456", AuthRoutes.loginCode("123 456"));
+        assertEquals("ABCD2345", AuthRoutes.loginCode("abcd-2345"));
+        assertNull(AuthRoutes.loginCode("12345"));
+        assertNull(AuthRoutes.loginCode("\"},{\""));
+        assertNull(AuthRoutes.loginCode(null));
+    }
+
+    @Test
     void userpageMarkdownIsRenderedAndEscapedServerSide() throws Exception {
         JsonNode body = MAPPER.readTree(
                 "{\"player\":{\"info\":{\"userpage_content\":\"**Hello** <script>alert(1)</script>\"}}}");

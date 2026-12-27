@@ -15,13 +15,13 @@
 
             <form v-else-if="challenge" @submit.prevent="verify">
                 <p class="muted small">
-                    Enter the 6-digit code from your authenticator app to finish logging in.
+                    Enter the 6-digit code from your authenticator app to finish logging in. Lost your phone? Use one of your backup codes.
                 </p>
 
                 <label>
                     Authenticator code
-                    <input type="text" v-model="totpCode" inputmode="numeric" autocomplete="one-time-code"
-                        maxlength="6" placeholder="000000" required>
+                    <input type="text" v-model="totpCode" autocomplete="one-time-code"
+                        maxlength="9" placeholder="000000" required>
                 </label>
 
                 <p class="error" v-if="error">{{ error }}</p>

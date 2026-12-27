@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.osuserverlist.koneko.config.Env;
 
+import io.javalin.config.JavalinConfig;
 import lombok.Getter;
 
 /**
@@ -33,6 +34,9 @@ public final class BanchoApi {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    /** The address of the visitor this thread is serving; empty in background jobs. */
+    private static final ThreadLocal<String> VISITOR = new ThreadLocal<>();
+
     private final HttpClient client;
     private final Duration timeout;
     private final String clientId;
@@ -40,6 +44,19 @@ public final class BanchoApi {
     /** Base url of the API, without a trailing slash. */
     @Getter
     private final String baseUrl;
+
+    /**
+     * The game servers limit wrong logins per address. Without the visitor's own address they would
+     * see only this server, and one visitor could lock the login for everybody.
+     */
+    public static void passOnVisitors(JavalinConfig config) {
+        config.routes.before(ctx -> {
+            // Set by our nginx; X-Forwarded-For can be forged by the visitor.
+            String real = ctx.header("X-Real-IP");
+            VISITOR.set(real == null || real.isBlank() ? ctx.ip() : real.trim());
+        });
+        config.routes.after(ctx -> VISITOR.remove());
+    }
 
     public BanchoApi(Env env) {
         this(env, resolveBaseUrl(env));
@@ -298,6 +315,11 @@ public final class BanchoApi {
     }
 
     private JsonNode send(HttpRequest.Builder builder) throws ApiException {
+        String visitor = VISITOR.get();
+        if (visitor != null) {
+            builder.setHeader("X-Real-IP", visitor);
+        }
+
         HttpRequest request = builder.build();
 
         HttpResponse<String> response;
