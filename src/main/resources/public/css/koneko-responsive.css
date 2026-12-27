@@ -113,9 +113,39 @@
 }
 
 @media (max-width: 480px) {
+    .score-row .score-cover ~ .score-numbers {
+        min-width: 0;
+        padding-inline: 10px 12px;
+    }
+
     /* Next to "Sign up" and "Log in" there is only room for the name. */
     .nav-tagline {
         display: none;
+    }
+
+    .nav .nav-actions .button {
+        padding-inline: 10px;
+    }
+
+    .nav .nav-logo {
+        gap: 7px;
+    }
+}
+
+@media (max-width: 380px) {
+    .nav .nav-inner {
+        width: calc(100% + 16px);
+        margin-inline: -8px;
+        gap: 8px;
+    }
+
+    .nav .nav-logo .nav-name {
+        font-size: 14px;
+    }
+
+    .nav .nav-actions .button {
+        padding-inline: 8px;
+        font-size: 13px;
     }
 }
 

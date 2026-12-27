@@ -128,22 +128,26 @@ body {
 /* The scrim over the banner is what keeps these readable. A text shadow on
    top of it would be decoration rather than legibility. */
 /* The pp stand where the picture is at its brightest, so they bring their own ground. */
-.score-row .score-numbers {
+.score-row .score-cover ~ .score-numbers {
     align-self: stretch;
     justify-content: center;
-    min-width: 74px;
+    box-sizing: border-box;
+    min-width: 104px;
     margin: -10px -14px -10px 0;
     padding: 6px 14px;
     background: rgba(0, 0, 0, 0.66);
     color: #fff;
 }
 
+.score-row .score-numbers {
+    color: var(--text);
+}
+
 .score-row .score-numbers:hover {
     text-decoration: none;
 }
 
-.score-row .score-numbers .unit,
-.score-row .score-weight {
+.score-row .score-cover ~ .score-numbers :is(.unit, .score-weight) {
     color: rgba(255, 255, 255, 0.78);
 }
 
