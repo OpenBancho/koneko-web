@@ -34,6 +34,11 @@
                 </button>
             </form>
 
+            <div v-else-if="forgotOpen && !forgotByMail">
+                <p>This server does not send emails. Ask a member of staff for a link to choose a new password.</p>
+                <button class="button button-ghost" type="button" @click="closeForgot">Back to login</button>
+            </div>
+
             <form v-else-if="forgotOpen" @submit.prevent="submitForgot">
                 <p class="muted small">
                     Enter your account's email address to receive a password reset link.
@@ -105,6 +110,7 @@
             challenge: "",
             totpCode: "",
             forgotOpen: false,
+            forgotByMail: true,
             forgotEmail: "",
             forgotNotice: "",
             error: "",
@@ -188,10 +194,16 @@
                 this.totpCode = "";
                 this.error = "";
             },
-            openForgot() {
-                this.forgotOpen = true;
+            async openForgot() {
                 this.forgotNotice = "";
                 this.error = "";
+                try {
+                    this.forgotByMail = (await this.session("GET", "/auth/forgot-password")).available;
+                } catch (e) {
+                    // The form says what is wrong when it is sent.
+                    this.forgotByMail = true;
+                }
+                this.forgotOpen = true;
             },
             closeForgot() {
                 this.forgotOpen = false;
@@ -223,7 +235,7 @@
         },
         created() {
             this.setTitle("Log in");
-            this.forgotOpen = new URLSearchParams(window.location.search).has("forgot");
+            if (new URLSearchParams(window.location.search).has("forgot")) this.openForgot();
         }
     });
 </script>

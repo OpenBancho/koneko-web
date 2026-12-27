@@ -74,6 +74,7 @@ public final class AdminRoutes {
             "requests", "/api/v1/admin/requests",
             "appeals", "/api/v1/admin/appeals",
             "system", "/api/v1/admin/system",
+            "mail", "/api/v1/admin/mail",
             "groups", "/api/v1/admin/groups",
             "group-members", "/api/v1/admin/groups/members");
 
@@ -100,6 +101,8 @@ public final class AdminRoutes {
             Map.entry("country", "/api/v1/admin/user/country"),
             Map.entry("profile-clear", "/api/v1/admin/user/profile/clear"),
             Map.entry("alert", "/api/v1/admin/alert"),
+            Map.entry("mail", "/api/v1/admin/mail"),
+            Map.entry("mail-test", "/api/v1/admin/mail/test"),
             Map.entry("beatmap-status", "/api/v1/admin/beatmap/status"),
             Map.entry("requests-resolve", "/api/v1/admin/requests/resolve"),
             // Groups: the page writes through one endpoint, membership through another.

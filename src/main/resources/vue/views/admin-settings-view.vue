@@ -163,6 +163,8 @@
                     </section>
                 </template>
 
+                <admin-mail-settings v-else-if="tab === 'mail'" v-model="mail"></admin-mail-settings>
+
                 <template v-else>
                     <section class="card settings-group">
                         <h2>Who can log in</h2>
@@ -212,8 +214,10 @@
         data: () => ({
             loading: true, failed: "", busy: false, error: "", saved: false,
             site: null, game: null, pages: [],
+            // Null for administrators: only developers may change the mail server.
+            mail: null, savedMail: "",
             tab: "frontend",
-            tabs: [
+            servers: [
                 { id: "frontend", label: "Frontend" },
                 { id: "both", label: "Both servers" },
                 { id: "stable", label: "bancho.jar" },
@@ -243,13 +247,26 @@
                 { id: "TESTING", label: "Testing" }, { id: "SUBMITTING", label: "Submitting" }
             ]
         }),
+        computed: {
+            tabs() {
+                return this.mail ? [...this.servers, { id: "mail", label: "Emails" }] : this.servers;
+            }
+        },
         methods: {
+            async loadMail() {
+                try {
+                    this.mail = { ...await this.session("GET", "/admin/api/mail"), password: "" };
+                    this.savedMail = JSON.stringify(this.mail);
+                } catch (e) {
+                    if (e.status !== 403) throw e;
+                }
+            },
             async load() {
                 this.loading = true;
                 this.failed = "";
 
                 try {
-                    const answer = await this.session("GET", "/admin/api/site");
+                    const [answer] = await Promise.all([this.session("GET", "/admin/api/site"), this.loadMail()]);
 
                     this.site = answer.site;
                     this.pages = answer.pages;
@@ -282,6 +299,10 @@
                         site: { server: { registration: this.site.server.registration }, home, frontend: this.site.frontend },
                         game: this.game
                     });
+                    if (this.mail && JSON.stringify(this.mail) !== this.savedMail) {
+                        await this.session("POST", "/admin/api/mail", this.mail);
+                        await this.loadMail();
+                    }
                     this.saved = true;
                 } catch (e) {
                     this.error = e.message;

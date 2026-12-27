@@ -57,6 +57,7 @@ public final class AuthRoutes {
     public static void register(JavalinConfig config) {
         config.routes.post("/auth/login", AuthRoutes::login);
         config.routes.post("/auth/login/verify", AuthRoutes::loginVerify);
+        config.routes.get("/auth/forgot-password", AuthRoutes::sendsPasswordMails);
         config.routes.post("/auth/forgot-password", AuthRoutes::forgotPassword);
         config.routes.post("/auth/register", AuthRoutes::register);
         config.routes.post("/auth/logout", AuthRoutes::logout);
@@ -320,6 +321,18 @@ public final class AuthRoutes {
             return null;
         }
         return email;
+    }
+
+    /** Whether the server can send the link at all. Without a mail server only staff can hand one out. */
+    private static void sendsPasswordMails(Context ctx) {
+        ctx.header("Cache-Control", "no-store");
+        try {
+            JsonNode answer = App.api.get("/api/v1/users/forgot-password", Map.of());
+            ctx.json(Map.of("available", answer.path("available").asBoolean(true)));
+        } catch (ApiException e) {
+            // Unknown, so the form is shown. It reports what is wrong when it is sent.
+            ctx.json(Map.of("available", true));
+        }
     }
 
     private static void forgotPassword(Context ctx) {
