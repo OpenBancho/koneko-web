@@ -64,8 +64,8 @@ database and no Redis of its own: every piece of data comes from
   id. Adding a feature does not mean maintaining a diff against this repo.
 - **A marketplace in the staff panel.** Developers install, update and remove
   signed plugins and themes there. One plugin jar works for koneko-web,
-  bancho.jar and lazer.jar when all three share `PLUGINS_DIR`. Downloads need
-  `MARKETPLACE_URL`.
+  bancho.jar and lazer.jar when all three share `PLUGINS_DIR`. It works
+  without any setup; only private plugins need an access key.
 - **A staff panel that is gated twice.** The panel routes check staff rights
   before anything is served, and the API checks again on every call. The
   profile-reading endpoints go through a server-side allowlist rather than a

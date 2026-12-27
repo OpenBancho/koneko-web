@@ -20,7 +20,7 @@
                 <span>{{ view.keyError }}</span>
             </div>
             <div class="admin-theme-alert is-warning" v-if="view && !view.available" role="status">
-                <span>Downloads are turned off. Set MARKETPLACE_URL in .env to turn them on.</span>
+                <span>Downloads are turned off. Remove MARKETPLACE_URL=off from .env to turn them on.</span>
             </div>
 
             <div class="market-bar" v-if="view">

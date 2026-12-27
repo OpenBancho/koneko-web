@@ -47,8 +47,9 @@ public final class Env {
     /** How long a logged in browser survives without any request. */
     public static final int SESSION_TIMEOUT_MINUTES = 1440;
 
-    /** OpenBancho's public signing key. */
-    private static final String OPENBANCHO_KEY = "MCowBQYDK2VwAyEA1c6NfxtASzuyL+xagLwaPCdFkoXhmjbzUZ7AIkm4bYE=";
+    /** The marketplace every server uses unless it is told otherwise, and the public key its catalogue is signed with. */
+    private static final String OPENBANCHO_MARKETPLACE = "https://marketplace.openbancho.xyz";
+    private static final String OPENBANCHO_KEY = "MCowBQYDK2VwAyEA1qLexBHc2N3+uk19ZclcU3ftEGH4XTgAujb74XQogl8=";
 
     private final int port;
     private final String domain;
@@ -90,14 +91,15 @@ public final class Env {
     /** The plugins folder. Point bancho.jar and lazer.jar at the same one, so a plugin installed here reaches them. */
     private final String pluginsDir;
 
-    /** Where plugins and themes are downloaded from. Empty turns downloads off. */
+    /** Where plugins and themes are downloaded from. Empty when MARKETPLACE_URL is "off". */
     private final String marketplaceUrl;
 
     /** The Ed25519 key the marketplace signs its catalogue with, base64. Only a marketplace of one's own needs another one. */
     private final String marketplacePublicKey;
 
     private Env(Dotenv dotenv) {
-        this.marketplaceUrl = stringOf(dotenv, "MARKETPLACE_URL", "");
+        String marketplace = stringOf(dotenv, "MARKETPLACE_URL", OPENBANCHO_MARKETPLACE);
+        this.marketplaceUrl = marketplace.equalsIgnoreCase("off") ? "" : marketplace;
         this.marketplacePublicKey = stringOf(dotenv, "MARKETPLACE_PUBLIC_KEY", OPENBANCHO_KEY);
         this.pluginsDir = stringOf(dotenv, "PLUGINS_DIR", "plugins");
         this.port = intOf(dotenv, "PORT", 8300);
