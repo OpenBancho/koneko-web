@@ -1,6 +1,7 @@
 <template id="settings-view">
     <div class="page">
         <site-nav></site-nav>
+        <page-head title="Settings" icon="fas fa-cog"></page-head>
 
         <koneko-slot name="settings.top"></koneko-slot>
         <koneko-slot name="page.top"></koneko-slot>

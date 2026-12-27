@@ -1,6 +1,7 @@
 <template id="players-view">
     <div class="page">
         <site-nav></site-nav>
+        <page-head title="Players" icon="fas fa-users" section="community"></page-head>
 
         <section class="card">
             <h2>Find a player</h2>

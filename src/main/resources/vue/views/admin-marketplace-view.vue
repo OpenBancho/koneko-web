@@ -57,7 +57,10 @@
 
                     <div class="market-body">
                         <h3 class="market-name">{{ entry.name }}</h3>
-                        <p class="muted small" v-if="entry.author">By {{ entry.author }}</p>
+                        <p class="muted small">
+                            {{ entry.kind === "theme" ? "Theme" : "Plugin" }}{{ entry.author ? " by " + entry.author : "" }}
+                            <template v-if="typeof entry.downloads === 'number'">&middot; {{ downloadsOf(entry) }}</template>
+                        </p>
                         <p class="small market-summary" v-if="entry.description">{{ entry.description }}</p>
                     </div>
 
@@ -94,6 +97,7 @@
                         <template v-if="item.installed">Version {{ item.installed }} is installed. </template>
                         <template v-if="item.version && item.version !== item.installed">Version {{ item.version }} is available. </template>
                         <template v-if="!item.version">Not offered by the marketplace right now. </template>
+                        <template v-if="typeof item.downloads === 'number'">{{ downloadsOf(item) }}. </template>
                     </p>
 
                     <p v-if="item.description">{{ item.description }}</p>
@@ -145,7 +149,7 @@
         template: "#admin-marketplace-view",
         data: () => ({
             view: null,
-            tab: "plugins",
+            tab: "all",
             loading: true,
             error: "",
             /** The key of what something is being done to. Everything else waits, so two changes never cross. */
@@ -165,11 +169,16 @@
                 const entry = (kind, item) => Object.assign({}, item,
                     { kind, key: kind + ":" + item.id, name: item.name || item.id, images: item.images || [] });
 
+                const downloads = item => typeof item.downloads === "number" ? item.downloads : -1;
+
+                // The most downloaded first. What has no number comes last.
                 return this.view.plugins.map(plugin => entry("plugin", plugin))
-                    .concat(this.view.themes.map(theme => entry("theme", theme)));
+                    .concat(this.view.themes.map(theme => entry("theme", theme)))
+                    .sort((a, b) => downloads(b) - downloads(a) || a.name.localeCompare(b.name));
             },
             tabs() {
                 return [
+                    { id: "all", label: "All", items: this.items },
                     { id: "plugins", label: "Plugins", items: this.items.filter(item => item.kind === "plugin") },
                     { id: "themes", label: "Themes", items: this.items.filter(item => item.kind === "theme") },
                     { id: "installed", label: "Installed", items: this.items.filter(this.isInstalled) }
@@ -195,6 +204,9 @@
             /** An own theme may have no version, which arrives as "". */
             isInstalled(item) {
                 return item.installed !== null && item.installed !== undefined;
+            },
+            downloadsOf(item) {
+                return item.downloads === 1 ? "1 download" : this.fmtNumber(item.downloads) + " downloads";
             },
             fits(item) {
                 return item.compatible !== false;
@@ -226,7 +238,7 @@
             /** The address can name a tab: the themes page links to #themes. */
             readTab() {
                 const named = window.location.hash.slice(1);
-                if (["plugins", "themes", "installed"].includes(named)) this.tab = named;
+                if (["all", "plugins", "themes", "installed"].includes(named)) this.tab = named;
             },
             show(item) {
                 this.error = "";

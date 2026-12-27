@@ -3,7 +3,7 @@
          rebuilt on every tab change -- the navigation bar, the section column,
          the access request behind them -- now simply keeps existing. -->
     <admin-shell :section="section" v-slot="{ can }">
-        <component :is="view" :can="can" :key="route"></component>
+        <component :is="view" :can="can" :key="visit"></component>
     </admin-shell>
 </template>
 
@@ -21,14 +21,16 @@
      * made the frame flicker and shift on every click.
      *
      * Links are intercepted at the document rather than wired up template by
-     * template, so the sidebar, the tabs and the player rows in the moderation
+     * template, so the sidebar, the tabs and the player rows in the player
      * table all navigate this way without knowing about it. Anything pointing
      * outside /admin is left alone and still loads a real page.
      */
     app.component("admin-panel-view", {
         template: "#admin-panel-view",
         data: () => ({
-            route: window.location.pathname + window.location.search
+            route: window.location.pathname + window.location.search,
+            // Goes up with every move, so clicking the open section starts it again, as a page load would.
+            visit: 0
         }),
         computed: {
             path() {
@@ -39,35 +41,23 @@
             },
             /** Which sidebar entry to light up. */
             section() {
-                const name = this.parts[1] || "overview";
-
-                return ["marketplace", "themes", "daily", "requests", "moderation", "logs", "groups", "server"].indexOf(name) !== -1
-                    ? name
-                    : "overview";
+                return this.owns(this.path) ? this.parts[1] || "overview" : "overview";
             },
             view() {
-                const name = this.parts[1];
+                // /admin/players/{userId} is one account, /admin/players is the list of them.
+                if (this.section === "players" && this.parts.length > 2) return "admin-player-view";
 
-                if (name === "marketplace") return "admin-marketplace-view";
-                if (name === "themes") return "admin-themes-view";
-                if (name === "daily") return "admin-daily-view";
-                if (name === "requests") return "admin-requests-view";
-                if (name === "logs") return "admin-logs-view";
-                if (name === "groups") return "admin-groups-view";
-                if (name === "server") return "admin-server-view";
-
-                if (name === "moderation") {
-                    // /admin/moderation/{userId} is one account, /admin/moderation
-                    // is the list of them.
-                    return this.parts.length > 2
-                        ? "admin-player-view"
-                        : "admin-moderation-view";
-                }
-
-                return "admin-overview-view";
+                return "admin-" + this.section + "-view";
             }
         },
         methods: {
+            /** Plugins add pages below /admin as well. Those are not part of this component and need a page load. */
+            owns(path) {
+                const name = path.split("/")[2] || "overview";
+
+                return ["overview", "site", "settings", "marketplace", "themes", "daily", "content", "requests",
+                    "players", "logs", "groups", "server"].includes(name);
+            },
             /**
              * Moves to a panel address without leaving the page.
              *
@@ -80,11 +70,8 @@
                 this.sync();
             },
             sync() {
-                const route = window.location.pathname + window.location.search;
-
-                if (route === this.route) return;
-
-                this.route = route;
+                this.route = window.location.pathname + window.location.search;
+                this.visit++;
 
                 // A new section starts at its own beginning, which is what a page
                 // load used to do for free.
@@ -109,7 +96,7 @@
 
                 // Only the panel's own pages are handled here. A link out of it
                 // has to leave the panel properly, shell and all.
-                if (href.indexOf("/admin") !== 0) return;
+                if (!/^\/admin([/?#]|$)/.test(href) || !this.owns(link.pathname)) return;
 
                 event.preventDefault();
                 this.go(href);

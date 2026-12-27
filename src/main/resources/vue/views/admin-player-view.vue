@@ -1,12 +1,13 @@
 <template id="admin-player-view">
     <div class="admin-page">
+        <a class="admin-back" href="/admin/players"><i class="fas fa-chevron-left" aria-hidden="true"></i> Players</a>
+
         <div class="skeleton-rows" v-if="loading">
             <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
         </div>
 
         <section class="card" v-else-if="error">
             <p class="muted">{{ error }}</p>
-            <a class="button button-ghost button-small" href="/admin/moderation">Back to the list</a>
         </section>
 
         <template v-else>
@@ -17,98 +18,60 @@
                 <button class="button button-small button-ghost" @click="notice = ''">Dismiss</button>
             </section>
 
-            <section class="card admin-profile">
-                <img class="admin-profile-avatar" :src="avatar" :alt="player.name">
+            <section class="card player-sheet">
+                <div class="player-sheet-head">
+                    <img class="admin-profile-avatar" :src="avatar" alt="">
 
-                <div class="admin-profile-text">
-                    <h2>
-                        <span class="admin-dot" :class="player.online ? 'is-online' : ''"></span>
-                        {{ player.name }}
-                    </h2>
+                    <div class="admin-profile-text">
+                        <h1>
+                            <span :class="flagClass(player.country)" v-if="flagClass(player.country)"
+                                :title="countryName(player.country)"></span>
+                            {{ player.name }}
+                        </h1>
 
-                    <p class="muted small">
-                        <span :class="flagClass(player.country)"></span>
-                        #{{ player.id }} &middot; {{ email }} &middot;
-                        joined {{ fmtDate(player.creation_time * 1000) }} &middot;
-                        last seen {{ fmtRelative(player.latest_activity * 1000) }}
-                    </p>
+                        <p class="muted small player-sheet-seen">
+                            <span class="admin-dot" :class="{ 'is-online': player.online }"></span>
+                            {{ player.online ? "Online now" : "Last seen " + fmtRelative(player.latest_activity) }}
+                        </p>
 
-                    <p class="admin-badges">
-                        <span class="admin-badge is-bad" v-if="player.restricted">restricted</span>
-                        <span class="admin-badge is-warn" v-if="player.silenced">
-                            silenced until {{ fmtDate(player.silence_end * 1000) }}
-                        </span>
-                        <span class="admin-badge is-good" v-if="player.supporter">
-                            supporter until {{ fmtDate(player.donor_end * 1000) }}
-                        </span>
-                        <span class="admin-badge" v-for="role in player.roles" :key="role">{{ role }}</span>
+                        <p class="admin-badges">
+                            <span class="admin-badge is-bad" v-if="player.restricted">Restricted</span>
+                            <span class="admin-badge is-warn" v-if="player.silenced">Silenced</span>
+                            <span class="admin-badge is-good" v-if="player.supporter">Supporter</span>
+                            <span class="admin-badge" v-for="role in roles" :key="role">{{ role }}</span>
+                            <span class="group-badge" v-for="group in groups" :key="group.id"
+                                :style="groupStyle(group)" :title="group.name">
+                                <span v-if="group.icon">{{ group.icon }}</span>
+                                <span>{{ group.name }}</span>
+                            </span>
+                        </p>
+                    </div>
 
-                        <!-- The groups the account carries, in their own colours. -->
-                        <span class="group-badge" v-for="group in groups" :key="group.id"
-                            :style="groupStyle(group)" :title="group.name">
-                            <span v-if="group.icon">{{ group.icon }}</span>
-                            <span>{{ group.name }}</span>
-                        </span>
-                    </p>
-
-                    <p>
-                        <a class="button button-ghost button-small" :href="'/u/' + player.id">
-                            Public profile
-                        </a>
-                        <a class="button button-ghost button-small" href="/admin/moderation">
-                            Back to the list
-                        </a>
-                    </p>
+                    <a class="button button-ghost button-small" :href="'/u/' + player.id">Public profile</a>
                 </div>
+
+                <!-- Why the account is in this state, before anybody changes it. -->
+                <p class="form-note is-warning" v-for="state in states" :key="state.id">
+                    <strong>{{ state.title }}</strong> {{ state.text }}
+                </p>
+
+                <dl class="service-facts">
+                    <div v-for="fact in facts" :key="fact.label">
+                        <dt>{{ fact.label }}</dt>
+                        <dd><a v-if="fact.href" :href="fact.href">{{ fact.value }}</a><template v-else>{{ fact.value }}</template></dd>
+                    </div>
+                </dl>
             </section>
 
-            <section class="card">
+            <section class="card" v-if="actionGroups.length || resetLink">
                 <h3>Actions</h3>
 
-                <div class="admin-action-row">
-                    <template v-if="can('restrict')">
-                        <button class="button button-small button-ghost" v-if="player.restricted"
-                            @click="act('unrestrict')">Unrestrict</button>
-                        <button class="button button-small" v-else @click="act('restrict')">Restrict</button>
-                    </template>
-
-                    <template v-if="can('silence')">
-                        <button class="button button-small button-ghost" v-if="player.silenced"
-                            @click="act('unsilence')">Unsilence</button>
-                        <button class="button button-small" v-else @click="act('silence')">Silence</button>
-                    </template>
-
-                    <button class="button button-small" v-if="can('note')" @click="act('note')">
-                        Add note
-                    </button>
-
-                    <button class="button button-small" v-if="can('supporter')" @click="act('donator')">
-                        Give supporter
-                    </button>
-
-                    <button class="button button-small" v-if="can('country')" @click="act('country')">
-                        Change country
-                    </button>
-
-                    <button class="button button-small" v-if="can('rename')" @click="act('name')">
-                        Rename
-                    </button>
-
-                    <button class="button button-small" v-if="can('password-reset')"
-                        @click="act('password-reset')">Reset password</button>
-
-                    <button class="button button-small" v-if="can('privileges')"
-                        @click="act('privileges-add')">Add privilege</button>
-
-                    <button class="button button-small" v-if="can('privileges')"
-                        @click="act('privileges-remove')">Remove privilege</button>
-
-                    <button class="button button-small" v-if="can('groups')" @click="act('groups')">
-                        Groups
-                    </button>
-
-                    <button class="button button-small button-danger" v-if="can('wipe')"
-                        @click="act('wipe')">Wipe</button>
+                <div class="player-actions" v-for="group in actionGroups" :key="group.label">
+                    <span class="muted small">{{ group.label }}</span>
+                    <div class="admin-action-row">
+                        <button class="button button-small" type="button" v-for="entry in group.actions" :key="entry.id"
+                            :class="entry.danger ? 'button-danger' : 'button-ghost'" @click="act(entry.id)">{{ entry.label }}</button>
+                    </div>
                 </div>
 
                 <!-- Shown once, here, right after the link is minted: it is not stored
@@ -137,64 +100,53 @@
                 </div>
             </section>
 
-            <koneko-slot name="admin.player"
+            <koneko-slot name="admin.player" :key="'slot' + version"
                 :context="{ userId: userId, player: player, can: can, reload: reload }"></koneko-slot>
 
-            <!-- Play history sits above the action log on purpose: how much someone
-                 has actually played is the context that decides whether a
-                 restriction is proportionate. -->
-            <section class="card" v-if="stats.length">
-                <h3>Play history</h3>
-
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Mode</th>
-                            <th>PP</th>
-                            <th>Accuracy</th>
-                            <th>Plays</th>
-                            <th>Playtime</th>
-                            <th>Ranked score</th>
-                            <th>Max combo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="row in stats" :key="row.mode">
-                            <td>{{ modeName(row.mode) }}</td>
-                            <td>{{ fmtNumber(Math.round(row.pp)) }}</td>
-                            <td>{{ fmtAccuracy(row.accuracy / 100) }}</td>
-                            <td>{{ fmtNumber(row.plays) }}</td>
-                            <td>{{ fmtPlaytime(row.playtime) }}</td>
-                            <td>{{ fmtNumber(row.ranked_score) }}</td>
-                            <td>{{ fmtNumber(row.max_combo) }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <section class="card">
+                <h3>History</h3>
+                <admin-log-list :user-id="userId" :key="'log' + version"></admin-log-list>
             </section>
 
             <section class="card">
-                <h3>Staff history</h3>
-                <p class="muted small">{{ fmtNumber(logCount) }} recorded</p>
+                <h3>Play history</h3>
 
-                <p class="muted" v-if="!logs.length">
-                    Nothing has been done to this account yet.
-                </p>
+                <p class="muted" v-if="!stats.length">This player has not played yet.</p>
 
-                <ul class="admin-log-list" v-else>
-                    <li class="admin-log" v-for="entry in logs" :key="entry.id">
-                        <span class="admin-badge" :class="actionClass(entry.action)">
-                            {{ entry.action }}
-                        </span>
+                <div class="admin-table-wrap" v-else>
+                    <table class="table player-stats">
+                        <thead>
+                            <tr>
+                                <th>Mode</th>
+                                <th class="numeric">PP</th>
+                                <th class="numeric">Accuracy</th>
+                                <th class="numeric">Plays</th>
+                                <th class="numeric">Ranked score</th>
+                                <th class="numeric">Max combo</th>
+                                <th>Playtime</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="row in stats" :key="row.mode">
+                                <td>{{ modeName(row.mode) }}</td>
+                                <td class="numeric">{{ fmtNumber(Math.round(row.pp)) }}</td>
+                                <td class="numeric">{{ fmtAccuracy(row.accuracy / 100) }}</td>
+                                <td class="numeric">{{ fmtNumber(row.plays) }}</td>
+                                <td class="numeric" :title="fmtNumber(row.ranked_score)">{{ fmtShort(row.ranked_score) }}</td>
+                                <td class="numeric">{{ fmtNumber(row.max_combo) }}</td>
+                                <td>{{ fmtPlaytime(row.playtime) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-                        <span class="admin-log-text">
-                            <span class="admin-log-message" v-if="entry.message">{{ entry.message }}</span>
-                            <span class="admin-log-message muted" v-else>No reason was given.</span>
-
-                            <span class="admin-log-meta muted">
-                                by {{ entry.from_name }} &middot;
-                                {{ fmtRelative(entry.time) }} ({{ fmtDate(entry.time) }})
-                            </span>
-                        </span>
+            <section class="card" v-if="logins.length">
+                <h3>Latest logins with osu!(stable)</h3>
+                <ul class="plain-list">
+                    <li v-for="(login, index) in logins" :key="index">
+                        <span>{{ fmtDateTime(login.time) }}</span>
+                        <span class="muted small">Version {{ login.version }}, {{ login.stream }}</span>
                     </li>
                 </ul>
             </section>
@@ -213,15 +165,7 @@
 </template>
 
 <script>
-    /**
-     * One account, as staff need to see it: who they are, what has been done to
-     * them and by whom, how much they have played, and the buttons to act.
-     *
-     * The history is the reason this page exists. bancho.jar could already
-     * restrict and wipe accounts, but only ever wrote those decisions to the
-     * application log, so the question "what happened to this player, and why"
-     * had no answer that a moderator could reach.
-     */
+    /** One account, as staff need to see it: who they are, what has been done to them and why, and the actions. */
     app.component("admin-player-view", {
         template: "#admin-player-view",
         props: {
@@ -240,8 +184,12 @@
             player: {},
             email: "",
             logs: [],
-            logCount: 0,
             stats: [],
+            clan: null,
+            logins: [],
+            twoFactor: false,
+            // Goes up with every load, so the parts that load for themselves start again and a new picture shows.
+            version: 0,
             // The account's current groups, and every group that exists. The
             // second list is only fetched when the caller may change membership.
             groups: [],
@@ -259,18 +207,71 @@
         }),
         computed: {
             avatar() {
-                return "https://a." + this.$koneko.domain + "/" + this.userId;
+                return this.avatarOf(this.userId) + "?" + this.version;
+            },
+            roles() {
+                return (this.player.roles || []).filter(role => role !== "supporter").map(role => role.replace(/_/g, " "));
+            },
+            facts() {
+                const player = this.player;
+
+                return [
+                    { label: "Player number", value: player.id },
+                    { label: "Email", value: this.email },
+                    { label: "Country", value: this.countryName(player.country) || "Unknown" },
+                    { label: "Joined", value: this.fmtDate(player.creation_time) },
+                    { label: "Clan", value: this.clan ? "[" + this.clan.tag + "] " + this.clan.name : "None",
+                        href: this.clan ? "/clans/" + this.clan.id : "" },
+                    { label: "Authenticator app", value: this.twoFactor ? "On" : "Off" },
+                    { label: "Supporter until", value: player.supporter ? this.fmtDate(player.donor_end) : "Not a supporter" }
+                ];
+            },
+            states() {
+                const states = [];
+                const because = action => {
+                    const entry = this.logs.find(log => log.action === action);
+
+                    return entry ? "By " + entry.from_name + ", " + this.fmtDateTime(entry.time) + ". " + (entry.message || "No reason was given.")
+                        : "Nothing about it is in the history.";
+                };
+
+                if (this.player.restricted) states.push({ id: "restrict", title: "Restricted.", text: because("restrict") });
+
+                if (this.player.silenced) {
+                    states.push({ id: "silence", title: "Silenced until " + this.fmtDateTime(this.player.silence_end) + ".",
+                        text: because("silence") });
+                }
+
+                return states;
+            },
+            actionGroups() {
+                const player = this.player;
+
+                return [
+                    { label: "Moderation", actions: [
+                        { id: "note", label: "Add note" },
+                        player.silenced ? { id: "unsilence", needs: "silence", label: "Unsilence" } : { id: "silence", label: "Silence" },
+                        player.restricted ? { id: "unrestrict", needs: "restrict", label: "Unrestrict" }
+                            : { id: "restrict", label: "Restrict", danger: true },
+                        { id: "profile-clear", label: "Clean profile" }
+                    ] },
+                    { label: "Account", actions: [
+                        { id: "name", needs: "rename", label: "Rename" },
+                        { id: "country", label: "Change country" },
+                        { id: "password-reset", label: "Password link" }
+                    ] },
+                    { label: "Rights", actions: [
+                        { id: "donator", needs: "supporter", label: "Give supporter" },
+                        { id: "groups", label: "Groups" },
+                        { id: "privileges-add", needs: "privileges", label: "Add privilege" },
+                        { id: "privileges-remove", needs: "privileges", label: "Remove privilege" }
+                    ] },
+                    { label: "Cannot be undone", actions: [{ id: "wipe", label: "Wipe scores", danger: true }] }
+                ].map(group => ({ label: group.label, actions: group.actions.filter(entry => this.can(entry.needs || entry.id)) }))
+                    .filter(group => group.actions.length);
             }
         },
         methods: {
-            actionClass(action) {
-                if (["restrict", "wipe"].indexOf(action) !== -1) return "is-bad";
-                if (action === "vouch" || action === "vouch_revoke") return "is-good";
-                if (["silence", "privileges", "name"].indexOf(action) !== -1) return "is-warn";
-                if (["unrestrict", "unsilence", "supporter"].indexOf(action) !== -1) return "is-good";
-
-                return "";
-            },
             async load() {
                 try {
                     const answer = await this.session("GET",
@@ -279,8 +280,11 @@
                     this.player = (answer && answer.player) || {};
                     this.email = (answer && answer.email) || "unknown";
                     this.logs = (answer && answer.logs) || [];
-                    this.logCount = (answer && answer.log_count) || 0;
                     this.stats = (answer && answer.stats) || [];
+                    this.clan = (answer && answer.clan) || null;
+                    this.logins = (answer && answer.logins) || [];
+                    this.twoFactor = !!(answer && answer.two_factor);
+                    this.version++;
                     this.groups = (answer && answer.groups) || [];
                     this.error = "";
 
@@ -304,7 +308,6 @@
                 }
             },
             reload() {
-                this.loading = true;
                 return this.load();
             },
             act(action) {
@@ -314,9 +317,8 @@
             modeOptions() {
                 const options = [{ value: -1, label: "Every mode" }];
 
-                for (let mode = 0; mode <= 8; mode += 1) {
-                    options.push({ value: mode, label: this.modeName(mode) });
-                }
+                // There is no mode 7: relax does not exist for mania.
+                [0, 1, 2, 3, 4, 5, 6, 8].forEach(mode => options.push({ value: mode, label: this.modeName(mode) }));
 
                 return options;
             },
@@ -489,6 +491,31 @@
                             })),
                             value: this.groups.map(group => group.id)
                         }]
+                    };
+                }
+
+                if (action === "profile-clear") {
+                    return {
+                        title: "Clean the profile of " + who,
+                        text: "Takes down what breaks the rules. Uploaded pictures are deleted and cannot be brought back.",
+                        confirm: "Remove",
+                        danger: true,
+                        fields: [
+                            {
+                                key: "parts",
+                                label: "Remove",
+                                type: "checks",
+                                required: true,
+                                options: [
+                                    { value: "avatar", label: "Profile picture" },
+                                    { value: "banner", label: "Banner" },
+                                    { value: "background", label: "Page background" },
+                                    { value: "badge", label: "Custom badge" },
+                                    { value: "about", label: "Text about themselves" }
+                                ]
+                            },
+                            reason(true)
+                        ]
                     };
                 }
 

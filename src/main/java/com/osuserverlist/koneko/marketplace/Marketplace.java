@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.jar.JarInputStream;
@@ -101,7 +102,11 @@ public final class Marketplace {
     }
 
     /** What both catalogues said. The errors are for the page; what could be read stays usable next to them. */
-    private record Offers(Map<String, Offer> plugins, Map<String, ThemeOffer> themes, String error, String keyError) {
+    private record Offers(Map<String, Offer> plugins, Map<String, ThemeOffer> themes, Downloads downloads, String error, String keyError) {
+    }
+
+    /** How often everything was downloaded, by id. Only a hint for sorting: this file is not signed. */
+    private record Downloads(Map<String, Long> plugins, Map<String, Long> themes) {
     }
 
     private record Installed(String id, String version, Path jar) {
@@ -213,6 +218,8 @@ public final class Marketplace {
                 plugin.put("images", addresses(entry.images()));
                 plugin.put("free", entry.free());
                 plugin.put("compatible", entry.api() <= PluginFolder.API);
+                // Closed plugins are not counted.
+                plugin.put("downloads", offer.base() == base ? count(offers.downloads(), Downloads::plugins, id) : null);
                 plugin.put("source", entry.source() == null ? null : offer.base().resolve(entry.source()).toString());
             }
             plugins.add(plugin);
@@ -234,6 +241,7 @@ public final class Marketplace {
                 summary.put(key, theme.get(key));
             }
             summary.put("version", offer == null ? null : theme.get("version"));
+            summary.put("downloads", offer == null ? null : count(offers.downloads(), Downloads::themes, id));
             summary.put("installed", local == null ? null : String.valueOf(local.getOrDefault("version", "")));
             summary.put("images", offer != null ? addresses(offer.images())
                     : installedThemes.image(id) == null ? List.of() : List.of("/admin/api/themes/image/" + id));
@@ -248,6 +256,11 @@ public final class Marketplace {
         view.put("plugins", plugins);
         view.put("themes", themes);
         return view;
+    }
+
+    /** @return null when the marketplace has no numbers */
+    private static Long count(Downloads downloads, Function<Downloads, Map<String, Long>> kind, String id) {
+        return downloads == null ? null : kind.apply(downloads).getOrDefault(id, 0L);
     }
 
     /** Pictures go through this website: the address of a closed plugin's picture contains the access key. */
@@ -376,6 +389,12 @@ public final class Marketplace {
         if (offer == null) {
             throw new IllegalArgumentException("The marketplace does not have this theme.");
         }
+        try {
+            // The content is already here. This request is what the marketplace counts.
+            fetcher.get(base.resolve("themes/" + id + ".json"), MAX_THEMES_BYTES);
+        } catch (IOException e) {
+            logger.debug("The download of theme <{}> was not counted", id);
+        }
         if (offer.images().isEmpty()) {
             return new ThemeDownload(offer.theme(), null, null);
         }
@@ -465,6 +484,7 @@ public final class Marketplace {
 
         Map<String, Offer> plugins = new TreeMap<>();
         Map<String, ThemeOffer> themes = new TreeMap<>();
+        Downloads downloads = null;
         String error = null;
         String keyError = null;
 
@@ -488,6 +508,9 @@ public final class Marketplace {
             } catch (IOException e) {
                 error = problem("The marketplace cannot be reached right now.", e);
             }
+            if (error == null) {
+                downloads = downloads();
+            }
 
             String key = accessKey();
             // An edited settings file must not turn into some other address.
@@ -503,9 +526,26 @@ public final class Marketplace {
             }
         }
 
-        cached = new Offers(plugins, themes, error, keyError);
+        cached = new Offers(plugins, themes, downloads, error, keyError);
         cachedAt = System.nanoTime();
         return cached;
+    }
+
+    /** @return null when there are none, which must not get in the way of anything */
+    private Downloads downloads() {
+        try {
+            JsonNode json = MAPPER.readTree(fetcher.get(base.resolve("downloads.json"), MAX_INDEX_BYTES));
+            return new Downloads(counts(json.path("plugins")), counts(json.path("themes")));
+        } catch (IOException e) {
+            logger.debug("The marketplace has no download numbers ({})", e.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    private static Map<String, Long> counts(JsonNode json) {
+        Map<String, Long> counts = new TreeMap<>();
+        json.properties().forEach(entry -> counts.put(entry.getKey(), Math.max(0, entry.getValue().asLong())));
+        return counts;
     }
 
     /** The messages of the network layer are not written for people, and may contain the address with the key. */

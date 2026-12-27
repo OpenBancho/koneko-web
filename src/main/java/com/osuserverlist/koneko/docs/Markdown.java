@@ -13,8 +13,8 @@ import java.util.regex.Pattern;
  * are written by us, not by visitors, so the renderer only has to understand
  * the handful of constructs those pages use - headings (with the
  * {@code {id=anchor}} suffix the osu! wiki uses), paragraphs, bullet lists,
- * block quotes, fenced code, tables, rules, and inline bold, italic, code and
- * links.
+ * block quotes, fenced code, tables, rules, and inline bold, italic, code,
+ * links and pictures.
  *
  * <p>Everything that is not markup is HTML escaped first, so a document can
  * never inject markup into the page by accident.
@@ -29,6 +29,7 @@ public final class Markdown {
     private static final Pattern TABLE_DIVIDER = Pattern.compile("^\\|?[\\s:|-]+\\|[\\s:|-]*$");
 
     private static final Pattern CODE = Pattern.compile("`([^`]+)`");
+    private static final Pattern IMAGE = Pattern.compile("!\\[([^]]*)]\\(((?:https://|/)[^)\\s]+)\\)");
     private static final Pattern LINK = Pattern.compile("\\[([^]]+)]\\(([^)\\s]+)\\)");
     private static final Pattern BOLD = Pattern.compile("\\*\\*([^*]+)\\*\\*");
     private static final Pattern ITALIC = Pattern.compile("(?<![*\\w])\\*([^*]+)\\*(?![*\\w])");
@@ -276,6 +277,9 @@ public final class Markdown {
 
         html = CODE.matcher(html).replaceAll(match -> "<code>"
                 + Matcher.quoteReplacement(match.group(1)) + "</code>");
+
+        html = IMAGE.matcher(html).replaceAll(match -> Matcher.quoteReplacement("<img src=\"" + match.group(2)
+                + "\" alt=\"" + match.group(1) + "\" loading=\"lazy\" referrerpolicy=\"no-referrer\">"));
 
         html = LINK.matcher(html).replaceAll(match -> {
             String label = match.group(1);

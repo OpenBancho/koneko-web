@@ -1,209 +1,164 @@
 <template id="admin-server-view">
     <div class="admin-page">
-        <section class="card">
-            <h2>Server load</h2>
+        <header class="admin-head">
+            <h1>Server</h1>
+            <p class="muted">{{ summary }}</p>
+            <button class="button button-ghost button-small" type="button" :disabled="loading" @click="load">
+                <i class="fas fa-sync-alt" aria-hidden="true"></i> Refresh</button>
+        </header>
 
-            <p class="muted small" v-if="stats.sampled_at">
-                Sampled {{ fmtRelative(stats.sampled_at) }}
-                <span v-if="auto">&middot; refreshing every 5 seconds</span>
-            </p>
-
-            <div class="admin-action-row">
-                <button class="button button-small" :disabled="loading" @click="load">Refresh</button>
-
-                <label class="admin-check">
-                    <input type="checkbox" v-model="auto">
-                    <span>Keep refreshing</span>
-                </label>
-            </div>
-        </section>
-
-        <div class="skeleton-rows" v-if="loading && !stats.sampled_at">
-            <div class="skeleton skeleton-row" v-for="n in 4" :key="n"></div>
-        </div>
-
-        <section class="card" v-else-if="error">
-            <p class="muted">{{ error }}</p>
+        <section class="card" v-if="!services">
+            <load-state :loading="loading" :failed="error" :rows="6" @retry="load"></load-state>
         </section>
 
         <template v-else>
-            <section class="admin-stat-grid">
-                <div class="card admin-stat">
-                    <span class="admin-stat-label">Players online</span>
-                    <span class="admin-stat-value">{{ fmtNumber(stats.online_players) }}</span>
-                </div>
+            <p class="form-note is-warning" v-if="error" role="alert">{{ error }}</p>
 
-                <div class="card admin-stat">
-                    <span class="admin-stat-label">Multiplayer matches</span>
-                    <span class="admin-stat-value">{{ fmtNumber(stats.multiplayer_matches) }}</span>
-                </div>
+            <div class="service-list">
+                <article class="card service" v-for="service in cards" :key="service.id">
+                    <header class="service-head">
+                        <span class="service-icon" aria-hidden="true"><i :class="service.icon"></i></span>
+                        <div class="service-name">
+                            <h2>{{ service.name }}</h2>
+                            <p class="muted small">{{ service.role }}</p>
+                        </div>
+                        <span class="service-state" :class="'is-' + service.state">{{ service.stateLabel }}</span>
+                    </header>
 
-                <div class="card admin-stat">
-                    <span class="admin-stat-label">Chat channels</span>
-                    <span class="admin-stat-value">{{ fmtNumber(stats.chat_channels) }}</span>
-                </div>
+                    <p class="muted" v-if="service.problem">{{ service.problem }}</p>
 
-                <div class="card admin-stat">
-                    <span class="admin-stat-label">Uptime</span>
-                    <span class="admin-stat-value">{{ uptime }}</span>
-                </div>
-            </section>
+                    <template v-if="service.stats.uptime_ms">
+                        <div class="service-meters">
+                            <div v-for="meter in service.meters" :key="meter.label">
+                                <div class="service-meter-text">
+                                    <span>{{ meter.label }}</span>
+                                    <span>{{ meter.text }}</span>
+                                </div>
+                                <div class="admin-meter" role="meter" :aria-label="service.name + ': ' + meter.label"
+                                    aria-valuemin="0" aria-valuemax="100" :aria-valuenow="meter.percent">
+                                    <div class="admin-meter-fill" :class="{ 'is-hot': meter.percent > 85 }"
+                                        :style="{ width: meter.percent + '%' }"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
 
-            <section class="card">
-                <h3>Memory</h3>
+                    <dl class="service-facts" v-if="service.facts.length">
+                        <div v-for="fact in service.facts" :key="fact.label">
+                            <dt>{{ fact.label }}</dt>
+                            <dd>{{ fact.value }}</dd>
+                        </div>
+                    </dl>
+                </article>
+            </div>
 
-                <!-- Committed rather than max is the useful denominator: the heap
-                     the process actually holds is what the machine is paying for. -->
-                <div class="admin-meter">
-                    <div class="admin-meter-fill" :style="{ width: heapPercent + '%' }"
-                        :class="heapPercent > 85 ? 'is-hot' : ''"></div>
-                </div>
-
-                <p class="muted small">
-                    Heap {{ mb(stats.heap_used) }} of {{ mb(stats.heap_committed) }} committed
-                    <span v-if="stats.heap_max > 0">, {{ mb(stats.heap_max) }} maximum</span>
-                    ({{ heapPercent }}%)
-                </p>
-
-                <table class="table">
-                    <tbody>
-                        <tr><td>Heap used</td><td>{{ mb(stats.heap_used) }}</td></tr>
-                        <tr><td>Heap committed</td><td>{{ mb(stats.heap_committed) }}</td></tr>
-                        <tr v-if="stats.heap_max > 0"><td>Heap maximum</td><td>{{ mb(stats.heap_max) }}</td></tr>
-                        <tr><td>Off heap</td><td>{{ mb(stats.non_heap_used) }}</td></tr>
-                        <tr><td>Runtime free</td><td>{{ mb(stats.memory_free) }}</td></tr>
-                        <tr><td>Runtime total</td><td>{{ mb(stats.memory_total) }}</td></tr>
-                    </tbody>
-                </table>
-            </section>
-
-            <section class="card">
-                <h3>Processor and threads</h3>
-
-                <table class="table">
-                    <tbody>
-                        <tr><td>Cores</td><td>{{ stats.cpu_cores }}</td></tr>
-
-                        <!-- These three are unavailable on some JVMs, which report a
-                             negative number rather than failing. Showing "-1%" would
-                             be worse than showing nothing. -->
-                        <tr v-if="stats.cpu_process >= 0">
-                            <td>This process</td>
-                            <td>{{ fmtDecimal(stats.cpu_process * 100, 1) }}%</td>
-                        </tr>
-                        <tr v-if="stats.cpu_system >= 0">
-                            <td>Whole machine</td>
-                            <td>{{ fmtDecimal(stats.cpu_system * 100, 1) }}%</td>
-                        </tr>
-                        <tr v-if="stats.load_average >= 0">
-                            <td>Load average</td>
-                            <td>{{ fmtDecimal(stats.load_average, 2) }}</td>
-                        </tr>
-
-                        <tr><td>Threads</td><td>{{ fmtNumber(stats.threads) }}</td></tr>
-                        <tr><td>Threads at peak</td><td>{{ fmtNumber(stats.threads_peak) }}</td></tr>
-                        <tr><td>Collections</td><td>{{ fmtNumber(stats.gc_count) }}</td></tr>
-                        <tr><td>Time collecting</td><td>{{ fmtNumber(stats.gc_time_ms) }} ms</td></tr>
-                    </tbody>
-                </table>
-            </section>
-
-            <section class="card">
-                <h3>Accounts and build</h3>
-
-                <table class="table">
-                    <tbody>
-                        <tr><td>Registered</td><td>{{ fmtNumber(stats.registered_players) }}</td></tr>
-                        <tr><td>Restricted</td><td>{{ fmtNumber(stats.restricted_players) }}</td></tr>
-                        <tr><td>Silenced</td><td>{{ fmtNumber(stats.silenced_players) }}</td></tr>
-                        <tr><td>bancho.jar</td><td>{{ stats.version }}</td></tr>
-                        <tr><td>Java</td><td>{{ stats.java_version }}</td></tr>
-                        <tr><td>Host</td><td>{{ stats.os }}</td></tr>
-                    </tbody>
-                </table>
+            <section class="card" v-if="services.bancho.registered_players !== undefined">
+                <h2>Accounts and machine</h2>
+                <dl class="service-facts">
+                    <div v-for="fact in machine" :key="fact.label">
+                        <dt>{{ fact.label }}</dt>
+                        <dd>{{ fact.value }}</dd>
+                    </div>
+                </dl>
             </section>
         </template>
     </div>
 </template>
 
 <script>
-    /**
-     * What the machine is doing right now.
-     *
-     * The numbers come from the JVM's own management beans, so this page costs
-     * almost nothing to open and needs no metrics stack behind it. It is not a
-     * replacement for one: there is no history here, only the present moment,
-     * which is what you want when someone says the server feels slow.
-     */
+    /** The three servers right now. There is no history here: it answers "is something down or slow?". */
     app.component("admin-server-view", {
         template: "#admin-server-view",
-        props: {
-            /**
-             * Handed down by admin-panel-view, which owns the shell now.
-             *
-             * The default refuses everything: a section rendered without it shows
-             * no action buttons at all, which is the safe way to be wrong.
-             */
-            can: { type: Function, default: () => () => false }
-        },
-        data: () => ({
-            loading: true,
-            error: "",
-            stats: {},
-            auto: false,
-            timer: null
-        }),
+        data: () => ({ loading: true, error: "", services: null, timer: null }),
         computed: {
-            heapPercent() {
-                const total = Number(this.stats.heap_committed) || 0;
-                if (!total) return 0;
+            cards() {
+                const { bancho, lazer, website } = this.services;
 
-                return Math.round((Number(this.stats.heap_used) || 0) / total * 100);
+                return [
+                    this.card("bancho", "bancho.jar", "osu!(stable), chat and the API", "fas fa-satellite-dish", bancho, [
+                        ["Players online", bancho.online_players], ["Multiplayer matches", bancho.multiplayer_matches],
+                        ["Chat channels", bancho.chat_channels]
+                    ]),
+                    this.card("lazer", "lazer.jar", "osu!(lazer)", "fas fa-bolt", lazer, [
+                        ["Players online", lazer.lazer_players], ["Open rooms", lazer.rooms],
+                        ["Clients", { strict: "Anticheat only", nonstrict: "Every client" }[lazer.client_mode]]
+                    ]),
+                    this.card("website", "koneko-web", "This website", "fas fa-globe", website, [
+                        ["Signed-in sessions", website.sessions]
+                    ])
+                ];
             },
-            uptime() {
-                const seconds = Math.floor((Number(this.stats.uptime_ms) || 0) / 1000);
+            summary() {
+                if (!this.services) return "bancho.jar, lazer.jar and the website.";
 
-                const days = Math.floor(seconds / 86400);
-                const hours = Math.floor((seconds % 86400) / 3600);
-                const minutes = Math.floor((seconds % 3600) / 60);
+                const used = this.cards.filter(card => card.state !== "off");
+                const running = used.filter(card => card.state === "running").length;
 
-                if (days) return days + "d " + hours + "h";
-                if (hours) return hours + "h " + minutes + "m";
+                return running === used.length ? "Everything is running." : running + " of " + used.length + " servers are running.";
+            },
+            machine() {
+                const stats = this.services.bancho;
 
-                return minutes + "m";
-            }
-        },
-        watch: {
-            auto(on) {
-                this.stop();
-
-                if (on) this.timer = window.setInterval(this.load, 5000);
+                return this.facts([
+                    ["Registered", stats.registered_players], ["Restricted", stats.restricted_players],
+                    ["Silenced", stats.silenced_players], ["Processor cores", stats.cpu_cores],
+                    ["Processor use of the machine", stats.cpu_system >= 0 ? this.percent(stats.cpu_system) + "%" : undefined],
+                    ["System", stats.os]
+                ]);
             }
         },
         methods: {
-            mb(bytes) {
-                const value = Number(bytes) || 0;
+            card(id, name, role, icon, stats, own) {
+                const labels = { running: "Running", down: "Not reachable", refused: "Refused", off: "Not linked" };
+                const problems = {
+                    down: "It did not answer. Check that it is started and that the address in the .env of the website is right.",
+                    refused: id === "lazer" ? "It runs, but does not accept the website's key. LAZER_API_KEY here and STAFF_API_KEYS of lazer.jar must match."
+                        : "It runs, but refused to show its numbers. An older version may be installed.",
+                    off: "Set LAZER_API_URL and LAZER_API_KEY in the .env of the website to link it."
+                };
+                const meters = [{ label: "Memory", percent: this.percent(stats.heap_used / stats.heap_max),
+                    text: this.mb(stats.heap_used) + " of " + this.mb(stats.heap_max) }];
 
-                if (value >= 1073741824) return this.fmtDecimal(value / 1073741824, 2) + " GiB";
-
-                return this.fmtDecimal(value / 1048576, 1) + " MiB";
-            },
-            stop() {
-                if (this.timer) {
-                    window.clearInterval(this.timer);
-                    this.timer = null;
+                if (stats.cpu_process >= 0) {
+                    const percent = this.percent(stats.cpu_process);
+                    meters.push({ label: "Processor", percent, text: percent + "%" });
                 }
+
+                return { id, name, role, icon, stats, meters, state: stats.state, stateLabel: labels[stats.state],
+                    problem: problems[stats.state] || (stats.uptime_ms ? "" : "Set LAZER_API_KEY to see its numbers."),
+                    facts: stats.state !== "running" ? [] : this.facts(own.concat([
+                        ["Uptime", stats.uptime_ms && this.duration(stats.uptime_ms)],
+                        ["Answered in", stats.answered_ms !== undefined ? this.fmtNumber(stats.answered_ms) + " ms" : undefined],
+                        ["Threads", stats.threads], ["Version", stats.version], ["Java", stats.java_version]
+                    ])) };
+            },
+            /** Leaves out what a server did not say. */
+            facts(rows) {
+                return rows.filter(([, value]) => value !== undefined && value !== null && value !== "")
+                    .map(([label, value]) => ({ label, value: typeof value === "number" ? this.fmtNumber(value) : value }));
+            },
+            percent(share) {
+                return Math.min(100, Math.round((share || 0) * 100));
+            },
+            mb(bytes) {
+                return bytes >= 1073741824 ? this.fmtDecimal(bytes / 1073741824, 1) + " GB" : Math.round((bytes || 0) / 1048576) + " MB";
+            },
+            duration(ms) {
+                const minutes = Math.floor(ms / 60000);
+                const hours = Math.floor(minutes / 60);
+
+                if (hours >= 24) return Math.floor(hours / 24) + " d " + hours % 24 + " h";
+
+                return hours ? hours + " h " + minutes % 60 + " min" : minutes + " min";
             },
             async load() {
+                this.loading = true;
+
                 try {
-                    this.stats = await this.session("GET", "/admin/api/system") || {};
+                    this.services = await this.session("GET", "/admin/api/services");
                     this.error = "";
                 } catch (e) {
-                    this.error = e.message || "The statistics could not be loaded.";
-
-                    // A failing poll that keeps firing turns one error into a
-                    // stream of them.
-                    this.auto = false;
+                    this.error = e.message || "The numbers could not be loaded.";
                 } finally {
                     this.loading = false;
                 }
@@ -212,9 +167,11 @@
         created() {
             this.setTitle("Server");
             this.load();
+            // Not while the tab is in the background or an answer is still on its way.
+            this.timer = window.setInterval(() => { if (!document.hidden && !this.loading) this.load(); }, 5000);
         },
         unmounted() {
-            this.stop();
+            window.clearInterval(this.timer);
         }
     });
 </script>

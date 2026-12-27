@@ -59,7 +59,7 @@
                             :key="member.id">
                             <span class="country-tag" v-if="flagClass(member.country)"
                                 :class="flagClass(member.country)"></span>
-                            <a :href="'/admin/moderation/' + member.id">{{ member.name }}</a>
+                            <a :href="'/admin/players/' + member.id">{{ member.name }}</a>
 
                             <button class="button button-ghost button-small" type="button"
                                 v-if="can('groups')" :disabled="memberBusy[member.id]"

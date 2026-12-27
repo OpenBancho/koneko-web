@@ -1,15 +1,10 @@
 <template id="beatmaps-view">
     <div class="page page-wide">
         <site-nav></site-nav>
+        <page-head title="Beatmaps" icon="fas fa-music" section="beatmaps"></page-head>
 
         <koneko-slot name="beatmaps.top"></koneko-slot>
         <koneko-slot name="page.top"></koneko-slot>
-
-        <!-- The listing header: one title bar, one search panel, one sort bar.
-             The same three pieces the game's own beatmap listing has. -->
-        <header class="listing-head">
-            <h1>Beatmap listing</h1>
-        </header>
 
         <section class="search-panel">
             <div class="search-field">
@@ -17,7 +12,7 @@
                        type="search"
                        v-model="query"
                        @input="debounced"
-                       placeholder="type in keywords...">
+                       placeholder="Search beatmaps" aria-label="Search beatmaps">
             </div>
 
             <!-- Every row is one facet: a label on the left, the choices as

@@ -1,6 +1,7 @@
 <template id="connect-view">
     <div class="page connect-page-wrapper">
         <site-nav></site-nav>
+        <page-head title="Help" icon="fas fa-life-ring" section="help"></page-head>
 
         <koneko-slot name="connect.top"></koneko-slot>
         <koneko-slot name="page.top"></koneko-slot>
@@ -8,7 +9,6 @@
         <div class="connect-container">
             <!-- Hero Header -->
             <div class="connect-hero-header">
-                <div class="connect-badge-pill"><i class="fas fa-flag-checkered" aria-hidden="true"></i> Getting Started</div>
                 <h1 class="connect-main-title">How to connect to {{ site.name }}</h1>
                 <p class="connect-main-subtitle">
                     Follow these two simple steps to set up your game client, register your account, and start competing on the leaderboards.

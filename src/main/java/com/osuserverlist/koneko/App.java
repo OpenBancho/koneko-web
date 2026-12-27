@@ -9,6 +9,7 @@ import com.osuserverlist.koneko.auth.SessionStore;
 import com.osuserverlist.koneko.config.Env;
 import com.osuserverlist.koneko.config.SiteConfig;
 import com.osuserverlist.koneko.config.SiteConfigLoader;
+import com.osuserverlist.koneko.config.SiteSettings;
 import com.osuserverlist.koneko.marketplace.Marketplace;
 import com.osuserverlist.koneko.marketplace.MarketplaceRoutes;
 import com.osuserverlist.koneko.modules.Logging.KonekoWebLogger;
@@ -39,8 +40,8 @@ public final class App {
     /** Deployment settings, from {@code .env}. */
     public static Env env;
 
-    /** Site texts, from {@code .config/config.yml}. */
-    public static SiteConfig site;
+    /** Site texts, from {@code .config/config.yml} and the staff panel, which replaces this object while requests run. */
+    public static volatile SiteConfig site;
 
     /** Client for the bancho.jar public API. */
     public static BanchoApi api;
@@ -53,7 +54,9 @@ public final class App {
 
     public static void main(String[] args) {
         env = Env.load();
-        site = SiteConfigLoader.load();
+        SiteConfig files = SiteConfigLoader.load();
+        files.getServer().setRegistration(env.isRegistrationEnabled());
+        site = SiteSettings.load(files);
         api = new BanchoApi(env);
 
         if (env.getLazerApiUrl() != null && !env.getLazerApiUrl().isBlank()) {
@@ -112,7 +115,9 @@ public final class App {
             AuthRoutes.register(config);
             DataRoutes.register(config);
             com.osuserverlist.koneko.routes.LazerRoutes.register(config);
+            com.osuserverlist.koneko.routes.ContentRoutes.register(config);
             com.osuserverlist.koneko.routes.ImageRoutes.register(config);
+            com.osuserverlist.koneko.routes.CdnRoutes.register(config);
             com.osuserverlist.koneko.routes.AudioRoutes.register(config);
             com.osuserverlist.koneko.routes.BestReplayRoutes.register(config);
             com.osuserverlist.koneko.routes.SpectateRoutes.register(config);
@@ -126,7 +131,9 @@ public final class App {
 
             // The staff panel, which needs that token too. Registered before the
             // plugins so no plugin can take over an /admin path.
-            // The marketplace goes first: /admin/api/{action} would take its address.
+            // The settings and the marketplace go first: /admin/api/{action} would take their addresses.
+            com.osuserverlist.koneko.routes.SiteSettingsRoutes.register(config);
+            com.osuserverlist.koneko.routes.ServiceRoutes.register(config);
             MarketplaceRoutes.register(config, new Marketplace(java.nio.file.Path.of(env.getPluginsDir()),
                     java.nio.file.Path.of(Env.CONFIG_DIR, "marketplace.json"),
                     com.osuserverlist.koneko.theme.ThemeService.installed(), env.getMarketplaceUrl(), env.getMarketplacePublicKey(), Marketplace.http()));

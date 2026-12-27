@@ -326,58 +326,63 @@ public final class BestReplayRoutes {
         }
 
         try {
-            long size = Files.size(path);
-            long start = 0;
-            long end = size - 1;
-            String range = ctx.header("Range");
-
-            ctx.header("Accept-Ranges", "bytes");
             // a score id names one fixed clip, so the browser may keep it for good
             ctx.header("Cache-Control", "public, max-age=31536000, immutable");
-            ctx.contentType("video/mp4");
-
-            if (range != null && range.startsWith("bytes=")) {
-                String[] parts = range.substring(6).split("-", 2);
-
-                try {
-                    if (!parts[0].isEmpty()) {
-                        start = Long.parseLong(parts[0].strip());
-
-                        if (parts.length > 1 && !parts[1].isBlank()) {
-                            end = Math.min(end, Long.parseLong(parts[1].strip()));
-                        }
-                    } else if (parts.length > 1 && !parts[1].isBlank()) {
-                        start = Math.max(0, size - Long.parseLong(parts[1].strip()));
-                    }
-                } catch (NumberFormatException e) {
-                    ctx.status(416).header("Content-Range", "bytes */" + size);
-                    return;
-                }
-
-                if (start > end || start >= size) {
-                    ctx.status(416).header("Content-Range", "bytes */" + size);
-                    return;
-                }
-
-                ctx.status(206);
-                ctx.header("Content-Range", "bytes " + start + "-" + end + "/" + size);
-            }
-
-            long length = end - start + 1;
-            ctx.header("Content-Length", String.valueOf(length));
-
-            // streamed from disk: a whole clip must not be held in memory for every visitor
-            FileChannel channel = FileChannel.open(path, StandardOpenOption.READ);
-            try {
-                channel.position(start);
-            } catch (IOException e) {
-                channel.close();
-                throw e;
-            }
-            ctx.result(new LimitedStream(Channels.newInputStream(channel), length));
+            sendFile(ctx, path, "video/mp4");
         } catch (IOException e) {
             logger.warn("Could not read the cached video {}: {}", file, e.getMessage());
             ctx.status(500);
         }
+    }
+
+    /** A file, or the part of it the browser asked for: videos cannot be played or skipped through without that. */
+    static void sendFile(Context ctx, Path path, String contentType) throws IOException {
+        long size = Files.size(path);
+        long start = 0;
+        long end = size - 1;
+        String range = ctx.header("Range");
+
+        ctx.header("Accept-Ranges", "bytes");
+        ctx.contentType(contentType);
+
+        if (range != null && range.startsWith("bytes=")) {
+            String[] parts = range.substring(6).split("-", 2);
+
+            try {
+                if (!parts[0].isEmpty()) {
+                    start = Long.parseLong(parts[0].strip());
+
+                    if (parts.length > 1 && !parts[1].isBlank()) {
+                        end = Math.min(end, Long.parseLong(parts[1].strip()));
+                    }
+                } else if (parts.length > 1 && !parts[1].isBlank()) {
+                    start = Math.max(0, size - Long.parseLong(parts[1].strip()));
+                }
+            } catch (NumberFormatException e) {
+                ctx.status(416).header("Content-Range", "bytes */" + size);
+                return;
+            }
+
+            if (start > end || start >= size) {
+                ctx.status(416).header("Content-Range", "bytes */" + size);
+                return;
+            }
+
+            ctx.status(206);
+            ctx.header("Content-Range", "bytes " + start + "-" + end + "/" + size);
+        }
+
+        long length = end - start + 1;
+        ctx.header("Content-Length", String.valueOf(length));
+
+        // streamed from disk: a whole clip must not be held in memory for every visitor
+        FileChannel channel = FileChannel.open(path, StandardOpenOption.READ);
+        try {
+            channel.position(start);
+        } catch (IOException e) {
+            channel.close();
+            throw e;
+        }
+        ctx.result(new LimitedStream(Channels.newInputStream(channel), length));
     }
 }

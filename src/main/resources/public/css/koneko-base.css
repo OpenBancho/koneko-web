@@ -1,15 +1,3 @@
-/*
- * Torus is loaded from the cdnfonts stylesheet in layout.html. That sheet
- * declares weights 250-900 but skips 500, which several rules below ask
- * for, so it is mapped onto the SemiBold file here.
- */
-@font-face {
-    font-family: "Torus";
-    font-weight: 500;
-    font-display: swap;
-    src: url("https://fonts.cdnfonts.com/s/51361/TorusSemiBold.d263d500.woff") format("woff");
-}
-
 :root {
     /*
      * Neutral surfaces, one accent. The old palette tinted every surface
@@ -233,8 +221,6 @@ code {
 .stat-label {
     font-size: 0.8rem;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 
 .table {
@@ -252,7 +238,6 @@ code {
 .table th {
     color: var(--muted);
     font-size: 0.8rem;
-    text-transform: uppercase;
 }
 
 .muted {
@@ -665,9 +650,7 @@ form input:focus {
 }
 
 .mode-variant {
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .mode-tab:hover:not(:disabled),
@@ -711,10 +694,6 @@ form input:focus {
 .profile-name {
     margin: 0 0 14px;
     font-size: 30px;
-    color: var(--accent);
-    border-bottom: 2px solid var(--accent);
-    display: inline-block;
-    padding-bottom: 2px;
 }
 
 .profile-ranks {
@@ -727,11 +706,10 @@ form input:focus {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    align-items: center;
 }
 
 .profile-rank-label {
-    font-size: 11px;
+    font-size: 13px;
     color: var(--muted);
 }
 
@@ -904,9 +882,7 @@ form input:focus {
     background: transparent;
     color: var(--accent);
     font: inherit;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 13px;
     cursor: pointer;
 }
 
@@ -1147,9 +1123,7 @@ form input:focus {
 }
 
 .field-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 13px;
     color: var(--muted);
 }
 
@@ -1338,7 +1312,7 @@ body {
 
 .nav-links a:hover {
     color: var(--text);
-    background: rgba(255, 77, 141, 0.12);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
     text-decoration: none;
 }
 
@@ -1629,10 +1603,8 @@ body {
 
 .table th {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
     border-bottom: 1px solid var(--border);
 }
 
@@ -1642,7 +1614,7 @@ body {
 }
 
 .table tbody tr:hover td {
-    background: rgba(255, 77, 141, 0.06);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
 /* --------------------------------------------------------- mode segments */
@@ -1687,7 +1659,7 @@ body {
 .mode-tab:hover:not(:disabled),
 .mode-variant:hover:not(:disabled) {
     color: var(--text);
-    background: rgba(255, 77, 141, 0.1);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .mode-tab.active,

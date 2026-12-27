@@ -1,6 +1,7 @@
 <template id="beatmapset-view">
     <div class="page page-wide">
         <site-nav></site-nav>
+        <page-head title="Beatmap info" icon="fas fa-music"></page-head>
 
         <koneko-slot name="beatmapset.top"></koneko-slot>
         <koneko-slot name="page.top"></koneko-slot>
@@ -14,10 +15,6 @@
         </section>
 
         <template v-else>
-            <header class="listing-head">
-                <h1>Beatmap information</h1>
-            </header>
-
             <!-- The whole top of the page is one panel standing on the cover of
                  the set: the difficulty bar, the title block and the stats
                  column, exactly as the game's beatmap page arranges them. -->
@@ -169,6 +166,8 @@
                      the page. -->
                 <map-scores :beatmap="selected"></map-scores>
             </template>
+
+            <comment-list type="beatmapset" :target="set.set_id"></comment-list>
         </template>
 
                 <koneko-slot name="page.bottom"></koneko-slot>
@@ -272,21 +271,6 @@
             },
             // The star rating colours of the client, so the bar reads the same
             // way as the song select does.
-            starColor(stars) {
-                const value = Number(stars || 0);
-
-                // Never rated: grey, so it cannot be mistaken for an easy map.
-                if (value <= 0) return "#5a5a63";
-
-                if (value < 2) return "#4fc0ff";
-                if (value < 2.7) return "#4fffd5";
-                if (value < 4) return "#7cff4e";
-                if (value < 5.3) return "#f2f261";
-                if (value < 6.5) return "#ff8068";
-                if (value < 8) return "#ff4e6f";
-
-                return "#a653ff";
-            },
             select(diff) {
                 this.selectedId = diff.id;
 

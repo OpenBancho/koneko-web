@@ -5,6 +5,7 @@
     <div class="profile-backdrop" v-if="backgroundUrl || schemeStyle" :style="backdropStyle" aria-hidden="true"></div>
 
     <site-nav></site-nav>
+    <page-head title="Player info" icon="fas fa-user"></page-head>
 
     <koneko-slot name="profile.top"></koneko-slot>
     <koneko-slot name="page.top"></koneko-slot>
@@ -25,7 +26,7 @@
                 </button>
             </div>
 
-            <div class="mode-variants">
+            <div class="mode-variants" v-if="$koneko.site.specialModes">
                 <button class="mode-variant" :class="{ active: !variant }"
                     @click="pickVariant('')">Vanilla</button>
                 <button class="mode-variant" :class="{ active: variant === 'relax' }"
@@ -56,15 +57,14 @@
                     <img class="profile-avatar" :src="avatarUrl" :alt="info.name">
 
                     <div class="profile-identity">
-                        <h1 class="profile-name">{{ info.name }}</h1>
+                        <h1 class="profile-name"><clan-tag :clan="info.clan"></clan-tag>{{ info.name }}</h1>
 
                         <!-- Country and badge sit under the name, the way the
                              game client lays a profile out. -->
                         <div class="profile-meta-row">
                             <span class="profile-country" v-if="info.country">
-                                <span class="country-tag" v-if="flagClass(info.country)"
-                                    :class="flagClass(info.country)"></span>
-                                <span>{{ countryName }}</span>
+                                <country-flag :code="info.country"></country-flag>
+                                <a :href="'/leaderboard?country=' + info.country + (mode ? '&mode=' + mode : '')">{{ countryName(info.country) || info.country }}</a>
                             </span>
 
                             <span class="user-badge profile-badge" v-if="badge" :title="badge.name">
@@ -74,12 +74,15 @@
                             </span>
 
                             <!-- The groups the account carries, in their own colours. -->
-                            <span class="group-badge" v-for="group in groups" :key="group.id"
-                                :style="groupStyle(group)" :title="group.name">
+                            <a class="group-badge" v-for="group in groups" :key="group.id"
+                                :href="'/groups/' + group.id" :style="groupStyle(group)" :title="group.name">
                                 <span v-if="group.icon">{{ group.icon }}</span>
                                 <span>{{ group.name }}</span>
-                            </span>
+                            </a>
                         </div>
+
+                        <koneko-slot name="profile.badges" v-if="info.id" :key="info.id + ':' + mode"
+                            :context="{ userId: info.id, mode: mode }"></koneko-slot>
                     </div>
 
                     <!-- Friending lives on the profile, but only for a visitor
@@ -97,7 +100,7 @@
 
                     <!-- Only while the player is in gameplay on stable or lazer: the play is drawn live
                          on the spectate page from their own frames. -->
-                    <div class="profile-actions" v-if="live && live.playing && !isSelf">
+                    <div class="profile-actions" v-if="live && live.playing && !isSelf && !linkHidden('/spectate')">
                         <a class="button button-small profile-watch" :href="'/spectate/' + info.id"
                             :title="'Watch ' + info.name + ' play right now (' + (live.source === 'lazer' ? 'lazer' : 'stable') + ')'">
                             <span class="spectate-dot"></span>Spectate
@@ -241,7 +244,7 @@
                     <span class="grade-mark" :class="'grade-' + lazerGrade(event.grade)">{{ event.grade }}</span>
                     achieved rank #{{ fmtNumber(event.position) }} on
                     <strong>{{ event.title }}</strong>
-                    <span class="muted">({{ event.mode }})</span>
+                    <span class="muted">&nbsp;({{ event.mode }})</span>
                 </span>
 
                 <span class="played-count">{{ fmtRelative(event.created_at) }}</span>
@@ -502,7 +505,7 @@ app.component("profile-view", {
         /**
          * The cover picture, or nothing.
          *
-         * Any path on this origin, and any https address, is drawn. This used to
+         * Any path on this origin, and any web address, is drawn. This used to
          * insist on one exact spelling of the upload path, which meant a banner
          * the API had happily returned was dropped without a word and the page
          * looked as if none existed. The value is still not pasted into a style
@@ -514,16 +517,16 @@ app.component("profile-view", {
          * player who simply does not have one.
          */
         bannerUrl() {
-            const raw = this.info.custom_banner;
+            const raw = this.info.custom_banner || this.$koneko.site.profileBanner;
             const banner = (raw || "").trim();
             let ignored = "";
 
             if (!banner) {
-                ignored = "custom_banner is empty, so the API sent no banner for this player";
+                ignored = "neither the player nor the server has a banner";
             } else if (/[\s"'()\\]/.test(banner)) {
                 ignored = "the value holds a character that cannot sit inside url()";
-            } else if (!/^\//.test(banner) && !/^https:\/\//i.test(banner)) {
-                ignored = "the value is neither a path on this site nor an https address";
+            } else if (!/^\//.test(banner) && !/^https?:\/\//i.test(banner)) {
+                ignored = "the value is neither a path on this site nor a web address";
             }
 
             console.info("[profile] banner", {
@@ -616,9 +619,6 @@ app.component("profile-view", {
             return this.bannerUrl
                 ? { backgroundImage: "url(" + this.bannerUrl + ")" }
                 : null;
-        },
-        countryName() {
-            return (this.info.country || "").toUpperCase();
         },
         // The groups the API sent with the profile, shown as badges.
         groups() {

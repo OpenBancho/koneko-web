@@ -1,6 +1,7 @@
 <template id="restrictions-view">
     <div class="page">
         <site-nav></site-nav>
+        <page-head title="Help" icon="fas fa-life-ring" section="help"></page-head>
 
         <koneko-slot name="page.top"></koneko-slot>
 

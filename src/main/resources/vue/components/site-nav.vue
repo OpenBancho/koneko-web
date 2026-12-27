@@ -3,7 +3,7 @@
          bar every page already renders rather than something each page has to
          remember to include. It renders nothing at all unless the account
          looking at the page is restricted. -->
-    <header class="nav" :class="{ 'is-collapsed': collapsed }">
+    <header class="nav">
         <div class="nav-inner">
             <a class="nav-brand" href="/">
                 <span class="nav-logo">
@@ -17,30 +17,51 @@
                 </span>
             </a>
 
-            <!-- On a phone the links and the search fold away while the page is
-                 scrolled down and unfold again on the way up (see .nav-extra).
-                 On a wide screen the wrapper is transparent to the layout. -->
-            <div class="nav-extra">
-                <div class="nav-extra-inner">
-                <!-- One list, built from the core entries and the ones plugins
-                     added, sorted by order. A plugin can hide any of them by id,
-                     so a core link can be replaced rather than duplicated. -->
-                <nav class="nav-links">
-                    <a v-for="item in navLinks" :key="item.id" :href="item.href"
-                        :target="item.external ? '_blank' : null"
-                        :rel="item.external ? 'noopener' : null">{{ item.label }}</a>
+            <!-- On a phone the links and the search sit in a panel behind this button; on a wide screen the panel is
+                 the bar itself and the button is not there. -->
+            <button class="nav-toggle" type="button" :aria-expanded="panelOpen ? 'true' : 'false'"
+                aria-controls="nav-extra" aria-label="Menu" @click="panelOpen = !panelOpen">
+                <i :class="panelOpen ? 'fas fa-times' : 'fas fa-bars'" aria-hidden="true"></i>
+            </button>
+
+            <div class="nav-extra" id="nav-extra" :class="{ 'is-open': panelOpen }">
+                <!-- One list, built from the core sections and the entries plugins added, sorted by order. A plugin can
+                     hide any entry by id, inside a section as well, so a core link can be replaced rather than doubled. -->
+                <nav class="nav-links" aria-label="Main">
+                    <div class="nav-group" v-for="item in navLinks" :key="item.id"
+                        :class="{ 'is-open': openGroup === item.id }"
+                        @mouseenter="hover(item.id)" @mouseleave="hover('')" @focusin="focusGroup(item.id)">
+                        <a :href="item.href" :target="item.external ? '_blank' : null"
+                            :rel="item.external ? 'noopener' : null" :class="{ 'is-current': isCurrent(item) }"
+                            :aria-haspopup="item.items ? 'true' : null"
+                            :aria-expanded="item.items ? (openGroup === item.id ? 'true' : 'false') : null"
+                            @click="onGroupClick($event, item)">{{ item.label }}<i
+                            class="fas fa-chevron-down nav-group-caret" v-if="item.items" aria-hidden="true"></i></a>
+
+                        <div class="nav-group-menu" v-if="item.items">
+                            <a v-for="entry in item.items" :key="entry.id" :href="entry.href"
+                                :target="entry.external ? '_blank' : null" :rel="entry.external ? 'noopener' : null"
+                                @click="closeAll">{{ entry.label }}</a>
+                        </div>
+                    </div>
 
                     <koneko-slot name="nav.links"></koneko-slot>
                 </nav>
 
-                <!-- A player search in the bar itself: looking someone up is the
-                     thing people come here to do most often, and it should not need
-                     a page of its own to start. -->
-                <form class="nav-search" @submit.prevent="searchPlayers">
-                    <input class="nav-search-input" type="search" v-model="query"
-                        placeholder="Find a player" aria-label="Find a player">
+                <!-- A player search in the bar itself: looking someone up is the thing people come here to do most
+                     often, and it should not need a page of its own to start. -->
+                <form class="nav-search" role="search" v-if="!linkHidden('/players')" @submit.prevent="searchPlayers">
+                    <input class="nav-search-input" type="search" v-model="query" @input="suggest"
+                        placeholder="Find a player" aria-label="Find a player" autocomplete="off">
+
+                    <div class="nav-search-results" v-if="found.length">
+                        <a v-for="player in found" :key="player.id" :href="'/u/' + player.id" @click="closeAll">
+                            <img :src="avatarOf(player.id)" alt="" width="24" height="24">
+                            <span>{{ player.name }}</span>
+                            <country-flag :code="player.country"></country-flag>
+                        </a>
+                    </div>
                 </form>
-                </div>
             </div>
 
             <div class="nav-actions">
@@ -50,19 +71,18 @@
                      for room with the section links, which is what pushed the bar
                      into two lines. -->
                 <div class="nav-menu" v-if="user">
-                    <!-- @click.stop, or the document listener below would close the
-                         menu in the same click that opened it. -->
                     <button class="nav-menu-trigger" :class="menuOpen ? 'is-open' : ''"
                         type="button" aria-haspopup="true"
                         :aria-expanded="menuOpen ? 'true' : 'false'"
-                        @click.stop="menuOpen = !menuOpen">
+                        @click="menuOpen = !menuOpen">
                         <img class="nav-user-avatar" :src="avatar" :alt="user.name">
                         <span class="nav-menu-name">{{ user.name }}</span>
-                        <span class="nav-menu-caret" aria-hidden="true">&#9662;</span>
+                        <i class="fas fa-chevron-down nav-menu-caret" aria-hidden="true"></i>
                     </button>
 
-                    <div class="nav-menu-panel" v-if="menuOpen" @click.stop>
+                    <div class="nav-menu-panel" v-if="menuOpen">
                         <a class="nav-menu-item" :href="'/u/' + user.id">Profile</a>
+                        <a class="nav-menu-item" href="/clan">My clan</a>
                         <a class="nav-menu-item" href="/followers">Followers</a>
                         <a class="nav-menu-item" href="/settings">Settings</a>
 
@@ -106,10 +126,10 @@
         template: "#site-nav",
         data: () => ({
             query: "",
+            found: [],
             menuOpen: false,
-            collapsed: false,
-            lastY: 0,
-            lockedUntil: 0
+            panelOpen: false,
+            openGroup: ""
         }),
         computed: {
             site() {
@@ -140,15 +160,35 @@
             registration() {
                 return this.$koneko.registration || { enabled: false };
             },
-            // The links the site itself owns. Every one has an id, which is
-            // what registry.hideNavItem(id) refers to.
+            // The links the site itself owns. Every one has an id, which is what registry.hideNavItem(id) refers to;
+            // the ids from before there were sections ("connect", "community", "api") still name the same links.
             coreLinks() {
+                const lazer = this.$koneko.lazerEnabled;
+
                 return [
-                    { id: "leaderboard", label: "Leaderboard", href: "/leaderboard", order: 10 },
-                    { id: "beatmaps", label: "Beatmaps", href: "/beatmaps", order: 20 },
-                    { id: "connect", label: "How to connect", href: "/connect", order: 25 },
-                    { id: "community", label: "Community", href: this.links.discord, order: 30, external: true },
-                    { id: "api", label: "API", href: this.links.apiDocs, order: 40, external: true }
+                    { id: "leaderboard", label: "Rankings", href: "/leaderboard", order: 10, items: [
+                        { id: "leaderboard.players", label: "Players", href: "/leaderboard" },
+                        { id: "leaderboard.countries", label: "Countries", href: "/leaderboard/countries" },
+                        { id: "leaderboard.clans", label: "Clans", href: "/leaderboard/clans" },
+                        { id: "leaderboard.top-plays", label: "Top plays", href: "/leaderboard/top-plays" },
+                        { id: "leaderboard.daily", label: "Daily challenge", href: lazer && "/leaderboard/daily" }
+                    ] },
+                    { id: "beatmaps", label: "Beatmaps", href: "/beatmaps", order: 20, items: [
+                        { id: "beatmaps.listing", label: "Beatmap listing", href: "/beatmaps" },
+                        { id: "beatmaps.packs", label: "Beatmap packs", href: lazer && "/packs" }
+                    ] },
+                    { id: "social", label: "Community", href: "/players", order: 30, items: [
+                        { id: "social.players", label: "All players", href: "/players" },
+                        { id: "social.news", label: "News", href: lazer && "/news" },
+                        { id: "community", label: "Discord", href: this.links.discord, external: true }
+                    ] },
+                    { id: "help", label: "Help", href: "/connect", order: 40, items: [
+                        { id: "connect", label: "How to connect", href: "/connect" },
+                        { id: "help.wiki", label: "Wiki", href: lazer && "/wiki" },
+                        { id: "help.changelog", label: "Changelog", href: lazer && "/changelog" },
+                        { id: "help.restrictions", label: "Account restrictions", href: "/restrictions" },
+                        { id: "api", label: "API", href: this.links.apiDocs, external: true }
+                    ] }
                 ];
             },
             // The same four bits the server checks. This decides whether the
@@ -159,7 +199,7 @@
 
                 if (!user) return false;
 
-                const staffMask = (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14);
+                const staffMask = (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14);
 
                 return ((user.priv || 0) & staffMask) !== 0;
             },
@@ -169,19 +209,92 @@
                 return this.mergeNav(this.coreLinks, this.pluginNav("nav"));
             },
             avatar() {
-                return "https://a." + this.$koneko.domain + "/" + this.user.id;
+                return this.avatarOf(this.user.id);
             }
         },
         methods: {
-            // Core entries and plugin entries, minus everything hidden, in
-            // order. Entries without a href (an unset Discord link, say) drop
-            // out on their own.
+            // Core entries and plugin entries, minus everything hidden, in order. Entries without a href (an unset
+            // Discord link, a page that needs a lazer server) drop out on their own, and so does an empty section.
             mergeNav(core, contributed) {
                 const hidden = this.pluginNavHidden();
+                const shown = item => item.href && hidden.indexOf(item.id) === -1 && !this.linkHidden(item.href);
 
-                return core.concat(contributed)
-                    .filter(item => item.href && hidden.indexOf(item.id) === -1)
+                return core.map(section => {
+                    const items = section.items.filter(shown);
+
+                    // A section always leads somewhere it still has; one with a single page needs no menu.
+                    return Object.assign({}, section, {
+                        href: items.length ? items[0].href : "", external: items.length ? items[0].external : false,
+                        items: items.length > 1 ? items : null
+                    });
+                }).concat(contributed)
+                    .filter(shown)
                     .sort((left, right) => (left.order || 0) - (right.order || 0));
+            },
+            sectionPages() {
+                return {
+                    leaderboard: /^\/(leaderboard|clans?)(\/|$)/, beatmaps: /^\/(beatmaps|beatmapsets|packs|scores)(\/|$)/,
+                    social: /^\/(players|news|groups|u|spectate|followers)(\/|$)/, help: /^\/(connect|wiki|changelog|restrictions)(\/|$)/,
+                    staff: /^\/admin(\/|$)/
+                };
+            },
+            isCurrent(item) {
+                const path = window.location.pathname;
+                const pages = this.sectionPages();
+
+                return pages[item.id] ? pages[item.id].test(path) : !item.external && path === item.href;
+            },
+            /** Every section has a colour of its own, see osu-theme.css. */
+            markSection() {
+                const pages = this.sectionPages();
+
+                document.documentElement.dataset.section =
+                    Object.keys(pages).find(id => pages[id].test(window.location.pathname)) || "home";
+            },
+            canHover() {
+                return window.matchMedia("(hover: hover) and (min-width: 1024px)").matches;
+            },
+            hover(id) {
+                if (this.canHover()) this.openGroup = id;
+            },
+            focusGroup(id) {
+                // A finger focuses the link too; the click below decides there.
+                if (this.canHover()) this.openGroup = id;
+            },
+            // On a wide touch screen the first tap opens the menu and the second one follows the link.
+            onGroupClick(event, item) {
+                const wide = window.matchMedia("(min-width: 1024px)").matches;
+
+                if (item.items && wide && !this.canHover() && this.openGroup !== item.id) {
+                    event.preventDefault();
+                    this.openGroup = item.id;
+                    return;
+                }
+
+                this.closeAll();
+            },
+            closeAll() {
+                this.menuOpen = false;
+                this.panelOpen = false;
+                this.openGroup = "";
+                this.found = [];
+            },
+            // A few names while typing. Enter still opens the full search page.
+            suggest() {
+                const query = this.query.trim();
+
+                clearTimeout(this.typing);
+
+                if (query.length < 2) {
+                    this.found = [];
+                    return;
+                }
+
+                this.typing = setTimeout(async () => {
+                    const body = await this.apiQuietly("search_players", { q: query, limit: 6 });
+
+                    if (query === this.query.trim()) this.found = (body && body.results) || [];
+                }, 200);
             },
             // An empty box still goes to the directory: that page lists
             // everyone, so it is a useful place to end up either way.
@@ -196,39 +309,13 @@
                 await fetch("/auth/logout", { method: "POST" });
                 window.location.href = "/";
             },
-            closeMenu() {
-                this.menuOpen = false;
-            },
-            // Down folds the bar, up unfolds it, and the very top always shows
-            // it in full. A few pixels of slack and a short pause after each
-            // change keep it from flickering: folding it shortens the page,
-            // which on its own can nudge the scroll position back up.
-            onScroll() {
-                const y = window.scrollY || 0;
-                const now = Date.now();
-                const delta = y - this.lastY;
-
-                if (y <= 24) {
-                    this.collapsed = false;
-                    this.lastY = y;
-                    return;
-                }
-
-                if (now < this.lockedUntil || Math.abs(delta) < 10) return;
-
-                const next = delta > 0;
-
-                if (next !== this.collapsed) {
-                    this.collapsed = next;
-                    this.lockedUntil = now + 300;
-                }
-
-                this.lastY = y;
+            // A click anywhere else on the page dismisses whatever is open. Clicks inside are left alone rather than
+            // stopped: turbo.js listens on the document as well.
+            onDocumentClick(event) {
+                if (!event.target.closest(".nav-extra, .nav-toggle, .nav-menu")) this.closeAll();
             },
             onKey(event) {
-                if (event.key === "Escape") {
-                    this.menuOpen = false;
-                }
+                if (event.key === "Escape") this.closeAll();
             }
         },
         /*
@@ -236,16 +323,17 @@
          * document rather than on a blur handler is what makes a click on the
          * page behind it dismiss the menu instead of being swallowed.
          */
+        created() {
+            this.markSection();
+        },
         mounted() {
-            document.addEventListener("click", this.closeMenu);
+            document.addEventListener("click", this.onDocumentClick);
             document.addEventListener("keydown", this.onKey);
-            window.addEventListener("scroll", this.onScroll, { passive: true });
-            this.lastY = window.scrollY || 0;
         },
         unmounted() {
-            document.removeEventListener("click", this.closeMenu);
+            clearTimeout(this.typing);
+            document.removeEventListener("click", this.onDocumentClick);
             document.removeEventListener("keydown", this.onKey);
-            window.removeEventListener("scroll", this.onScroll);
         }
     });
 </script>

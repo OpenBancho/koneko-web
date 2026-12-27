@@ -10,6 +10,7 @@ import com.osuserverlist.koneko.auth.Auth;
 import com.osuserverlist.koneko.auth.StaffTwoFactor;
 import com.osuserverlist.koneko.auth.UserSession;
 import com.osuserverlist.koneko.auth.Verification;
+import com.osuserverlist.koneko.plugin.PageAccess;
 import com.osuserverlist.koneko.vue.KonekoVue;
 
 import io.javalin.config.JavalinConfig;
@@ -35,11 +36,14 @@ public final class ViewRoutes {
         config.routes.get("/", page("home-view"));
         config.routes.get("/login", page("login-view"));
 
-        // Only served while REGISTRATION_ENABLED is on, so a closed server
-        // answers a plain 404 instead of a form nothing will accept.
-        if (App.env.isRegistrationEnabled()) {
-            config.routes.get("/register", page("register-view"));
-        }
+        // A closed server answers a plain 404 instead of a form nothing will accept.
+        Handler registerPage = page("register-view");
+        config.routes.get("/register", ctx -> {
+            if (!App.site.getServer().isRegistration()) {
+                throw new io.javalin.http.NotFoundResponse();
+            }
+            registerPage.handle(ctx);
+        });
 
         // The one page an unverified account may open, and the only one that is not gated:
         // this is where the gate explains itself.
@@ -51,6 +55,26 @@ public final class ViewRoutes {
         // Watching a player live; the same visibility rule as the profile it is opened from.
         config.routes.get("/spectate/{identifier}", spectatePage());
         config.routes.get("/leaderboard", page("leaderboard-view"));
+        config.routes.get("/leaderboard/countries", page("country-ranking-view"));
+        config.routes.get("/leaderboard/clans", page("clan-ranking-view"));
+        config.routes.get("/leaderboard/top-plays", page("top-plays-view"));
+        config.routes.get("/clans", ctx -> ctx.redirect("/leaderboard/clans"));
+        config.routes.get("/clans/{id}", page("clan-view"));
+        config.routes.get("/clan", memberPage("my-clan-view"));
+        config.routes.get("/groups/{id}", page("group-view"));
+
+        // All of these are written and stored in lazer.jar, so without one there are no such pages.
+        if (App.lazer != null) {
+            config.routes.get("/leaderboard/daily", page("daily-ranking-view"));
+            config.routes.get("/news", page("news-view"));
+            config.routes.get("/news/{slug}", page("news-post-view"));
+            config.routes.get("/changelog", page("changelog-view"));
+            config.routes.get("/wiki", page("wiki-view"));
+            config.routes.get("/wiki/<path>", page("wiki-view"));
+            config.routes.get("/packs", page("packs-view"));
+            config.routes.get("/packs/{tag}", page("pack-view"));
+        }
+
         config.routes.get("/connect", page("connect-view"));
         config.routes.get("/how-to-connect", ctx -> ctx.redirect("/connect"));
         // Open to everybody, including an account that is restricted: it is
@@ -77,22 +101,7 @@ public final class ViewRoutes {
 
         // Followers, following and the mutual ones. Personal, so a visitor
         // without a session is sent to the login form first, the way /me sends them.
-        Handler followersPage = KonekoVue.component("friends-view");
-
-        config.routes.get("/followers", ctx -> {
-            UserSession session = Auth.current(ctx);
-
-            if (session == null) {
-                ctx.redirect("/login");
-                return;
-            }
-
-            if (Verification.blocksPage(ctx)) {
-                return;
-            }
-
-            followersPage.handle(ctx);
-        });
+        config.routes.get("/followers", memberPage("friends-view"));
 
         // The address this page had as "friends": old links keep working.
         config.routes.get("/friends", ctx -> ctx.redirect("/followers"));
@@ -125,13 +134,20 @@ public final class ViewRoutes {
         config.routes.get("/admin", panel);
         // Narrower than the rest: the theme engine has no API behind it to authorise the
         // call a second time, so the page is gated on the same bits the routes are.
+        config.routes.get("/admin/site", limitedPage(AdminRoutes::mayManageThemes));
+        config.routes.get("/admin/settings", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/themes", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/marketplace", limitedPage(AdminRoutes::mayManagePlugins));
         // Same audience as the themes: the daily challenge is chosen for every player at once.
         config.routes.get("/admin/daily", limitedPage(AdminRoutes::mayManageThemes));
+        config.routes.get("/admin/content", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/requests", panel);
-        config.routes.get("/admin/moderation", panel);
-        config.routes.get("/admin/moderation/{userId}", panel);
+        config.routes.get("/admin/players", panel);
+        config.routes.get("/admin/players/{userId}", panel);
+        // Where the players were before, for bookmarks.
+        config.routes.get("/admin/moderation", ctx -> ctx.redirect("/admin/players"));
+        config.routes.get("/admin/moderation/{userId}", ctx ->
+                ctx.redirect("/admin/players/" + ctx.pathParam("userId").replaceAll("\\D", "")));
         config.routes.get("/admin/groups", panel);
         config.routes.get("/admin/logs", panel);
         config.routes.get("/admin/server", panel);
@@ -158,7 +174,21 @@ public final class ViewRoutes {
         Handler rendered = KonekoVue.component(component);
 
         return ctx -> {
-            if (Verification.blocksPage(ctx)) {
+            if (Verification.blocksPage(ctx) || PageAccess.blocks(ctx)) {
+                return;
+            }
+
+            rendered.handle(ctx);
+        };
+    }
+
+    /** A page about the visitor's own account: without a session it leads to the login form, the way /me does. */
+    private static Handler memberPage(String component) {
+        Handler rendered = page(component);
+
+        return ctx -> {
+            if (Auth.current(ctx) == null) {
+                ctx.redirect("/login");
                 return;
             }
 
@@ -184,7 +214,7 @@ public final class ViewRoutes {
         Handler missing = KonekoVue.component("not-found-view", 404);
 
         return ctx -> {
-            if (Verification.blocksPage(ctx)) {
+            if (Verification.blocksPage(ctx) || PageAccess.blocks(ctx)) {
                 return;
             }
 
@@ -210,7 +240,7 @@ public final class ViewRoutes {
         Handler missing = KonekoVue.component("not-found-view", 404);
 
         return ctx -> {
-            if (Verification.blocksPage(ctx)) {
+            if (Verification.blocksPage(ctx) || PageAccess.blocks(ctx)) {
                 return;
             }
 

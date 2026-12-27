@@ -138,6 +138,7 @@ tasks.jar {
 
     manifest {
         attributes["Main-Class"] = "com.osuserverlist.koneko.App"
+        attributes["Implementation-Version"] = version
     }
 }
 
@@ -150,5 +151,6 @@ tasks.shadowJar {
 
     manifest {
         attributes["Main-Class"] = "com.osuserverlist.koneko.App"
+        attributes["Implementation-Version"] = version
     }
 }

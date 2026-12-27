@@ -1,22 +1,12 @@
 <template id="admin-overview-view">
     <div class="admin-page">
-        <section class="card">
-            <h2>Staff panel</h2>
-
-            <p class="muted small" v-if="$koneko.user">
-                Signed in as {{ $koneko.user.name }}.
-            </p>
-
+        <header class="admin-head">
+            <h1>Overview</h1>
+            <p class="muted">Every action here is written to the staff log with your name on it.</p>
             <p class="admin-badges">
-                <span class="admin-badge is-good" v-for="role in access.roles" :key="role">
-                    {{ role }}
-                </span>
+                <span class="admin-badge" v-for="role in access.roles" :key="role">{{ role }}</span>
             </p>
-
-            <p class="muted small">
-                Every action here is written to the staff log with your name on it.
-            </p>
-        </section>
+        </header>
 
         <section class="card" v-if="anticheatMissing">
             <h3>The anticheat is not installed</h3>
@@ -29,27 +19,23 @@
 
         <!-- Only the sections this account actually has are offered, so the panel
              never advertises a door that will not open. -->
-        <section class="admin-stat-grid">
-            <a class="card admin-stat admin-link-card" v-for="entry in entries" :key="entry.id"
-                :href="entry.href">
-                <span class="admin-stat-label">{{ entry.label }}</span>
-                <span class="admin-stat-value">{{ entry.icon }}</span>
-                <span class="muted small">{{ entry.hint }}</span>
+        <dl class="figure-row" v-if="summary">
+            <div v-for="figure in figures" :key="figure.label">
+                <dt>{{ figure.label }}</dt>
+                <dd>{{ fmtNumber(figure.value) }}</dd>
+            </div>
+        </dl>
+
+        <nav class="card entry-list" aria-label="Sections" v-if="entries.length">
+            <a class="entry" v-for="entry in entries" :key="entry.id" :href="entry.href">
+                <span class="service-icon" aria-hidden="true"><i :class="entry.icon"></i></span>
+                <span class="entry-text">
+                    <strong>{{ entry.label }}</strong>
+                    <span class="muted small">{{ entry.hint }}</span>
+                </span>
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
             </a>
-        </section>
-
-        <section class="card" v-if="summary">
-            <h3>Right now</h3>
-
-            <table class="table">
-                <tbody>
-                    <tr><td>Players online</td><td>{{ fmtNumber(summary.online_players) }}</td></tr>
-                    <tr><td>Registered accounts</td><td>{{ fmtNumber(summary.registered_players) }}</td></tr>
-                    <tr><td>Restricted</td><td>{{ fmtNumber(summary.restricted_players) }}</td></tr>
-                    <tr><td>Silenced</td><td>{{ fmtNumber(summary.silenced_players) }}</td></tr>
-                </tbody>
-            </table>
-        </section>
+        </nav>
     </div>
 </template>
 
@@ -86,6 +72,14 @@
             anticheatMissing: false
         }),
         computed: {
+            figures() {
+                return [
+                    { label: "Players online", value: this.summary.online_players },
+                    { label: "Registered accounts", value: this.summary.registered_players },
+                    { label: "Restricted", value: this.summary.restricted_players },
+                    { label: "Silenced", value: this.summary.silenced_players }
+                ];
+            },
             entries() {
                 const sections = this.access.sections || [];
 
@@ -93,28 +87,28 @@
                     {
                         id: "requests",
                         label: "Requests",
-                        icon: "\u266A",
+                        icon: "fas fa-music",
                         href: "/admin/requests",
                         hint: "Maps waiting on a rank decision"
                     },
                     {
                         id: "moderation",
-                        label: "Moderation",
-                        icon: "\u2691",
-                        href: "/admin/moderation",
+                        label: "Players",
+                        icon: "fas fa-user-shield",
+                        href: "/admin/players",
                         hint: "Find a player and act on them"
                     },
                     {
                         id: "logs",
-                        label: "Staff log",
-                        icon: "\u2261",
+                        label: "Logs",
+                        icon: "fas fa-clipboard-list",
                         href: "/admin/logs",
-                        hint: "Everything staff have done"
+                        hint: "What staff did and players reported"
                     },
                     {
                         id: "server",
                         label: "Server",
-                        icon: "\u25D4",
+                        icon: "fas fa-server",
                         href: "/admin/server",
                         hint: "Memory, threads and load"
                     }

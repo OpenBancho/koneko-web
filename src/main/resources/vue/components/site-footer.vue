@@ -73,10 +73,15 @@
                 return first.length > 220 ? first.slice(0, 217).trimEnd() + "\u2026" : first;
             },
             coreLinks() {
+                const lazer = this.$koneko.lazerEnabled;
+
                 return [
-                    { id: "footer.leaderboard", label: "Leaderboard", href: "/leaderboard", group: "site", order: 10 },
+                    { id: "footer.leaderboard", label: "Rankings", href: "/leaderboard", group: "site", order: 10 },
                     { id: "footer.beatmaps", label: "Beatmaps", href: "/beatmaps", group: "site", order: 20 },
                     { id: "footer.connect", label: "How to connect", href: "/connect", group: "site", order: 25 },
+                    { id: "footer.wiki", label: "Wiki", href: lazer && "/wiki", group: "site", order: 30 },
+                    { id: "footer.changelog", label: "Changelog", href: lazer && "/changelog", group: "site", order: 35 },
+                    { id: "footer.news", label: "News", href: lazer && "/news", group: "community", order: 5 },
                     { id: "footer.discord", label: "Discord", href: this.links.discord, group: "community", order: 10, external: true },
                     { id: "footer.github", label: "GitHub", href: this.links.github, group: "community", order: 20, external: true },
                     { id: "footer.api", label: "API", href: this.links.apiDocs, group: "developers", order: 10, external: true }
@@ -86,7 +91,7 @@
                 const hidden = this.pluginNavHidden();
 
                 return this.coreLinks.concat(this.pluginNav("footer"))
-                    .filter(item => item.href && hidden.indexOf(item.id) === -1)
+                    .filter(item => item.href && hidden.indexOf(item.id) === -1 && !this.linkHidden(item.href))
                     .sort((left, right) => (left.order || 0) - (right.order || 0));
             },
             columns() {

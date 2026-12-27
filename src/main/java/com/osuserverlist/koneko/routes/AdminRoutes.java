@@ -43,14 +43,16 @@ public final class AdminRoutes {
     /** Reads the one field the gate takes; the rest of what a browser posts there is ignored. */
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    // The four staff bits, mirrored from the API's Privileges. Used only to decide
+    // The staff bits, mirrored from the API's Privileges. Used only to decide
     // whether the panel opens and whether the navigation shows a link.
+    /** Opens the panel for its badges page, which a plugin adds; the API keeps the other sections closed. */
+    private static final int TOURNEY_MANAGER = 1 << 10;
     private static final int NOMINATOR = 1 << 11;
     private static final int MODERATOR = 1 << 12;
     private static final int ADMINISTRATOR = 1 << 13;
     private static final int DEVELOPER = 1 << 14;
 
-    private static final int STAFF_MASK = NOMINATOR | MODERATOR | ADMINISTRATOR | DEVELOPER;
+    private static final int STAFF_MASK = TOURNEY_MANAGER | NOMINATOR | MODERATOR | ADMINISTRATOR | DEVELOPER;
 
     /**
      * Who may change the site's theme.
@@ -95,12 +97,14 @@ public final class AdminRoutes {
             // behind the developer privilege; the coarse gate here is unchanged on purpose.
             Map.entry("password-reset", "/api/v1/admin/user/password-reset"),
             Map.entry("country", "/api/v1/admin/user/country"),
+            Map.entry("profile-clear", "/api/v1/admin/user/profile/clear"),
             Map.entry("alert", "/api/v1/admin/alert"),
             Map.entry("beatmap-status", "/api/v1/admin/beatmap/status"),
             Map.entry("requests-resolve", "/api/v1/admin/requests/resolve"),
             // Groups: the page writes through one endpoint, membership through another.
             Map.entry("groups", "/api/v1/admin/groups"),
-            Map.entry("group-members", "/api/v1/admin/groups/members"));
+            Map.entry("group-members", "/api/v1/admin/groups/members"),
+            Map.entry("clans", "/api/v1/admin/clans"));
 
     private AdminRoutes() {
     }
@@ -299,21 +303,21 @@ public final class AdminRoutes {
     }
 
     /**
-     * The gate in front of the theme routes.
+     * The gate in front of the theme routes and the settings of the site.
      *
      * <p>Returns the session rather than a boolean, because every caller needs the username for
      * the audit line afterwards and re-reading it would be a second chance to get it wrong.
      *
      * @return the session, or null when an answer has already been sent
      */
-    private static UserSession themeSession(Context ctx) {
+    static UserSession themeSession(Context ctx) {
         UserSession session = Auth.current(ctx);
 
         if (!mayManageThemes(session)) {
             // Same answer whether the caller is a player or a nominator: what the site looks
             // like is not information either of them needs about the other.
             ctx.status(403).json(Map.of("status",
-                    "Themes can only be managed by an administrator or a developer."));
+                    "This page is for administrators and developers."));
             return null;
         }
 
@@ -400,18 +404,18 @@ public final class AdminRoutes {
     // ------------------------------------------------------------------
 
     /**
-     * The same gate as the themes: what a daily challenge picks is played by everybody, which is not for a nominator's
+     * The gate for what lives in lazer.jar: the daily challenge, news, changelog, wiki and packs reach every player, which is not for a nominator's
      * bit to reach. lazer.jar is asked with a key of the website's, not with the staff member's token, so this check
      * is the only one standing between a request and lazer.jar - which is why it is the strict one.
      *
      * @return the session, or null when an answer has already been sent
      */
-    private static UserSession dailySession(Context ctx) {
+    static UserSession lazerSession(Context ctx) {
         UserSession session = Auth.current(ctx);
 
         if (!mayManageThemes(session)) {
             ctx.status(403).json(Map.of("status",
-                    "The daily challenge can only be managed by an administrator or a developer."));
+                    "Only an administrator or a developer can change this."));
             return null;
         }
 
@@ -430,7 +434,7 @@ public final class AdminRoutes {
     }
 
     private static void getDaily(Context ctx) {
-        if (dailySession(ctx) == null) {
+        if (lazerSession(ctx) == null) {
             return;
         }
 
@@ -446,7 +450,7 @@ public final class AdminRoutes {
     }
 
     private static void setDaily(Context ctx) {
-        UserSession session = dailySession(ctx);
+        UserSession session = lazerSession(ctx);
 
         if (session == null) {
             return;
@@ -484,7 +488,7 @@ public final class AdminRoutes {
     }
 
     private static void removeDaily(Context ctx) {
-        UserSession session = dailySession(ctx);
+        UserSession session = lazerSession(ctx);
 
         if (session == null) {
             return;
@@ -534,7 +538,7 @@ public final class AdminRoutes {
      * wrong: a reason too short, a name already taken, a privilege the caller does not have.
      * Those are ordinary answers and not worth a log line; anything else is.
      */
-    private static void fail(Context ctx, ApiException e, String action) {
+    static void fail(Context ctx, ApiException e, String action) {
         int status = e.getStatus();
 
         if (status != 400 && status != 401 && status != 403 && status != 404) {

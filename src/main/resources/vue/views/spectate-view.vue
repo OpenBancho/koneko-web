@@ -1,6 +1,7 @@
 <template id="spectate-view">
 <div class="page">
     <site-nav></site-nav>
+    <page-head title="Spectate" icon="fas fa-eye"></page-head>
 
     <koneko-slot name="page.top"></koneko-slot>
 

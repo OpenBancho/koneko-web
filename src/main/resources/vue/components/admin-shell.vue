@@ -1,17 +1,26 @@
 <template id="admin-shell">
     <div class="page">
         <site-nav></site-nav>
+        <page-head title="Staff panel" icon="fas fa-shield-alt"></page-head>
 
         <div class="admin-layout">
             <!-- The narrow column. Which entries exist is the API's decision, not
                  this component's: a nominator has one section, a developer has a
                  different one, and neither is told about the other. -->
             <aside class="admin-side">
-                <a class="admin-side-link" v-for="item in items" :key="item.id"
-                    :href="item.href" :class="{ 'is-active': item.id === section }"
-                    :title="item.label">
-                    <span class="admin-side-label">{{ item.label }}</span>
-                </a>
+                <div class="admin-side-group" v-for="group in groups" :key="group.label">
+                    <span class="admin-side-title" v-if="group.label">{{ group.label }}</span>
+                    <a class="admin-side-link" v-for="item in group.items" :key="item.id"
+                        :href="item.href" :class="{ 'is-active': item.id === section }"
+                        :aria-current="item.id === section ? 'page' : null">
+                        <i :class="item.icon" aria-hidden="true"></i>
+                        <span class="admin-side-label">{{ item.label }}</span>
+                    </a>
+                </div>
+                <div class="admin-side-group admin-side-plugins">
+                    <span class="admin-side-title">Plugins</span>
+                    <koneko-slot name="admin.menu"></koneko-slot>
+                </div>
             </aside>
 
             <main class="admin-main">
@@ -58,19 +67,32 @@
             access: { roles: [], sections: [], actions: [] }
         }),
         computed: {
-            items() {
+            groups() {
                 const sections = this.access.sections || [];
 
                 const all = [
-                    { id: "overview", label: "Overview", href: "/admin" },
-                    { id: "marketplace", label: "Marketplace", href: "/admin/marketplace" },
-                    { id: "themes", label: "Themes", href: "/admin/themes" },
-                    { id: "daily", label: "Daily Challenge", href: "/admin/daily" },
-                    { id: "requests", label: "Requests", href: "/admin/requests" },
-                    { id: "moderation", label: "Moderation", href: "/admin/moderation" },
-                    { id: "logs", label: "Logs", href: "/admin/logs" },
-                    { id: "groups", label: "Groups", href: "/admin/groups" },
-                    { id: "server", label: "Server", href: "/admin/server" }
+                    { label: "", items: [
+                        { id: "overview", label: "Overview", href: "/admin", icon: "fas fa-home" }
+                    ] },
+                    { label: "Community", items: [
+                        { id: "players", needs: "moderation", label: "Players", href: "/admin/players", icon: "fas fa-user-shield" },
+                        { id: "groups", label: "Groups", href: "/admin/groups", icon: "fas fa-users" },
+                        { id: "logs", label: "Logs", href: "/admin/logs", icon: "fas fa-clipboard-list" }
+                    ] },
+                    { label: "Content", items: [
+                        { id: "requests", label: "Requests", href: "/admin/requests", icon: "fas fa-music" },
+                        { id: "daily", label: "Daily challenge", href: "/admin/daily", icon: "fas fa-calendar-day" },
+                        { id: "content", label: "Pages and posts", href: "/admin/content", icon: "fas fa-newspaper" }
+                    ] },
+                    { label: "Look", items: [
+                        { id: "site", label: "Customize", href: "/admin/site", icon: "fas fa-paint-brush" },
+                        { id: "themes", label: "Themes", href: "/admin/themes", icon: "fas fa-palette" }
+                    ] },
+                    { label: "System", items: [
+                        { id: "settings", label: "Settings", href: "/admin/settings", icon: "fas fa-sliders-h" },
+                        { id: "server", label: "Server", href: "/admin/server", icon: "fas fa-server" },
+                        { id: "marketplace", label: "Marketplace", href: "/admin/marketplace", icon: "fas fa-store" }
+                    ] }
                 ];
 
                 // Overview is always there so the panel is never an empty frame.
@@ -80,10 +102,13 @@
                 // roles the API does report, so the rule still comes from one place, and
                 // /admin/api/themes checks the privileges again regardless. The marketplace is
                 // the same, for developers only.
-                return all.filter(item => item.id === "overview"
+                const mayOpen = item => item.id === "overview"
                     || (item.id === "marketplace" && this.hasRole("developer"))
-                    || ((item.id === "themes" || item.id === "daily") && this.mayManageThemes)
-                    || sections.indexOf(item.id) !== -1);
+                    || (["site", "settings", "themes", "daily", "content"].includes(item.id) && this.mayManageThemes)
+                    || sections.indexOf(item.needs || item.id) !== -1;
+
+                return all.map(group => ({ label: group.label, items: group.items.filter(mayOpen) }))
+                    .filter(group => group.items.length);
             },
 
             mayManageThemes() {
@@ -106,6 +131,14 @@
                     this.error = e.message || "The panel could not be loaded.";
                 } finally {
                     this.loading = false;
+                    // On a phone the menu is a row that scrolls sideways. scrollIntoView would move the page too.
+                    this.$nextTick(() => {
+                        const side = this.$el.querySelector(".admin-side");
+                        const active = side && side.querySelector(".is-active");
+
+                        if (active) side.scrollLeft += active.getBoundingClientRect().left - side.getBoundingClientRect().left
+                            - (side.clientWidth - active.offsetWidth) / 2;
+                    });
                 }
             }
         },

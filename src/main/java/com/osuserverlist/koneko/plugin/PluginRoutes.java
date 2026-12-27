@@ -40,6 +40,9 @@ public final class PluginRoutes {
     /** How long a browser may cache a file served from a plugin jar. */
     private static final int ASSET_CACHE_SECONDS = 3600;
 
+    /** Pages of a legal plugin that also an account without its first game login may open. */
+    static final java.util.Set<String> LEGAL_PAGES = java.util.Set.of("/imprint", "/privacy");
+
     private PluginRoutes() {
     }
 
@@ -80,7 +83,8 @@ public final class PluginRoutes {
                 // A plugin page is still a page of this site, so an account that has not
                 // logged into the game yet is sent to the verification page from here too.
                 // A plugin cannot opt out of that, which is the point.
-                if (Verification.blocksPage(ctx)) {
+                // Except the two pages the law wants open to everybody at any time.
+                if (!LEGAL_PAGES.contains(path) && Verification.blocksPage(ctx) || PageAccess.blocks(ctx)) {
                     return;
                 }
 

@@ -41,6 +41,15 @@ public final class Slots {
     /** Profile page, under the score lists. */
     public static final String PROFILE_BOTTOM = "profile.bottom";
 
+    /** Inside the player card, under the name. The context carries {@code userId} and {@code mode}. */
+    public static final String PROFILE_BADGES = "profile.badges";
+
+    /** Clan page, above the clan. */
+    public static final String CLAN_TOP = "clan.top";
+
+    /** Clan page, under the members. */
+    public static final String CLAN_BOTTOM = "clan.bottom";
+
     /** Ranking page, above the table. */
     public static final String LEADERBOARD_TOP = "leaderboard.top";
 
@@ -69,10 +78,22 @@ public final class Slots {
     public static final String LOGIN_BOTTOM = "login.bottom";
 
     /**
+     * Sign-up page, inside the form above its button. Inputs with a {@code name} are sent along to
+     * {@code /auth/register}, where a filter of the plugin can check them.
+     */
+    public static final String REGISTER_FORM = "register.form";
+
+    /**
      * Staff panel, on the page of one player. The context carries {@code userId}, {@code player},
      * {@code can} (a function that tells whether the viewer may do an action) and {@code reload}.
      */
     public static final String ADMIN_PLAYER = "admin.player";
+
+    /**
+     * Staff panel, under the entries of its side menu. A link looks like the others with the class
+     * {@code admin-side-link}, plus {@code is-active} on its own page.
+     */
+    public static final String ADMIN_MENU = "admin.menu";
 
     /** Footer, among the links. */
     public static final String FOOTER_LINKS = "footer.links";

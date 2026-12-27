@@ -1,52 +1,61 @@
 /*
- * Site theme for koneko-web (a lazer-style server site).
+ * The default look of koneko-web.
  *
- * Tokens:
- *   page #202026, panel #302e38, inset #25232b / #1c1a22, hairline white 5%,
- *   text #f5f6f8, dim white 58%, accent hsl(255 100% 70%) = osu!lazer's Purple hue,
- *   panels 22px radius with 24px padding and a soft 0 18 36 shadow, nested cards 15-18px,
- *   controls 10px, hero buttons are pills, nav items 36px high / 600 weight,
- *   tabs 12px 24px / 700 weight, font M PLUS Rounded 1c.
- *
- * Loaded after every other stylesheet, so it restates the tokens and the shared
- * components; page-specific CSS keeps working on top of it.
+ * Every section of the site has a colour of its own (see data-section below), and the surfaces and the accent are made
+ * from it: a patterned band in that colour behind the bar, and one connected sheet on top of it that starts with the
+ * title and the tabs and runs down to the footer. Loaded last: it restates the tokens and the shared components, and the
+ * page styles before it keep working on top of the tokens. A theme from the marketplace replaces the tokens, so nothing
+ * below may hard-code a colour a theme would want to change.
  */
 
 :root {
-    --page-bg: #202026;
-    --panel: #302e38;
-    --inset: #25232b;
-    --inset-deep: #1c1a22;
-    --hair: rgba(255, 255, 255, 0.05);
-    --hair-strong: rgba(255, 255, 255, 0.08);
+    /* The colour of the section. site-nav.vue sets data-section on <html>. */
+    --hue: 333;
+    --vivid: 100%;
 
+    --page-bg: hsl(var(--hue) 18% 8%);
+    --panel: hsl(var(--hue) 14% 17%);
+    --inset: hsl(var(--hue) 17% 11%);
+    --inset-deep: hsl(var(--hue) 20% 7%);
+    --hair: rgba(255, 255, 255, 0.07);
+    --hair-strong: rgba(255, 255, 255, 0.13);
+
+    --text: hsl(var(--hue) 20% 97%);
+    --text-soft: hsl(var(--hue) 12% 87%);
+    --muted: hsl(var(--hue) 10% 70%);
+
+    --accent: hsl(var(--hue) var(--vivid) 72%);
+    --accent-soft: hsl(var(--hue) var(--vivid) 81%);
+    --accent-dark: hsl(var(--hue) var(--vivid) 60%);
+    --accent-ink: hsl(var(--hue) 60% 9%);
+    --accent-tint: hsl(var(--hue) var(--vivid) 72% / 0.15);
+
+    --danger: #ff7d90;
+
+    /* Made from the tokens above, so they follow a theme. */
     --bg: var(--page-bg);
     --bg-alt: var(--page-bg);
     --bg-card: var(--panel);
     --bg-panel: var(--panel);
     --bg-soft: var(--inset);
-
-    --text: #f5f6f8;
-    --text-soft: rgba(255, 255, 255, 0.86);
-    --muted: rgba(255, 255, 255, 0.58);
-
-    --accent: #8c66ff;
-    --accent-soft: #a98cff;
-    --accent-dark: #7a52f0;
-    --accent-ink: #ffffff;
-    --accent-tint: rgba(140, 102, 255, 0.16);
-
     --border: var(--hair);
     --line: var(--hair);
+    --raise: color-mix(in srgb, var(--text) 5%, transparent);
+    --raise-strong: color-mix(in srgb, var(--text) 10%, transparent);
 
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 22px;
+    --radius-sm: 6px;
+    --radius-md: 9px;
+    --radius-lg: 14px;
 
-    --danger: #ff6b81;
-    --shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+[data-section="leaderboard"] { --hue: 130; --vivid: 55%; }
+[data-section="beatmaps"] { --hue: 200; --vivid: 90%; }
+[data-section="social"] { --hue: 255; }
+[data-section="help"] { --hue: 28; --vivid: 90%; }
+[data-section="staff"] { --hue: 225; --vivid: 90%; }
 
 body {
     background: var(--page-bg);
@@ -57,7 +66,8 @@ body {
 }
 
 ::selection {
-    background: rgba(140, 102, 255, 0.45);
+    background: var(--accent);
+    color: var(--accent-ink);
 }
 
 :focus-visible {
@@ -82,9 +92,9 @@ a {
     min-height: 40px;
     padding: 0 20px;
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-ink);
     font: inherit;
     font-size: 14.4px;
     font-weight: 700;
@@ -101,7 +111,6 @@ a {
 .button-danger:hover:not(:disabled) {
     filter: none;
     text-decoration: none;
-    transform: translateY(-1px);
 }
 
 .button:hover:not(:disabled) {
@@ -111,7 +120,7 @@ a {
 .button:active:not(:disabled),
 .button-ghost:active:not(:disabled),
 .button-danger:active:not(:disabled) {
-    transform: translateY(0);
+    transform: scale(0.97);
 }
 
 .button:disabled,
@@ -123,20 +132,20 @@ a {
 
 .button-ghost,
 .button-quiet {
-    border-color: var(--hair);
-    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--hair-strong);
+    background: var(--raise);
     color: var(--text);
 }
 
 .button-ghost:hover:not(:disabled) {
     border-color: var(--hair-strong);
-    background: rgba(255, 255, 255, 0.09);
+    background: var(--raise-strong);
 }
 
 .button-danger,
 .button-danger:hover:not(:disabled) {
     border-color: transparent;
-    background: var(--danger);
+    background: color-mix(in srgb, var(--danger) 70%, #000);
     color: #fff;
 }
 
@@ -144,15 +153,12 @@ a {
     min-height: 32px;
     padding: 0 12px;
     font-size: 13.6px;
-    border-radius: 10px;
 }
 
-/* hero actions are big pills on the reference site */
 .hero-actions .button,
 .hero-actions .button-ghost {
-    min-height: 52px;
+    min-height: 48px;
     padding: 0 28px;
-    border-radius: 999px;
     font-size: 16px;
 }
 
@@ -173,8 +179,8 @@ form input,
 textarea {
     min-height: 40px;
     padding: 0 14px;
-    border: 1px solid var(--hair);
-    border-radius: 12px;
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-md);
     background: var(--inset);
     color: var(--text);
     font: inherit;
@@ -227,38 +233,39 @@ input[type="radio"] {
     accent-color: var(--accent);
 }
 
+input[type="radio"] {
+    flex: none;
+    width: auto;
+}
+
 /* ----------------------------------------------------------------- panels */
 
 .card,
 .mode-bar {
-    padding: 24px;
-    border: 1px solid var(--hair);
-    border-radius: 22px;
+    padding: 20px;
+    border: 0;
+    border-radius: var(--radius-lg);
     background: var(--panel);
-    box-shadow: var(--shadow);
+    box-shadow: none;
 }
 
-.mode-bar {
-    padding: 10px;
-}
-
-/* nested cards sit one step down: lighter wash, 15-18px corners */
+/* nested cards: one step lighter, a tighter corner */
 .stat-card,
 .mapset-card {
     border: 1px solid var(--hair);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.035);
+    border-radius: var(--radius-md);
+    background: var(--raise);
     box-shadow: none;
 }
 
 .card-danger {
-    border-color: rgba(255, 107, 129, 0.45);
+    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
 .card h2,
 .card h3 {
-    font-size: 20px;
-    font-weight: 800;
+    font-size: 18px;
+    font-weight: 700;
     letter-spacing: 0;
 }
 
@@ -276,8 +283,10 @@ h1 {
 .table th {
     border-bottom: 1px solid var(--hair);
     color: var(--muted);
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .table td {
@@ -286,14 +295,14 @@ h1 {
 }
 
 .table tbody tr:hover td {
-    background: rgba(140, 102, 255, 0.07);
+    background: var(--accent-tint);
 }
 
 /* -------------------------------------------------------------------- nav */
 
 .nav {
     border-bottom: 1px solid var(--hair);
-    background: #1e1e1e;
+    background: var(--inset-deep);
     box-shadow: none;
 }
 
@@ -305,7 +314,7 @@ h1 {
 .nav-user,
 .nav-menu-trigger {
     min-height: 36px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--muted);
     font-size: 14.4px;
     font-weight: 600;
@@ -328,7 +337,7 @@ h1 {
 }
 
 .nav-menu-trigger {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--raise);
 }
 
 .nav-menu-trigger:hover,
@@ -339,7 +348,7 @@ h1 {
 .nav-menu-panel {
     padding: 8px;
     border: 1px solid var(--hair);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     background: var(--panel);
     box-shadow: var(--shadow);
 }
@@ -361,43 +370,152 @@ h1 {
 }
 
 .nav-menu-item.is-danger:hover {
-    background: rgba(255, 107, 129, 0.16);
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
     color: var(--danger);
 }
 
 /* -------------------------------------------------------------- mode tabs */
 
+/* One picked out of a few: the modes, the tabs of the settings. */
+.segments,
+.mode-tabs,
+.mode-variants {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: var(--inset-deep);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.segments {
+    align-self: flex-start;
+}
+
+.segments > button,
 .mode-tab,
 .mode-variant {
-    padding: 12px 24px;
-    border: 1px solid var(--hair);
-    border-radius: 10px;
-    background: var(--panel);
-    color: var(--text);
-    font-size: 16px;
-    font-weight: 700;
-    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
+    flex: none;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14.4px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
 }
 
+.segments > button:hover,
 .mode-tab:hover:not(:disabled),
 .mode-variant:hover:not(:disabled) {
-    border-color: var(--hair-strong);
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--raise);
+    color: var(--text);
 }
 
+.segments > button[aria-selected="true"],
 .mode-tab.active,
 .mode-tab.active:hover,
 .mode-variant.active,
 .mode-variant.active:hover {
-    border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-ink);
+}
+
+.mode-variant:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.segments > button:focus-visible,
+.mode-tab:focus-visible,
+.mode-variant:focus-visible {
+    outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------- switches */
+
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    cursor: pointer;
+}
+
+.switch-row-text {
+    display: grid;
+    gap: 2px;
+}
+
+.switch-row-label {
+    color: var(--text);
+    font-weight: 600;
+}
+
+input.switch {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 24px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--hair-strong);
+    border-radius: 999px;
+    background: var(--inset-deep);
+    cursor: pointer;
+    appearance: none;
+    transition: background-color 0.18s var(--ease);
+}
+
+input.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+input.switch:checked,
+input.switch:checked:hover {
+    border-color: transparent;
+    background: var(--accent);
+}
+
+input.switch:checked::after {
+    background: var(--accent-ink);
+    transform: translateX(16px);
+}
+
+input.switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    input.switch,
+    input.switch::after {
+        transition: none;
+    }
 }
 
 /* ---------------------------------------------------------------- scrolls */
 
 * {
-    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    scrollbar-color: var(--hair-strong) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -407,7 +525,7 @@ h1 {
 
 ::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
+    background: var(--hair-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -416,6 +534,297 @@ h1 {
     .button-danger {
         transition: none;
         transform: none;
+    }
+}
+
+/* --------------------------------------------- the page: band, sheet, header */
+
+/*
+ * The band is drawn behind the top of the page, the sheet behind everything from the header down. Both are pseudo
+ * elements with a negative z-index, so no page has to be wrapped in anything. The sheet is simply taller than any page;
+ * .page cuts it off at its own end, and the footer covers the last part of it.
+ */
+.page {
+    --sheet: color-mix(in srgb, var(--panel) 45%, var(--page-bg));
+    --band: color-mix(in oklab, var(--accent-dark) 62%, #0d0b12);
+    position: relative;
+    isolation: isolate;
+    overflow-y: clip;
+}
+
+.page,
+.page-wide,
+.connect-page-wrapper {
+    max-width: 1120px;
+}
+
+.page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 50vw);
+    z-index: -1;
+    width: 100vw;
+    height: 340px;
+    background: linear-gradient(180deg, transparent 40%, var(--page-bg) 98%), url("/css/band.svg") center top / auto 277px,
+        var(--band);
+}
+
+/* A profile with a picture of its own shows that instead. */
+.page .profile-backdrop {
+    z-index: -2;
+}
+
+.page:has(> .profile-backdrop[style*="url("])::before {
+    display: none;
+}
+
+.page-head {
+    position: relative;
+    margin: 0 -20px 20px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--panel);
+}
+
+.page > .nav:has(~ .page-head) {
+    margin-bottom: 44px;
+}
+
+.page-head::before,
+.home-grid::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: 100000px;
+    border-radius: inherit;
+    background: var(--sheet);
+}
+
+.page-head-row {
+    gap: 14px;
+    min-height: 76px;
+    margin: 0;
+    padding: 14px 0;
+}
+
+.page-head-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    font-size: 16px;
+}
+
+.page-head h1 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.page-tabs {
+    gap: 4px;
+    margin: 0 -20px;
+    padding: 0 8px;
+    border-top: 1px solid var(--hair);
+}
+
+.page-tabs a {
+    padding: 12px 12px 11px;
+}
+
+/* The modes are the second strip of the header. */
+.page > .page-head:has(~ .mode-bar) {
+    margin-bottom: 0;
+}
+
+/* On a clan page the modes come after its card. */
+.page > .page-head:has(~ .card ~ .mode-bar) {
+    margin-bottom: 20px;
+}
+
+.page > .mode-bar {
+    margin: 0 -20px 20px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--hair);
+    border-radius: 0;
+}
+
+/* The search and the top of a profile belong to the header as well. */
+.page > .page-head:has(~ .search-panel, ~ .beatmap-hero, ~ .score-panel) {
+    margin-bottom: 0;
+}
+
+.page > .search-panel {
+    margin: 0 -20px 20px;
+    padding: 20px;
+    border: 0;
+    border-top: 1px solid var(--hair);
+    border-radius: 0;
+}
+
+.search-panel .search-field {
+    margin-bottom: 14px;
+}
+
+.search-panel .search-field-input {
+    min-height: 48px;
+    font-size: 16px;
+}
+
+.page > .mode-bar:has(~ .profile-card) {
+    margin-bottom: 0;
+}
+
+.page > .beatmap-hero,
+.page > .score-panel,
+.page > .card.profile-card {
+    margin: 0 -20px 20px;
+    border: 0;
+    border-radius: 0;
+}
+
+.field-label {
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.page > .footer {
+    position: relative;
+    border-top: 0;
+    background: var(--inset-deep);
+}
+
+/* -------------------------------------------------------------- front page */
+
+/* The picture reaches up behind the bar. */
+.page > .nav:has(+ .hero-band) {
+    margin-bottom: -64px;
+}
+
+.page > .nav + .hero-band {
+    padding-top: 128px;
+}
+
+.hero-band {
+    padding-bottom: 110px;
+    background-color: var(--band);
+}
+
+.hero-band:not([style*="url("]):not(.has-video-bg) {
+    background-image: url("/css/band.svg");
+    background-position: center top;
+    background-size: auto;
+}
+
+.hero-inner {
+    max-width: 900px;
+}
+
+.hero-title {
+    font-size: clamp(2.2rem, 3vw + 1rem, 3.4rem);
+    letter-spacing: -0.02em;
+}
+
+/* The figures are the header of the sheet and reach into the picture. */
+.page > .stat-strip {
+    position: relative;
+    z-index: 2;
+    margin: -44px -20px 0;
+    padding: 18px 20px;
+    border: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--panel);
+}
+
+.stat-strip-item {
+    border-color: var(--hair);
+}
+
+.home-grid {
+    position: relative;
+    margin: 0 -20px;
+    padding: 20px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.stat-strip ~ .home-grid {
+    border-radius: 0;
+}
+
+@media (max-width: 1159px) {
+    .page-head,
+    .page > .stat-strip,
+    .home-grid {
+        border-radius: 0;
+    }
+
+    .page > .nav:has(~ .page-head) {
+        margin-bottom: 12px;
+    }
+}
+
+@media (max-width: 760px) {
+    .page-head-row {
+        min-height: 60px;
+        padding: 10px 0;
+    }
+
+    .page-head-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
+
+    .page-head h1 {
+        font-size: 20px;
+    }
+
+    .nav-inner {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .nav .nav-brand,
+    .nav-brand-text {
+        min-width: 0;
+    }
+
+    .nav-name,
+    .nav-tagline {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .nav .nav-actions {
+        gap: 6px;
+    }
+
+    .page > .mode-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .hero-band {
+        padding-bottom: 84px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    /* The name gets what the figures leave, and is cut off instead of widening the table. */
+    .rank-table td:has(.rank-name) {
+        width: 99%;
+        max-width: 0;
     }
 }
 
@@ -439,8 +848,7 @@ h1 {
     left: 0;
     right: 0;
     height: 100%;
-    border-bottom: 1px solid var(--hair);
-    background: #1e1e1e;
+    background: transparent;
     transition: height 0.35s var(--ease), background-color 0.35s var(--ease), box-shadow 0.35s var(--ease),
         border-radius 0.35s var(--ease);
 }
@@ -470,9 +878,7 @@ h1 {
 
 .nav-compact .nav::before {
     height: calc(100% - 14px);
-    background: rgba(30, 30, 30, 0.88);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: var(--inset-deep);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
@@ -533,6 +939,18 @@ body {
     gap: 16px;
 }
 
+.nav-brand {
+    flex: none;
+}
+
+html:not(.nav-compact) .nav :is(.nav-name, .nav-tagline, .nav-group > a, .nav-menu-trigger, .nav-toggle) {
+    color: #fff;
+}
+
+html:not(.nav-compact) .nav-group > a.is-current {
+    background: rgba(255, 255, 255, 0.14);
+}
+
 .nav-links {
     flex-shrink: 1;
     min-width: 0;
@@ -542,7 +960,6 @@ body {
     flex-shrink: 0;
 }
 
-.connect-badge-pill i,
 .connect-support-btn i,
 .connect-copy-btn i {
     margin-right: 4px;
@@ -573,8 +990,8 @@ body {
 
 .connect-spoiler {
     border: 1px solid var(--hair);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.035);
+    border-radius: var(--radius-lg);
+    background: var(--raise);
     overflow: hidden;
 }
 
@@ -598,7 +1015,7 @@ body {
 }
 
 .connect-spoiler-summary:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--raise);
 }
 
 .connect-spoiler-icon {

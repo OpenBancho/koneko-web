@@ -15,26 +15,38 @@
         integrity="sha384-e63PxU+bF69fxq4IOqAiqfEE+pVdhdmzPznvU+9nLWvx6JESH/MwQc1IoJJ4rn6D"
         crossorigin="anonymous">
     
+    <!-- The sheet above skips weight 500, which several rules ask for: it is mapped onto the SemiBold file. -->
+    <style>
+        @font-face {
+            font-family: "Torus";
+            font-weight: 500;
+            font-display: swap;
+            src: url("https://fonts.cdnfonts.com/s/51361/TorusSemiBold.d263d500.woff") format("woff");
+        }
+    </style>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
         integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
         crossorigin="anonymous" referrerpolicy="no-referrer">
     
-    <link rel="stylesheet" href="/css/koneko-base.css?v=reorg-1">
-    <link rel="stylesheet" href="/css/koneko-pages.css?v=reorg-1">
+    <link rel="stylesheet" href="/css/koneko-base.css?v=sheet-1">
+    <link rel="stylesheet" href="/css/koneko-pages.css?v=sheet-1">
     <link rel="stylesheet" href="/css/koneko-settings.css?v=reorg-1">
-    <link rel="stylesheet" href="/css/koneko-admin.css?v=reorg-1">
-    <link rel="stylesheet" href="/css/koneko-features.css?v=reorg-1">
-    <link rel="stylesheet" href="/css/koneko-responsive.css?v=reorg-1">
+    <link rel="stylesheet" href="/css/koneko-admin.css?v=staff-1">
+    <link rel="stylesheet" href="/css/koneko-features.css?v=sheet-1">
+    <link rel="stylesheet" href="/css/koneko-responsive.css?v=reorg-2">
 
-    <link rel="stylesheet" href="/css/beatmaps.css?v=beatmaps-diffopen-8">
+    <link rel="stylesheet" href="/css/beatmaps.css?v=sheet-1">
 
-    <link rel="stylesheet" href="/css/home-panels.css?v=home-panels-13">
+    <link rel="stylesheet" href="/css/home-panels.css?v=sheet-1">
+
+    <link rel="stylesheet" href="/css/koneko-community.css?v=staff-1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
 
-    <link rel="stylesheet" href="/css/osu-theme.css?v=theme-10">
+    <link rel="stylesheet" href="/css/osu-theme.css?v=sheet-1">
 
 @pluginHead
 </head>
@@ -255,6 +267,21 @@
                     body: body === undefined ? undefined : JSON.stringify(body)
                 });
 
+                return this.answerOf(response);
+            },
+            /** Uploads one file as it is. */
+            async sendFile(path, file) {
+                if (file.size > 8 * 1024 * 1024) throw new Error("The file is too large (8 MB maximum).");
+
+                return this.answerOf(await fetch(path, {
+                    method: "POST",
+                    headers: { "Accept": "application/json", "Content-Type": file.type || "application/octet-stream" },
+                    credentials: "same-origin",
+                    body: file
+                }));
+            },
+            /** The JSON of an answer. Throws what the server said when it refused. */
+            async answerOf(response) {
                 let answer = null;
 
                 try {
@@ -306,7 +333,8 @@
                 return names[String(status)] || "unknown";
             },
             modeName(mode) {
-                const names = ["osu!", "taiko", "catch", "mania"];
+                const names = ["osu!", "taiko", "catch", "mania", "osu! relax", "taiko relax", "catch relax", "mania relax",
+                    "osu! autopilot"];
                 return names[Number(mode)] || "osu!";
             },
             fmtLength(seconds) {
@@ -337,6 +365,81 @@
                 return "fi fi-" + value;
             },
 
+            /**
+             * Fills a page the FastLoad way: the copy of the last visit at once, then the fresh answer over it.
+             * Needs `loading` and `failed` in the component's data. An answer that comes in after a newer
+             * request (another mode, another page) is dropped.
+             */
+            async loadFast(key, loader, apply) {
+                const run = (this._fastRun = (this._fastRun || 0) + 1);
+                const cached = this.fastLoad(key);
+
+                this.failed = "";
+                this.loading = !cached;
+
+                if (cached) apply(cached);
+
+                try {
+                    const body = await loader();
+
+                    if (run !== this._fastRun) return;
+
+                    apply(body);
+                    this.fastSave(key, body);
+                } catch (e) {
+                    // The stored copy stays up through an outage, but not for something that is gone.
+                    if (run === this._fastRun && (!cached || e.status === 404)) {
+                        this.failed = e.status === 404 ? "missing" : "unreachable";
+                    }
+                } finally {
+                    if (run === this._fastRun) this.loading = false;
+                }
+            },
+
+            // The full name of a country, from the browser's own list. A code it does not know stays a code.
+            countryName(code) {
+                const value = String(code || "").trim().toUpperCase();
+
+                if (!/^[A-Z]{2}$/.test(value)) return "";
+
+                try {
+                    return new Intl.DisplayNames(["en"], { type: "region" }).of(value) || value;
+                } catch (e) {
+                    return value;
+                }
+            },
+
+            avatarOf(id) {
+                return "https://a." + koneko.domain + "/" + id;
+            },
+
+            // Big sums as 12.3M: a ranking row has no room for thirteen digits. The title keeps the exact number.
+            fmtShort(value) {
+                if (value === null || value === undefined) return "-";
+
+                return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(value);
+            },
+
+            // The mode number in the address bar, or 0.
+            modeFromAddress() {
+                const mode = Number(new URLSearchParams(window.location.search).get("mode"));
+
+                return [1, 2, 3, 4, 5, 6, 8].includes(mode) ? mode : 0;
+            },
+
+            // Keeps the filters in the address bar, so the page can be linked. Empty values are left out.
+            keepAddress(values) {
+                const query = new URLSearchParams();
+
+                Object.keys(values).forEach(name => {
+                    if (values[name]) query.set(name, String(values[name]));
+                });
+
+                const suffix = query.toString() ? "?" + query.toString() : "";
+
+                history.replaceState(history.state, "", window.location.pathname + suffix);
+            },
+
             groupStyle(group) {
                 const raw = String((group && group.colour) || "");
                 const colour = /^[0-9a-fA-F]{6}$/.test(raw) ? raw : "8a8a8a";
@@ -346,6 +449,22 @@
                     borderColor: "#" + colour,
                     backgroundColor: "#" + colour + "1f"
                 };
+            },
+
+            starColor(stars) {
+                const value = Number(stars || 0);
+
+                // Never rated: grey, so it cannot be mistaken for an easy map.
+                if (value <= 0) return "#5a5a63";
+
+                if (value < 2) return "#4fc0ff";
+                if (value < 2.7) return "#4fffd5";
+                if (value < 4) return "#7cff4e";
+                if (value < 5.3) return "#f2f261";
+                if (value < 6.5) return "#ff8068";
+                if (value < 8) return "#ff4e6f";
+
+                return "#a653ff";
             },
 
             fmtRank(value) {
@@ -447,6 +566,11 @@
 
                 return date ? date.toLocaleDateString() : "-";
             },
+            fmtDateTime(value) {
+                const date = this.asDate(value);
+
+                return date ? date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "-";
+            },
             setTitle(text) {
                 const name = koneko.site && koneko.site.name ? koneko.site.name : "koneko";
                 document.title = text ? text + " | " + name : name;
@@ -480,6 +604,13 @@
                 const items = (koneko.plugins && koneko.plugins.nav) || [];
 
                 return placement === "footer" ? items.filter(item => item.footer) : items;
+            },
+
+            /** Whether this visitor should not be offered a link to a page, see PageAccess. */
+            linkHidden(href) {
+                const hidden = (koneko.site && koneko.site.hiddenPages) || [];
+
+                return hidden.some(path => href === path || String(href).startsWith(path + "/"));
             },
 
             pluginNavHidden() {
@@ -539,7 +670,7 @@
     })();
 </script>
 
-<script src="/js/turbo.js?v=turbo-1"></script>
+<script src="/js/turbo.js?v=turbo-2"></script>
 
 @pluginBody
 

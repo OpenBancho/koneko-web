@@ -1,7 +1,8 @@
 # koneko-web site configuration.
 #
-# This file holds the texts of the site. It is re-read on every start, so a
-# restart is enough to change anything here - no rebuild needed.
+# The easy way to change all of this is the staff panel: "Customize" and "Settings".
+# What is saved there wins over the server, links, home and frontend sections of this file,
+# which are only the starting values.
 # Copy it to .config/config.yml, which is where the site reads it from.
 
 server:
@@ -17,8 +18,7 @@ server:
     Write the description of your server here. Plain text, blank lines make
     paragraphs.
 
-    This text lives in .config/config.yml, so changing it only needs a
-    restart.
+    You can change this text in the staff panel, under Customize.
 
 links:
   # Discord invite. Leave empty to hide the button.
@@ -66,6 +66,27 @@ home:
   # Leave empty to hide the strip entirely.
   announcement: ""
   announcement_link: ""
+
+# What visitors can see and do. In the staff panel this is under Settings, Frontend.
+frontend:
+  # Who sees a page, by its address: members_link (only players who are logged in
+  # get a link), members (only they can open it) or nobody. A page that is not
+  # named here is for everyone.
+  pages: {}
+  #   "/support": members
+
+  # Comments under beatmaps and news on the website.
+  comments: true
+
+  # The Relax and Autopilot choices of rankings, profiles and score lists.
+  special_modes: true
+
+  # false asks search engines to leave the site out.
+  search_engines: true
+
+  # true loads fonts, icons and Vue through this server, so that Google, Cloudflare
+  # and the other hosts never see your visitors. Recommended in the EU.
+  local_files: false
 
 # Settings of the .jar plugins. Everything under a plugin id is handed to that
 # plugin as its settings, so a plugin can be configured without touching its

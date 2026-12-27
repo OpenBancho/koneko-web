@@ -205,6 +205,26 @@ class MarketplaceTest {
     }
 
     @Test
+    void downloadNumbersAreOnlyAHint() throws Exception {
+        String secret = URL + "private/" + ACCESS_KEY + "/";
+        web.put(URL + "themes.json", MAPPER.writeValueAsBytes(List.of(Map.of("id", "night", "name", "Night", "version", "1.0.0"))));
+        publish(URL, offer(URL, "hello", "1.0.0"), offer(URL, "fresh", "1.0.0"));
+        publish(secret, offer(secret, "closed", "1.0.0"));
+        marketplace.setAccessKey(ACCESS_KEY);
+        assertNull(plugin("hello").get("downloads"));
+
+        web.put(URL + "downloads.json", "{\"plugins\":{\"hello\":3,\"closed\":9},\"themes\":{\"night\":2}}".getBytes());
+        assertEquals(3L, plugin("hello").get("downloads"));
+        assertEquals(0L, plugin("fresh").get("downloads"));
+        assertEquals(2L, theme("night").get("downloads"));
+        assertNull(plugin("closed").get("downloads"));
+
+        web.put(URL + "downloads.json", "<html>".getBytes());
+        assertNull(plugin("hello").get("downloads"));
+        assertNull(marketplace.view(true).get("error"));
+    }
+
+    @Test
     void refusesAChangedCatalogue() throws Exception {
         byte[] index = publish(URL, offer(URL, "hello", "1.0.0"));
         web.put(URL + "index.json", new String(index).replace("1.0.0", "1.0.1").getBytes());

@@ -241,6 +241,12 @@
     border-top: 1px solid var(--border);
 }
 
+.doc-body > h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
 .doc-body h3 {
     margin: 20px 0 8px;
     font-size: 1.05rem;
@@ -431,10 +437,8 @@
 }
 
 .profile-quick-label {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .05em;
     color: var(--muted);
 }
 
@@ -513,10 +517,8 @@
 }
 
 .swatch-label {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--muted);
 }
 
@@ -676,7 +678,7 @@
    carries it, so the name can no longer ride up onto the picture. */
 .profile-card .profile-head {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: 16px;
     margin: 0;
     padding: 0 24px;
@@ -694,7 +696,7 @@
 
 .profile-card .profile-identity {
     min-width: 0;
-    padding-bottom: 6px;
+    padding-top: 12px;
 }
 
 .profile-card .profile-name {
@@ -764,10 +766,8 @@
 }
 
 .profile-graph-title {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .05em;
     color: var(--muted);
 }
 
@@ -859,10 +859,8 @@
 }
 
 .best-replay-label {
-    font-size: 0.72rem;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--muted);
 }
 

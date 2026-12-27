@@ -301,7 +301,7 @@ textarea.is-invalid {
  * Native checkboxes ignore the page's colours entirely and render in the
  * platform's own blue, which was the last unbranded blue left on the site.
  */
-input[type="checkbox"] {
+input[type="checkbox"]:not(.switch) {
     appearance: none;
     width: 16px;
     height: 16px;
@@ -314,16 +314,16 @@ input[type="checkbox"] {
     flex-shrink: 0;
 }
 
-input[type="checkbox"]:hover {
+input[type="checkbox"]:not(.switch):hover {
     border-color: var(--accent);
 }
 
-input[type="checkbox"]:checked {
+input[type="checkbox"]:not(.switch):checked {
     background: var(--accent);
     border-color: var(--accent);
 }
 
-input[type="checkbox"]:checked::after {
+input[type="checkbox"]:not(.switch):checked::after {
     content: "";
     position: absolute;
     left: 4px;
@@ -343,8 +343,6 @@ input[type="checkbox"]:checked::after {
     color: var(--muted);
     font-size: 11.5px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
 }
 
 .table tbody tr {
@@ -360,7 +358,6 @@ input[type="checkbox"]:checked::after {
     .button,
     .nav-links a,
     .admin-side-link,
-    .admin-tab,
     .nav-menu-item {
         min-height: 44px;
         display: inline-flex;
@@ -399,8 +396,7 @@ input[type="checkbox"]:checked::after {
     margin-bottom: 28px;
 }
 
-.page > .nav + .hero,
-.page > .nav + .hero-band {
+.page > .nav + .hero {
     padding-top: 8px;
 }
 
@@ -438,7 +434,7 @@ input[type="checkbox"]:checked::after {
     padding: 0;
     border: none;
     background: none;
-    border-radius: 0;
+    border-radius: var(--radius-md);
 }
 
 .mode-tabs {
@@ -525,7 +521,6 @@ input[type="checkbox"]:checked::after {
 }
 
 .profile-rank-followers .profile-rank-value {
-    font-size: 18px;
     color: var(--text);
 }
 
@@ -636,8 +631,6 @@ body {
     color: var(--text);
     font-size: 11.5px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
 }
 
 .footer-column a {
@@ -726,11 +719,6 @@ body {
 
 .admin-page > .card {
     padding: 20px 22px;
-}
-
-.admin-side {
-    padding: 8px;
-    gap: 2px;
 }
 
 .admin-page .card > h2,
@@ -1019,9 +1007,7 @@ body {
     align-items: center;
     gap: 6px;
     color: var(--muted);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 13px;
     flex: 0 0 auto;
 }
 
@@ -1237,18 +1223,6 @@ body {
 .connect-hero-header {
     text-align: center;
     margin-bottom: 36px;
-}
-
-.connect-badge-pill {
-    display: inline-block;
-    padding: 4px 14px;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border);
-    color: var(--accent);
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin-bottom: 12px;
 }
 
 .connect-main-title {
@@ -1659,9 +1633,7 @@ body {
 }
 
 .daily-tabs-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 13px;
 }
 
 .daily-empty {
@@ -1781,7 +1753,7 @@ body {
 
 .daily-pill.is-picked {
     border-color: var(--accent);
-    background: rgba(255, 77, 141, 0.18);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .daily-pill-orb {
@@ -1959,7 +1931,7 @@ body {
 .daily-chip.is-required {
     border-color: var(--accent);
     color: var(--accent-soft);
-    background: rgba(255, 77, 141, 0.14);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .daily-chip-legend {

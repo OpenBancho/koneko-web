@@ -52,6 +52,8 @@
 
                 <div class="captcha" v-if="captchaEnabled" ref="captcha"></div>
 
+                <koneko-slot name="register.form"></koneko-slot>
+
                 <p class="error" v-if="error">{{ error }}</p>
 
                 <button class="button" type="submit" :disabled="busy">
@@ -114,7 +116,10 @@
                 return api && typeof api.render === "function" ? api : null;
             },
 
-            async submit() {
+            async submit(event) {
+                // What plugins added to the form: only their fields have a name.
+                const extra = Object.fromEntries(new FormData(event.target));
+
                 if (this.password !== this.confirmation) {
                     this.error = "The two passwords do not match.";
                     return;
@@ -130,6 +135,7 @@
 
                 try {
                     const payload = {
+                        ...extra,
                         username: this.username,
                         email: this.email,
                         password: this.password,

@@ -1,6 +1,7 @@
 <template id="friends-view">
 <div class="page">
     <site-nav></site-nav>
+    <page-head title="Followers" icon="fas fa-heart"></page-head>
 
     <koneko-slot name="page.top"></koneko-slot>
 

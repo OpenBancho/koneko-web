@@ -9,6 +9,7 @@ import com.osuserverlist.koneko.auth.UserSession;
 import com.osuserverlist.koneko.auth.Verification;
 import com.osuserverlist.koneko.config.CaptchaProvider;
 import com.osuserverlist.koneko.config.SiteConfig;
+import com.osuserverlist.koneko.plugin.PageAccess;
 import com.osuserverlist.koneko.plugin.PluginBootstrap;
 import com.osuserverlist.koneko.plugin.PluginService;
 import com.osuserverlist.koneko.plugin.api.Events;
@@ -35,7 +36,7 @@ public final class VueState {
 
         UserSession session = Auth.current(ctx);
 
-        state.put("site", site());
+        state.put("site", site(session != null));
         state.put("domain", App.env.getDomain());
         state.put("user", user(session));
         state.put("fastload", fastload());
@@ -66,7 +67,7 @@ public final class VueState {
         CaptchaProvider provider = captcha ? App.env.getCaptchaProvider() : CaptchaProvider.NONE;
 
         Map<String, Object> registration = new LinkedHashMap<>();
-        registration.put("enabled", App.env.isRegistrationEnabled());
+        registration.put("enabled", App.site.getServer().isRegistration());
         registration.put("captcha", captcha);
         registration.put("captchaProvider", provider.name());
         registration.put("captchaSiteKey", captcha ? App.env.getCaptchaSiteKey() : "");
@@ -86,13 +87,14 @@ public final class VueState {
         return fastload;
     }
 
-    private static Map<String, Object> site() {
+    private static Map<String, Object> site(boolean loggedIn) {
         SiteConfig config = App.site;
 
         Map<String, Object> site = new LinkedHashMap<>();
         site.put("name", config.getServer().getName());
         site.put("tagline", config.getServer().getTagline());
         site.put("description", config.getServer().getDescription());
+        site.put("profileBanner", config.getServer().getProfileBanner());
 
         Map<String, Object> links = new LinkedHashMap<>();
         links.put("discord", config.getLinks().getDiscord());
@@ -116,6 +118,10 @@ public final class VueState {
         home.put("announcement", config.getHome().getAnnouncement());
         home.put("announcementLink", config.getHome().getAnnouncementLink());
         site.put("home", home);
+
+        // The addresses this visitor gets no links to; the pages themselves are guarded by PageAccess.
+        site.put("hiddenPages", PageAccess.hidden(loggedIn));
+        site.put("specialModes", config.getFrontend().isSpecialModes());
 
         return site;
     }

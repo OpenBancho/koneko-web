@@ -229,6 +229,13 @@ public final class BanchoApi {
     public JsonNode request(String method, String path, Map<String, String> query,
             String body, String contentType, String accessToken) throws ApiException {
 
+        return request(method, path, query, body, contentType, accessToken, Map.of());
+    }
+
+    /** The same with extra request headers, such as the player the website acts for. */
+    public JsonNode request(String method, String path, Map<String, String> query,
+            String body, String contentType, String accessToken, Map<String, String> headers) throws ApiException {
+
         String verb = method == null ? "GET" : method.trim().toUpperCase(java.util.Locale.ROOT);
         String payload = body == null ? "" : body;
 
@@ -244,6 +251,8 @@ public final class BanchoApi {
         if (accessToken != null && !accessToken.isBlank()) {
             builder.header("Authorization", "Bearer " + accessToken);
         }
+
+        headers.forEach(builder::header);
 
         HttpRequest.BodyPublisher publisher =
                 HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8);

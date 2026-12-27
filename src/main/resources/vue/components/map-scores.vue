@@ -16,7 +16,7 @@
                         @click="pickMode(option.id)">{{ option.name }}</button>
                 </div>
 
-                <div class="variant-picker">
+                <div class="variant-picker" v-if="$koneko.site.specialModes">
                     <button class="variant-chip" v-for="option in variants" :key="option.id"
                         :class="{ active: variant === option.id }"
                         :disabled="!option.allowed"

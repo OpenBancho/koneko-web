@@ -57,7 +57,9 @@ public final class AccountRoutes {
             "2fa", "/api/v1/me/2fa",
             // Following: follow, unfollow and remove_follower share one action,
             // which one a call means is in the body - the same arrangement as 2fa.
-            "friends", "/api/v1/me/friends");
+            "friends", "/api/v1/me/friends",
+            // Everything about the own clan, from founding to leaving; the body names the step.
+            "clan", "/api/v1/me/clan");
 
     private AccountRoutes() {
     }
@@ -65,7 +67,8 @@ public final class AccountRoutes {
     public static void register(JavalinConfig config) {
         config.routes.get("/account/me", AccountRoutes::me);
         config.routes.get("/account/2fa", AccountRoutes::twoFactor);
-        config.routes.get("/account/friends", AccountRoutes::friends);
+        config.routes.get("/account/friends", ctx -> read(ctx, "/api/v1/me/friends", "friends"));
+        config.routes.get("/account/clan", ctx -> read(ctx, "/api/v1/me/clan", "clan"));
         config.routes.get("/account/friends/status", AccountRoutes::friendStatus);
         config.routes.post("/account/avatar", AccountRoutes::avatar);
         config.routes.post("/account/badge-icon", AccountRoutes::badgeIcon);
@@ -268,7 +271,7 @@ public final class AccountRoutes {
         }
     }
 
-    private static boolean sameOrigin(Context ctx) {
+    static boolean sameOrigin(Context ctx) {
         String fetchSite = ctx.header("Sec-Fetch-Site");
         if (fetchSite != null && fetchSite.equalsIgnoreCase("cross-site")) {
             return false;
@@ -346,11 +349,8 @@ public final class AccountRoutes {
         }
     }
 
-    /**
-     * The three lists behind the friends page: the mutual friends, and the
-     * pending requests in both directions.
-     */
-    private static void friends(Context ctx) {
+    /** One personal list, read with the session's token: the followers page, or the own clan with its requests. */
+    private static void read(Context ctx, String path, String action) {
         UserSession session = Auth.current(ctx);
 
         if (session == null) {
@@ -363,13 +363,13 @@ public final class AccountRoutes {
         }
 
         try {
-            JsonNode body = App.api.getAuthed("/api/v1/me/friends", Map.of(),
+            JsonNode body = App.api.getAuthed(path, Map.of(),
                     session.getTokens().getAccessToken());
 
             ctx.header("Cache-Control", "private, no-store");
             ctx.json(body);
         } catch (ApiException e) {
-            fail(ctx, e, "friends");
+            fail(ctx, e, action);
         }
     }
 

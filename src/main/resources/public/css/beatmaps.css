@@ -12,27 +12,6 @@
  * earlier selector (.mapset-card, .diff-bar, .mapset-grid) win on order.
  */
 
-/* Both pages are two column layouts, which needs more room than the 960px a
-   text page is set in. */
-.page-wide {
-    max-width: 1180px;
-}
-
-/* ------------------------------------------------------------- title bar */
-
-.listing-head {
-    display: flex;
-    align-items: center;
-    margin: 28px 0 20px;
-}
-
-.listing-head h1 {
-    margin: 0;
-    font-size: 1.3rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-}
-
 /* --------------------------------------------------------- search panel */
 
 .search-panel {
@@ -557,10 +536,8 @@
     display: inline-block;
     padding: 2px 7px;
     border-radius: 10000px;
-    font-size: 0.65rem;
+    font-size: 13px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     line-height: 1;
 }
 
@@ -678,10 +655,8 @@
     height: 19px;
     padding: 0 9px;
     border-radius: var(--radius-sm, 4px);
-    font-size: 0.65rem;
+    font-size: 13px;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     line-height: 19px;
     white-space: nowrap;
 }
@@ -1000,14 +975,13 @@
     inset: 0;
     background-size: cover;
     background-position: center;
-    opacity: 0.35;
 }
 
 .beatmap-hero::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(14, 14, 16, 0.72), rgba(14, 14, 16, 0.95));
+    background: linear-gradient(180deg, rgba(14, 14, 16, 0.6), rgba(14, 14, 16, 0.88));
 }
 
 .beatmap-hero-inner {

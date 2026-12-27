@@ -112,7 +112,7 @@ public final class AuthRoutes {
      * with the endpoint that writes the row.
      */
     private static void register(Context ctx) {
-        if (!App.env.isRegistrationEnabled()) {
+        if (!App.site.getServer().isRegistration()) {
             ctx.status(403).json(Map.of("status", "Registration is currently closed."));
             return;
         }

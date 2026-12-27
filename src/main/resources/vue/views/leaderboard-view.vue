@@ -2,48 +2,33 @@
     <div class="page">
         <site-nav></site-nav>
 
+        <ranking-head active="players" :mode="mode"></ranking-head>
+
         <koneko-slot name="leaderboard.top"></koneko-slot>
         <koneko-slot name="page.top"></koneko-slot>
 
-        <section class="mode-bar">
-            <div class="mode-tabs">
-                <button class="mode-tab" v-for="tab in modes" :key="tab.id"
-                    :class="{ active: base === tab.id }" @click="pickBase(tab.id)">
-                    {{ tab.label }}
-                </button>
-            </div>
-
-            <div class="mode-variants">
-                <button class="mode-variant" :class="{ active: !variant }"
-                    @click="pickVariant('')">Vanilla</button>
-                <button class="mode-variant" :class="{ active: variant === 'relax' }"
-                    :disabled="!relaxAllowed" @click="pickVariant('relax')">Relax</button>
-                <button class="mode-variant" :class="{ active: variant === 'autopilot' }"
-                    :disabled="!autopilotAllowed" @click="pickVariant('autopilot')">Autopilot</button>
-            </div>
-        </section>
+        <mode-picker :model-value="mode" @update:model-value="pickMode"></mode-picker>
 
         <section class="card">
-            <div class="filters">
-                <!--
-                    A native select cannot show images in its options, so
-                    the country filter is a row of flags instead.
-                -->
-                <div class="field field-wide" v-if="countries.length">
-                    <span class="field-label">Country</span>
-                    <div class="flag-filter">
-                        <button class="flag-chip" :class="{ active: !country }"
-                            @click="pickCountry('')">All</button>
-
-                        <button class="flag-chip" v-for="entry in countries" :key="entry.country"
-                            :class="{ active: country === entry.country }"
-                            :title="entry.country.toUpperCase() + ' - ' + fmtNumber(entry.players) + ' players'"
-                            @click="pickCountry(entry.country)">
-                            <span :class="flagClass(entry.country)"></span>
-                            <span class="flag-count">{{ fmtNumber(entry.players) }}</span>
-                        </button>
-                    </div>
+            <!-- The players of one country are this ranking with the country set, under a heading of their own. -->
+            <div class="country-head" v-if="country">
+                <country-flag :code="country"></country-flag>
+                <div>
+                    <h2>{{ countryName(country) }}</h2>
+                    <p class="muted">{{ fmtNumber(total) }} {{ total === 1 ? "player" : "players" }} in this ranking</p>
                 </div>
+                <a class="button button-ghost button-small" href="/leaderboard/countries">All countries</a>
+            </div>
+
+            <div class="filters">
+                <label class="field" v-if="countries.length || country">
+                    <span class="field-label">Country</span>
+                    <select v-model="country" @change="reset">
+                        <option value="">All countries</option>
+                        <option v-for="entry in countryOptions" :key="entry.country" :value="entry.country">{{
+                            entry.name }}{{ entry.players ? " (" + fmtNumber(entry.players) + ")" : "" }}</option>
+                    </select>
+                </label>
 
                 <label class="field">
                     <span class="field-label">Sort by</span>
@@ -51,61 +36,62 @@
                         <option value="pp">Performance</option>
                         <option value="score">Ranked score</option>
                         <option value="acc">Accuracy</option>
-                        <option value="plays">Playcount</option>
+                        <option value="plays">Play count</option>
                     </select>
                 </label>
 
-                <button class="button button-ghost" v-if="country || sort !== 'pp'" @click="clear">
+                <button class="button button-ghost" type="button" v-if="country || sort !== 'pp'" @click="clear">
                     Reset filters
                 </button>
             </div>
 
-            <p class="muted" v-if="loading">Loading the ranking...</p>
-            <p class="muted" v-else-if="!rows.length">Nobody has set a score in this mode yet.
-                Be the first.</p>
+            <load-state :loading="loading" :failed="failed" :empty="!rows.length" @retry="load"
+                :title="country ? 'Nobody from ' + countryName(country) + ' is ranked in this mode'
+                    : 'Nobody has set a score in this mode yet'"
+                text="Set a score on a ranked beatmap and you are the first one here."></load-state>
 
-            <table class="table" v-else>
+            <table class="table rank-table" v-if="!loading && !failed && rows.length">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th class="rank-cell">Rank</th>
                         <th>Player</th>
-                        <th class="numeric">pp</th>
-                        <th class="numeric">Accuracy</th>
-                        <th class="numeric">Playcount</th>
-                        <th class="numeric">Ranked score</th>
-                        <th class="numeric">Max combo</th>
+                        <th class="numeric wide-only">Accuracy</th>
+                        <th class="numeric wide-only">Play count</th>
+                        <th class="numeric wide-only">Ranked score</th>
+                        <th class="numeric wide-only">Max combo</th>
+                        <th class="numeric">Performance</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="(row, index) in rows" :key="row.id || index">
-                        <td class="rank-cell">{{ fmtNumber(row.rank || offset + index + 1) }}</td>
+                        <td class="rank-cell">#{{ fmtNumber(row.rank || offset + index + 1) }}</td>
                         <td>
-                            <span class="country-tag" v-if="flagClass(row.country)"
-                                :class="flagClass(row.country)"
-                                :title="row.country.toUpperCase()"></span>
-                            <a :href="'/u/' + row.id + (mode ? '?mode=' + mode : '')">{{ row.name }}</a>
-                            <span class="group-badge group-badge-small" v-for="group in row.groups || []"
-                                :key="group.id" :style="groupStyle(group)" :title="group.name">
-                                <span v-if="group.icon">{{ group.icon }}</span><span>{{ group.name }}</span>
+                            <span class="rank-name">
+                                <a class="rank-flag" :href="'/leaderboard?country=' + row.country + (mode ? '&mode=' + mode : '')"
+                                    v-if="flagClass(row.country)"><country-flag :code="row.country"></country-flag></a>
+                                <img class="rank-avatar" :src="avatarOf(row.id)" alt="" width="28" height="28" loading="lazy">
+                                <clan-tag :clan="row.clan"></clan-tag>
+                                <a :href="'/u/' + row.id + (mode ? '?mode=' + mode : '')">{{ row.name }}</a>
+                                <a class="group-badge group-badge-small" v-for="group in row.groups || []"
+                                    :key="group.id" :href="'/groups/' + group.id" :style="groupStyle(group)" :title="group.name">
+                                    <span v-if="group.icon">{{ group.icon }}</span><span>{{ group.name }}</span>
+                                </a>
                             </span>
                         </td>
-                        <td class="numeric">{{ fmtNumber(row.pp) }}</td>
-                        <td class="numeric">{{ fmtAccuracy(row.acc) }}</td>
-                        <td class="numeric">{{ fmtNumber(row.plays) }}</td>
-                        <td class="numeric">{{ fmtNumber(row.rscore) }}</td>
-                        <td class="numeric">{{ fmtNumber(row.max_combo) }}x</td>
+                        <td class="numeric wide-only" :class="{ 'rank-main': sort === 'acc' }">{{ fmtAccuracy(row.acc) }}</td>
+                        <td class="numeric wide-only" :class="{ 'rank-main': sort === 'plays' }">{{ fmtNumber(row.plays) }}</td>
+                        <td class="numeric wide-only" :class="{ 'rank-main': sort === 'score' }"
+                            :title="fmtNumber(row.rscore)">{{ fmtShort(row.rscore) }}</td>
+                        <td class="numeric wide-only">{{ fmtNumber(row.max_combo) }}x</td>
+                        <td class="numeric" :class="{ 'rank-main': sort === 'pp' }">{{ fmtNumber(row.pp) }}</td>
                     </tr>
                 </tbody>
             </table>
 
-            <div class="pager" v-if="rows.length">
-                <button class="button button-ghost" :disabled="offset === 0" @click="page(-1)">Previous</button>
-                <span class="muted">{{ rangeText }}</span>
-                <button class="button button-ghost" :disabled="!hasNext" @click="page(1)">Next</button>
-            </div>
+            <page-pager :offset="offset" :limit="limit" :total="total" @go="go"></page-pager>
         </section>
 
-                <koneko-slot name="page.bottom"></koneko-slot>
+        <koneko-slot name="page.bottom"></koneko-slot>
         <koneko-slot name="leaderboard.bottom"></koneko-slot>
 
         <site-footer></site-footer>
@@ -116,67 +102,26 @@
     app.component("leaderboard-view", {
         template: "#leaderboard-view",
         data: () => ({
-            loading: true,
-            rows: [],
-            countries: [],
-            total: 0,
-            offset: 0,
-            limit: 50,
-            base: 0,
-            variant: "",
-            country: "",
-            sort: "pp",
-            modes: [
-                { id: 0, label: "osu!" },
-                { id: 1, label: "osu!taiko" },
-                { id: 2, label: "osu!catch" },
-                { id: 3, label: "osu!mania" }
-            ]
+            loading: true, failed: "", rows: [], countries: [], total: 0, offset: 0, limit: 50,
+            mode: 0, country: "", sort: "pp"
         }),
         computed: {
-            // Same numbering as the server uses: plain modes are 0-3, relax
-            // shifts by four and autopilot is standard only.
-            mode() {
-                if (this.variant === "autopilot") return 8;
-                if (this.variant === "relax") return this.base + 4;
+            // By name, with the picked one in it even when nobody from there is ranked in this mode.
+            countryOptions() {
+                const list = this.countries.slice();
 
-                return this.base;
-            },
-            relaxAllowed() {
-                return this.base !== 3;
-            },
-            autopilotAllowed() {
-                return this.base === 0;
-            },
-            hasNext() {
-                return this.offset + this.rows.length < this.total;
-            },
-            rangeText() {
-                const first = this.offset + 1;
-                const last = this.offset + this.rows.length;
+                if (this.country && !list.some(entry => entry.country === this.country)) {
+                    list.push({ country: this.country });
+                }
 
-                return first + "-" + last + " of " + this.fmtNumber(this.total);
+                return list.map(entry => Object.assign({ name: this.countryName(entry.country) }, entry))
+                    .filter(entry => entry.name)
+                    .sort((left, right) => left.name.localeCompare(right.name));
             }
         },
         methods: {
-            pickBase(id) {
-                if (this.base === id) return;
-
-                this.base = id;
-
-                if (this.variant === "relax" && !this.relaxAllowed) this.variant = "";
-                if (this.variant === "autopilot" && !this.autopilotAllowed) this.variant = "";
-
-                this.reset();
-            },
-            pickVariant(name) {
-                this.variant = this.variant === name ? "" : name;
-                this.reset();
-            },
-            pickCountry(code) {
-                if (this.country === code) return;
-
-                this.country = code;
+            pickMode(mode) {
+                this.mode = mode;
                 this.reset();
             },
             clear() {
@@ -189,114 +134,46 @@
                 this.offset = 0;
                 this.load();
             },
-            page(direction) {
-                const next = this.offset + direction * this.limit;
-
-                this.offset = Math.max(0, next);
+            go(offset) {
+                this.offset = offset;
                 this.load();
-                window.scrollTo({ top: 0, behavior: "smooth" });
             },
-            query() {
-                const query = new URLSearchParams();
+            load() {
+                this.keepAddress({
+                    mode: this.mode, country: this.country, sort: this.sort === "pp" ? "" : this.sort,
+                    offset: this.offset
+                });
 
-                if (this.mode) query.set("mode", String(this.mode));
-                if (this.country) query.set("country", this.country);
-                if (this.sort !== "pp") query.set("sort", this.sort);
-                if (this.offset) query.set("offset", String(this.offset));
+                return this.loadFast("leaderboard:" + [this.mode, this.country, this.sort, this.offset].join(":"),
+                    async () => {
+                        // The country filter may fail on its own; the ranking still shows.
+                        const [leaderboard, countries] = await Promise.all([
+                            this.api("get_leaderboard", {
+                                mode: this.mode, sort: this.sort, country: this.country,
+                                offset: this.offset, limit: this.limit
+                            }),
+                            this.apiQuietly("get_countries", { mode: this.mode })
+                        ]);
 
-                return query;
-            },
-            apply(body) {
-                const envelope = body.leaderboard || {};
-
-                this.rows = envelope.results || [];
-                this.total = Number(envelope.count || this.rows.length);
-                this.limit = Number(envelope.limit || this.limit);
-
-                const countries = (body.countries && body.countries.countries) || [];
-
-                // Keeping the old list on an empty answer avoids a filter that
-                // wipes itself the moment it is used.
-                if (countries.length) {
-                    this.countries = countries;
-                }
-            },
-            async load() {
-                const query = this.query();
-
-                // The filters live in the address bar, so the page can be
-                // linked and the back button keeps working.
-                history.replaceState(null, "", query.toString()
-                    ? "/leaderboard?" + query.toString()
-                    : "/leaderboard");
-
-                const key = "leaderboard:" + query.toString();
-                const cached = this.fastLoad(key);
-
-                if (cached) {
-                    this.apply(cached);
-                    this.loading = false;
-                } else {
-                    this.loading = true;
-                }
-
-                const gen = (this._loadGen = (this._loadGen || 0) + 1);
-                try {
-                    // Rows and the country filter both come from the API on
-                    // this origin, asked for at the same time. This used to be
-                    // one /data/leaderboard call that fanned out on the
-                    // backend.
-                    const [leaderboard, countries] = await Promise.all([
-                        this.api("get_leaderboard", {
-                            mode: this.mode,
-                            sort: this.sort,
-                            country: this.country,
-                            offset: this.offset,
-                            limit: this.limit
-                        }),
-                        this.apiQuietly("get_countries", { mode: this.mode })
-                    ]);
-                    if (gen !== this._loadGen) return;
-
-                    const body = { leaderboard: leaderboard, countries: countries };
-
-                    this.apply(body);
-                    this.fastSave(key, body);
-                } catch (e) {
-                    // The cached page stays up when the API is unreachable.
-                } finally {
-                    if (gen === this._loadGen) this.loading = false;
-                }
+                        return { leaderboard: leaderboard, countries: (countries && countries.countries) || [] };
+                    },
+                    body => {
+                        this.rows = body.leaderboard.results || [];
+                        this.total = Number(body.leaderboard.count || this.rows.length);
+                        this.countries = body.countries;
+                    });
             }
         },
         created() {
-            this.setTitle("Leaderboard");
-
             const query = new URLSearchParams(window.location.search);
-            const mode = Number(query.get("mode") || 0);
-
-            if (mode === 8) {
-                this.variant = "autopilot";
-            } else if (mode >= 4 && mode <= 6) {
-                this.base = mode - 4;
-                this.variant = "relax";
-            } else if (mode >= 1 && mode <= 3) {
-                this.base = mode;
-            }
-
             const country = (query.get("country") || "").toLowerCase();
 
-            if (/^[a-z]{2}$/.test(country)) {
-                this.country = country;
-            }
+            this.setTitle("Leaderboard");
+            this.mode = this.modeFromAddress();
+            this.offset = Math.max(0, Number(query.get("offset")) || 0);
 
-            const sort = query.get("sort");
-
-            if (["pp", "score", "acc", "plays"].includes(sort)) {
-                this.sort = sort;
-            }
-
-            this.offset = Math.max(0, Number(query.get("offset") || 0));
+            if (/^[a-z]{2}$/.test(country)) this.country = country;
+            if (["score", "acc", "plays"].includes(query.get("sort"))) this.sort = query.get("sort");
 
             this.load();
         }

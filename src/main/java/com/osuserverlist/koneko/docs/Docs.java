@@ -25,7 +25,7 @@ import com.osuserverlist.koneko.App;
  * way a rule page can be reworded per server without a rebuild.
  *
  * <p>Documents may use a couple of placeholders, which are filled in from
- * {@code config.yml} before rendering:
+ * the settings of the site before rendering:
  *
  * <ul>
  *   <li>{@code {{discord}}} - the Discord invite of this server;</li>
@@ -49,6 +49,11 @@ public final class Docs {
     private static final Map<String, String> CACHE = new ConcurrentHashMap<>();
 
     private Docs() {
+    }
+
+    /** Renders every document again, after the name of the server or the invite changed. */
+    public static void refresh() {
+        CACHE.clear();
     }
 
     /**
@@ -113,7 +118,7 @@ public final class Docs {
      *
      * <p>The Discord invite is the important one: every "ask us about it" in
      * the texts points at the server's own Discord, and the address of that
-     * lives in {@code config.yml} rather than in the text.
+     * lives in the settings rather than in the text.
      */
     private static String fill(String markdown) {
         String discord = App.site == null ? "" : App.site.getLinks().getDiscord();

@@ -1,0 +1,52 @@
+<template id="page-head">
+    <header class="page-head">
+        <div class="page-head-row">
+            <span class="page-head-icon" v-if="icon" aria-hidden="true"><i :class="icon"></i></span>
+
+            <div class="page-head-text">
+                <h1>{{ title }}</h1>
+                <p v-if="subtitle">{{ subtitle }}</p>
+            </div>
+
+            <div class="page-head-actions"><slot></slot></div>
+        </div>
+
+        <nav class="page-tabs" v-if="shownTabs.length" :aria-label="title">
+            <a v-for="tab in shownTabs" :key="tab.href" :href="tab.href"
+                :aria-current="tab.active ? 'page' : null">{{ tab.label }}</a>
+        </nav>
+    </header>
+</template>
+
+<script>
+    /** The strip every section of the site opens with: what this is, and the pages next to it. */
+    app.component("page-head", {
+        template: "#page-head",
+        props: {
+            title: { type: String, required: true },
+            subtitle: { type: String, default: "" },
+            icon: { type: String, default: "" },
+            // [{ label, href, active }]
+            tabs: { type: Array, default: () => [] },
+            // Without tabs of its own a page shows the pages next to it: beatmaps, community or help.
+            section: { type: String, default: "" }
+        },
+        computed: {
+            shownTabs() {
+                if (this.tabs.length || !this.section) return this.tabs;
+
+                const lazer = this.$koneko.lazerEnabled;
+                const pages = {
+                    beatmaps: [["Listing", "/beatmaps"], ["Packs", lazer && "/packs"]],
+                    community: [["Players", "/players"], ["News", lazer && "/news"]],
+                    help: [["How to connect", "/connect"], ["Wiki", lazer && "/wiki"], ["Changelog", lazer && "/changelog"],
+                        ["Account restrictions", "/restrictions"]]
+                }[this.section].filter(([, href]) => href);
+                const path = window.location.pathname;
+
+                return pages.length < 2 ? [] : pages.map(([label, href]) => (
+                    { label, href, active: path === href || path.startsWith(href + "/") }));
+            }
+        }
+    });
+</script>

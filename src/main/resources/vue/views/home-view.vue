@@ -30,7 +30,7 @@
                     <a class="button" v-if="!user" href="/login">Log in and play</a>
                     <a class="button" v-else :href="'/u/' + user.id">My profile</a>
 
-                    <a class="button button-ghost" href="/connect">How to connect</a>
+                    <a class="button button-ghost" v-if="!linkHidden('/connect')" href="/connect">How to connect</a>
                 </div>
             </div>
         </section>
@@ -54,51 +54,15 @@
             </div>
         </section>
 
-        <section class="tiles">
-            <a class="tile" href="/connect">
-                <span class="tile-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <path d="M8 5l11 7-11 7z" stroke-linejoin="round"></path>
-                    </svg>
-                </span>
-                <span class="tile-title">Play</span>
-                <span class="tile-text">Connect to {{ site.name }} and start playing today.</span>
-            </a>
+        <div class="home-grid">
+        <div class="home-main">
+        <section class="home-news" v-if="news.length">
+            <div class="home-panel-head">
+                <h2>News</h2>
+                <a class="home-panel-more" href="/news">All news</a>
+            </div>
 
-            <a class="tile" href="/leaderboard">
-                <span class="tile-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <path d="M8 4h8v5a4 4 0 01-8 0z" stroke-linejoin="round"></path>
-                        <path d="M16 5h3v2a3 3 0 01-3 3M8 5H5v2a3 3 0 003 3"></path>
-                        <path d="M12 13v4M9 20h6" stroke-linecap="round"></path>
-                    </svg>
-                </span>
-                <span class="tile-title">Leaderboard</span>
-                <span class="tile-text">Compare with other players and climb the rankings.</span>
-            </a>
-
-            <a class="tile" href="/beatmaps">
-                <span class="tile-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <circle cx="12" cy="12" r="8"></circle>
-                        <circle cx="12" cy="12" r="2.5"></circle>
-                    </svg>
-                </span>
-                <span class="tile-title">Beatmaps</span>
-                <span class="tile-text">Browse every map on the server, ranked and submitted.</span>
-            </a>
-
-            <a class="tile" v-if="links.discord" :href="links.discord" target="_blank" rel="noopener">
-                <span class="tile-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <circle cx="9" cy="9" r="3"></circle>
-                        <path d="M3.5 19a5.5 5.5 0 0111 0" stroke-linecap="round"></path>
-                        <path d="M16 7a3 3 0 010 6M17 19a5.5 5.5 0 00-1.6-3.9" stroke-linecap="round"></path>
-                    </svg>
-                </span>
-                <span class="tile-title">Community</span>
-                <span class="tile-text">Meet the team and join our growing community.</span>
-            </a>
+            <news-card v-for="post in news" :key="post.id" :post="post"></news-card>
         </section>
 
         <!-- The best osu!standard score of the server, as a looping video rendered by bancho.jar.
@@ -150,40 +114,12 @@
             </div>
         </section>
 
-        <!-- The two front page panels: who just joined, and the best plays on
-             the server. Either can be turned off in config.yml, and each one
-             greys out on its own when the API cannot answer, so a missing list
-             never takes the front page down with it. -->
-        <section class="home-panels" v-if="home.showNewPlayers || home.showTopScores">
-            <div class="card home-panel" v-if="home.showNewPlayers">
-                <div class="home-panel-head">
-                    <h2>New players</h2>
-                </div>
-
-                <p class="muted" v-if="loading && !newPlayers.length">Loading...</p>
-                <p class="muted" v-else-if="!newPlayers.length">Nobody has registered yet.</p>
-
-                <ul class="home-list" v-else>
-                    <li class="home-list-row" v-for="player in newPlayers" :key="player.id">
-                        <img class="home-list-avatar" :src="avatarUrl(player.id)" :alt="player.name">
-
-                        <div class="home-list-main">
-                            <a class="home-list-name" :href="'/u/' + player.id">
-                                <span class="country-tag" v-if="flagClass(player.country)"
-                                    :class="flagClass(player.country)"
-                                    :title="player.country.toUpperCase()"></span>
-                                {{ player.name }}
-                            </a>
-                            <span class="home-list-sub">joined {{ fmtRelative(player.creation_time) }}</span>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-
+        <!-- Each panel can be turned off in config.yml or stays away while it has nothing to show, and each one
+             fails on its own, so a missing list never takes the front page down with it. -->
             <div class="card home-panel" v-if="home.showTopScores">
                 <div class="home-panel-head">
                     <h2>Best scores</h2>
-                    <a class="home-panel-more" href="/leaderboard">Leaderboard</a>
+                    <a class="home-panel-more" href="/leaderboard/top-plays">All top plays</a>
                 </div>
 
                 <p class="muted" v-if="loading && !topScores.length">Loading...</p>
@@ -214,12 +150,93 @@
                     </li>
                 </ul>
             </div>
-        </section>
 
-        <section class="card">
-            <h2>About {{ site.name }}</h2>
-            <p class="hero-description">{{ site.description }}</p>
-        </section>
+            <section class="card" v-if="site.description">
+                <h2>About {{ site.name }}</h2>
+                <p class="hero-description">{{ site.description }}</p>
+            </section>
+        </div>
+
+        <aside class="home-side">
+            <a class="card home-daily" v-if="daily" href="/leaderboard/daily">
+                <span class="home-daily-title">Today's daily challenge</span>
+                <span class="muted">{{ fmtNumber(daily.players) }} {{ daily.players === 1 ? "player has" : "players have" }} set a score so far</span>
+            </a>
+
+            <section class="card home-panel" v-if="topPlayers.length">
+                <div class="home-panel-head">
+                    <h2>Top players</h2>
+                    <a class="home-panel-more" :href="'/leaderboard' + modeSuffix">Ranking</a>
+                </div>
+
+                <ol class="mini-ranking">
+                    <li v-for="player in topPlayers" :key="player.id">
+                        <span class="mini-rank">{{ player.rank }}</span>
+                        <country-flag :code="player.country"></country-flag>
+                        <a :href="'/u/' + player.id + modeSuffix">{{ player.name }}</a>
+                        <span class="mini-value">{{ fmtNumber(player.pp) }}<span class="unit">pp</span></span>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="card home-panel" v-if="topCountries.length">
+                <div class="home-panel-head">
+                    <h2>Top countries</h2>
+                    <a class="home-panel-more" :href="'/leaderboard/countries' + modeSuffix">Ranking</a>
+                </div>
+
+                <ol class="mini-ranking">
+                    <li v-for="row in topCountries" :key="row.country">
+                        <span class="mini-rank">{{ row.rank }}</span>
+                        <country-flag :code="row.country"></country-flag>
+                        <a :href="'/leaderboard?country=' + row.country + (home.leaderboardMode ? '&mode=' + home.leaderboardMode : '')">{{ countryName(row.country) }}</a>
+                        <span class="mini-value">{{ fmtNumber(row.pp) }}<span class="unit">pp</span></span>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="card home-panel" v-if="topClans.length">
+                <div class="home-panel-head">
+                    <h2>Top clans</h2>
+                    <a class="home-panel-more" :href="'/leaderboard/clans' + modeSuffix">Ranking</a>
+                </div>
+
+                <ol class="mini-ranking">
+                    <li v-for="clan in topClans" :key="clan.id">
+                        <span class="mini-rank">{{ clan.rank }}</span>
+                        <span class="clan-tag">{{ clan.tag }}</span>
+                        <a :href="'/clans/' + clan.id + modeSuffix">{{ clan.name }}</a>
+                        <span class="mini-value">{{ fmtNumber(clan.pp) }}<span class="unit">pp</span></span>
+                    </li>
+                </ol>
+            </section>
+
+            <div class="card home-panel" v-if="home.showNewPlayers">
+                <div class="home-panel-head">
+                    <h2>New players</h2>
+                </div>
+
+                <p class="muted" v-if="loading && !newPlayers.length">Loading...</p>
+                <p class="muted" v-else-if="!newPlayers.length">Nobody has registered yet.</p>
+
+                <ul class="home-list" v-else>
+                    <li class="home-list-row" v-for="player in newPlayers" :key="player.id">
+                        <img class="home-list-avatar" :src="avatarUrl(player.id)" :alt="player.name">
+
+                        <div class="home-list-main">
+                            <a class="home-list-name" :href="'/u/' + player.id">
+                                <span class="country-tag" v-if="flagClass(player.country)"
+                                    :class="flagClass(player.country)"
+                                    :title="player.country.toUpperCase()"></span>
+                                {{ player.name }}
+                            </a>
+                            <span class="home-list-sub">joined {{ fmtRelative(player.creation_time) }}</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+        </div>
 
                 <koneko-slot name="page.bottom"></koneko-slot>
         <koneko-slot name="home.bottom"></koneko-slot>
@@ -236,6 +253,11 @@
             stats: null,
             newPlayers: [],
             topScores: [],
+            topPlayers: [],
+            topCountries: [],
+            topClans: [],
+            news: [],
+            daily: null,
             bestReplay: null,
             replayMuted: true,
             replayTimer: null
@@ -246,6 +268,9 @@
             },
             home() {
                 return this.site.home || {};
+            },
+            modeSuffix() {
+                return this.home.leaderboardMode ? "?mode=" + this.home.leaderboardMode : "";
             },
             links() {
                 return this.site.links || {};
@@ -358,6 +383,11 @@
                 this.stats = body.stats || null;
                 this.newPlayers = body.newPlayers || [];
                 this.topScores = body.topScores || [];
+                this.topPlayers = body.topPlayers || [];
+                this.topCountries = body.topCountries || [];
+                this.topClans = body.topClans || [];
+                this.news = body.news || [];
+                this.daily = body.daily || null;
             }
         },
         beforeUnmount() {
@@ -387,7 +417,11 @@
                 // The three of them are independent, so they are asked for at
                 // once instead of one after the other. The panels use the
                 // quiet call: a panel that fails greys out, the page does not.
-                const [stats, players, scores] = await Promise.all([
+                const ranking = { mode: this.home.leaderboardMode, limit: this.home.leaderboardSize || 5 };
+                const show = this.home.showLeaderboard;
+                const lazer = this.$koneko.lazerEnabled;
+
+                const [stats, players, scores, best, countries, clans, news, days] = await Promise.all([
                     this.home.showStats
                         ? this.api("get_server_stats")
                         : Promise.resolve(null),
@@ -398,13 +432,25 @@
                     this.home.showTopScores
                         ? this.apiQuietly("get_top_scores",
                             { limit: this.home.topScoresSize || 5 })
-                        : Promise.resolve(null)
+                        : Promise.resolve(null),
+                    show ? this.apiQuietly("get_leaderboard", ranking) : null,
+                    show ? this.apiQuietly("get_country_leaderboard", ranking) : null,
+                    show ? this.apiQuietly("get_clan_leaderboard", ranking) : null,
+                    lazer ? this.session("GET", "/data/lazer/news?limit=3").catch(() => null) : null,
+                    lazer ? this.session("GET", "/data/lazer/daily?limit=1").catch(() => null) : null
                 ]);
+                const day = (days || [])[0];
 
                 const body = {
                     stats: this.home.showStats ? this.counters(stats) : null,
                     newPlayers: this.rowsOf(players),
-                    topScores: this.rowsOf(scores)
+                    topScores: this.rowsOf(scores),
+                    topPlayers: this.rowsOf(best),
+                    topCountries: this.rowsOf(countries),
+                    topClans: this.rowsOf(clans).filter(clan => clan.pp > 0),
+                    news: (news && news.news_posts) || [],
+                    // The list is newest first; a day without a challenge has none to show.
+                    daily: day && day.date === new Date().toISOString().slice(0, 10) ? day : null
                 };
 
                 this.apply(body);

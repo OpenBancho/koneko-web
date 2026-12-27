@@ -26,9 +26,11 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.osuserverlist.koneko.App;
 import com.osuserverlist.koneko.auth.Auth;
 import com.osuserverlist.koneko.auth.UserSession;
 import com.osuserverlist.koneko.routes.AdminRoutes;
+import com.osuserverlist.koneko.routes.CdnRoutes;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -144,6 +146,10 @@ public final class KonekoVue {
         // The same address answers a browser with a page and turbo.js with JSON, so a cache must tell them apart.
         ctx.header("Vary", TURBO_HEADER);
 
+        if (!App.site.getFrontend().isSearchEngines()) {
+            ctx.header("X-Robots-Tag", "noindex");
+        }
+
         if ("1".equals(ctx.header(TURBO_HEADER))) {
             renderTurbo(ctx, component, status);
             return;
@@ -157,6 +163,10 @@ public final class KonekoVue {
         html = replace(html, PLUGIN_HEAD_MARKER, fromPlugin(pluginHead));
         html = replace(html, PLUGIN_BODY_MARKER, fromPlugin(pluginBodyEnd));
         html = versionAssets(html);
+
+        if (App.site.getFrontend().isLocalFiles()) {
+            html = CdnRoutes.local(html);
+        }
 
         BiConsumer<Context, String> hook = renderHook;
 

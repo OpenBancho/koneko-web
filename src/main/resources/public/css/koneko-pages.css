@@ -424,7 +424,7 @@ body {
 .nav-search-input:focus {
     outline: none;
     border-color: var(--accent);
-    background: rgba(255, 77, 141, 0.08);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 /* --- Player list ---------------------------------------------------------- */
@@ -807,9 +807,7 @@ body {
 }
 
 .world-ranking-label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 13px;
     color: var(--muted);
 }
 
@@ -905,10 +903,8 @@ body {
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     background: var(--bg-soft);
-    font-size: 0.65rem;
+    font-size: 13px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     text-align: center;
     color: var(--muted);
 }
@@ -946,9 +942,7 @@ body {
 }
 
 .score-figure-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 13px;
     color: var(--muted);
 }
 
@@ -978,10 +972,8 @@ body {
 }
 
 .hit-count small {
-    font-size: 0.7rem;
+    font-size: 13px;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--muted);
 }
 

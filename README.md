@@ -116,7 +116,12 @@ Two files, on purpose:
   `.env.example` to `.env`.
 - **`.config/config.yml`** - the texts of the site: server name, front page
   description, the Discord link and the plugin settings. Copy
-  `.config/config.example.yml` to `.config/config.yml`.
+  `.config/config.example.yml` to `.config/config.yml`. Administrators change
+  the texts, links and pictures in the staff panel under **Customize**
+  (`/admin/site`), and what the website and the servers do under **Settings**
+  (`/admin/settings`): who sees which page, the front page, sign-up, comments. What they save for the website goes to
+  `.config/settings.json` and wins over this file and `.env`; what they save for
+  the two servers goes to the database and wins over their `.env`.
 
 Everything else - the API scopes, the API and session timeouts and the whole
 plugin host layout - is a fixed constant in the code, so there is nothing to

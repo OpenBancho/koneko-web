@@ -1,22 +1,14 @@
 /* ==========================================================================
    Mobile pass, kept last so it wins over everything above.
 
-   The navigation was a single non-wrapping row (brand, links, search,
-   account), which on a phone is wider than the screen. Here it becomes two
-   rows: brand + account on top, then search, then the links as a strip that
-   scrolls sideways instead of overflowing the page.
+   The links and the search of the navigation bar move into a panel behind a
+   button; those rules are in koneko-community.css.
    ========================================================================== */
 
 @media (max-width: 760px) {
     .page {
         padding-left: 14px;
         padding-right: 14px;
-    }
-
-    .nav-inner {
-        flex-wrap: wrap;
-        gap: 10px 12px;
-        padding: 10px 0;
     }
 
     .nav-brand {
@@ -39,38 +31,6 @@
     .nav-actions {
         order: 2;
         flex: 0 0 auto;
-    }
-
-    .nav-search {
-        order: 3;
-        flex: 1 1 100%;
-    }
-
-    .nav-search .nav-search-input {
-        width: 100%;
-        font-size: 16px; /* below 16px iOS zooms the page on focus */
-    }
-
-    .nav-links {
-        order: 4;
-        flex: 1 1 100%;
-        display: flex;
-        justify-content: flex-start;
-        gap: 2px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        margin: 0 -14px;
-        padding: 0 14px 2px;
-    }
-
-    .nav-links::-webkit-scrollbar {
-        display: none;
-    }
-
-    .nav-links a {
-        flex: 0 0 auto;
-        white-space: nowrap;
     }
 
     /* The account name would only fight the brand for room; the avatar is
@@ -197,13 +157,6 @@
         padding-right: max(14px, env(safe-area-inset-right));
     }
 
-    .nav-links {
-        margin-left: calc(-1 * max(14px, env(safe-area-inset-left)));
-        margin-right: calc(-1 * max(14px, env(safe-area-inset-right)));
-        padding-left: max(14px, env(safe-area-inset-left));
-        padding-right: max(14px, env(safe-area-inset-right));
-    }
-
     .nav-menu-panel {
         left: max(12px, env(safe-area-inset-left));
         right: max(12px, env(safe-area-inset-right));
@@ -291,67 +244,6 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
-    }
-}
-
-/* Mobile navigation: while the page is scrolled down the bar keeps only its
-   top row (brand and account); scrolling up brings the search box and the
-   section links back. The folding is a height transition on a grid row, so
-   the page below slides instead of jumping. On a wide screen the wrappers
-   are transparent to the layout. */
-.nav-extra,
-.nav-extra-inner {
-    display: contents;
-}
-
-@media (max-width: 760px) {
-    .nav .nav-inner {
-        flex-wrap: wrap;
-        row-gap: 0;
-    }
-
-    .nav .nav-extra {
-        display: grid;
-        order: 3;
-        flex: 1 1 100%;
-        grid-template-rows: 1fr;
-        transition: grid-template-rows 0.2s ease-out;
-    }
-
-    .nav .nav-extra-inner {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        min-height: 0;
-        overflow: hidden;
-        padding-top: 10px;
-        transition: padding-top 0.2s ease-out, opacity 0.15s ease-out;
-    }
-
-    .nav .nav-extra-inner > * {
-        flex: 0 0 auto;
-        order: 0;
-    }
-
-    .nav .nav-extra-inner .nav-links {
-        margin: 0;
-        padding: 0 0 2px;
-    }
-
-    .nav.is-collapsed .nav-extra {
-        grid-template-rows: 0fr;
-    }
-
-    .nav.is-collapsed .nav-extra-inner {
-        padding-top: 0;
-        opacity: 0;
-    }
-}
-
-@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-    .nav .nav-extra,
-    .nav .nav-extra-inner {
-        transition: none;
     }
 }
 

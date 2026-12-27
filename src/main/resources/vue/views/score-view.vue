@@ -1,6 +1,7 @@
 <template id="score-view">
     <div class="page page-wide">
         <site-nav></site-nav>
+        <page-head title="Score" icon="fas fa-star"></page-head>
 
         <koneko-slot name="score.top"></koneko-slot>
         <koneko-slot name="page.top"></koneko-slot>
@@ -19,10 +20,6 @@
         </section>
 
         <template v-else>
-            <header class="listing-head">
-                <h1>Score</h1>
-            </header>
-
             <!-- The whole play is one panel: the map it was set on across the
                  top, the play itself on the cover of the set, and the player
                  with the numbers along the bottom. The game's own score page is
@@ -32,7 +29,7 @@
                 <div class="score-panel-head">
                     <h2 class="score-map-title" v-if="map">
                         <a :href="'/beatmapsets/' + map.set_id">{{ map.title }}</a>
-                        <span class="muted">by {{ map.artist }}</span>
+                        <span class="muted">&nbsp;by {{ map.artist }}</span>
                     </h2>
                     <h2 class="score-map-title" v-else>Score #{{ score.id }}</h2>
 
