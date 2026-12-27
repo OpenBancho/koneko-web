@@ -78,6 +78,9 @@ public final class AdminRoutes {
             Map.entry("mail", "/api/v1/admin/mail"),
             Map.entry("groups", "/api/v1/admin/groups"),
             Map.entry("group-members", "/api/v1/admin/groups/members"),
+            Map.entry("pools", "/api/v1/admin/pools"),
+            // The public address: with the session of a tournament manager it shows secret pools too.
+            Map.entry("pool", "/api/v1/tournaments/pool"),
             Map.entry("removed-scores", "/api/v1/admin/removed-scores"));
 
     /**
@@ -112,6 +115,7 @@ public final class AdminRoutes {
             // Groups: the page writes through one endpoint, membership through another.
             Map.entry("groups", "/api/v1/admin/groups"),
             Map.entry("group-members", "/api/v1/admin/groups/members"),
+            Map.entry("pools", "/api/v1/admin/pools"),
             Map.entry("clans", "/api/v1/admin/clans"));
 
     private AdminRoutes() {

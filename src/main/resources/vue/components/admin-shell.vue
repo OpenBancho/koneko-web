@@ -83,6 +83,7 @@
                     ] },
                     { label: "Content", items: [
                         { id: "requests", label: "Requests", href: "/admin/requests", icon: "fas fa-music" },
+                        { id: "pools", label: "Map pools", href: "/admin/pools", icon: "fas fa-trophy" },
                         { id: "daily", label: "Daily challenge", href: "/admin/daily", icon: "fas fa-calendar-day" },
                         { id: "content", label: "Pages and posts", href: "/admin/content", icon: "fas fa-newspaper" }
                     ] },

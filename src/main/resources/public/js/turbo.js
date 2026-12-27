@@ -37,6 +37,7 @@
         /^\/changelog\/?$/,
         /^\/wiki(\/.+)?$/,
         /^\/packs(\/[^/]+)?\/?$/,
+        /^\/tournaments(\/\d+)?\/?$/,
         /^\/beatmaps\/?$/,
         /^\/beatmapsets\/\d+\/?$/,
         /^\/scores\/\d+\/?$/,

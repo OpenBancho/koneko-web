@@ -63,6 +63,8 @@ public final class ViewRoutes {
         config.routes.get("/clans/{id}", page("clan-view"));
         config.routes.get("/clan", memberPage("my-clan-view"));
         config.routes.get("/groups/{id}", page("group-view"));
+        config.routes.get("/tournaments", page("tournaments-view"));
+        config.routes.get("/tournaments/{id}", page("tournament-view"));
 
         // All of these are written and stored in lazer.jar, so without one there are no such pages.
         if (App.lazer != null) {
@@ -159,6 +161,7 @@ public final class ViewRoutes {
         config.routes.get("/admin/moderation/{userId}", ctx ->
                 ctx.redirect("/admin/players/" + ctx.pathParam("userId").replaceAll("\\D", "")));
         config.routes.get("/admin/groups", panel);
+        config.routes.get("/admin/pools", panel);
         config.routes.get("/admin/logs", panel);
         config.routes.get("/admin/performance", panel);
         config.routes.get("/admin/server", panel);

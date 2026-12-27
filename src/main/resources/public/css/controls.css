@@ -172,6 +172,11 @@ textarea:focus {
     margin-top: 0;
 }
 
+/* A select has a fixed height, so space above and below would cut off its text. */
+.field select {
+    padding-block: 0;
+}
+
 .field-label,
 form .field > .field-label {
     margin: 0;
@@ -318,7 +323,8 @@ form .field > .field-label {
     gap: var(--space-5) var(--space-5);
 }
 
-form.form-grid label {
+form.form-grid label,
+form .form-grid > .field {
     margin: 0;
 }
 

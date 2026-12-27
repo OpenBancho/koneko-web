@@ -1071,6 +1071,30 @@
     overflow-wrap: anywhere;
 }
 
+/* A map pool: one list for every group of mods. */
+.card .pool-group {
+    margin: var(--space-6) 0 var(--space-3);
+    font-size: var(--size-5);
+}
+
+.card .pool-group:first-child {
+    margin-top: 0;
+}
+
+/* One text, so that a long difficulty name ends in dots. */
+.set-row .pool-sub {
+    display: block;
+}
+
+.pool-pick {
+    min-width: 52px;
+}
+
+.pool-facts {
+    flex: 0 0 auto;
+    font-size: var(--size-3);
+}
+
 @media (max-width: 860px) {
     .beatmapset-panel,
     .mapset-card {
@@ -1093,7 +1117,8 @@
 }
 
 @media (max-width: 760px) {
-    .pack-date {
+    .pack-date,
+    .pool-facts {
         display: none;
     }
 

@@ -553,8 +553,9 @@
 
 .admin-group-side {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
-    flex: 0 0 auto;
+    flex: 0 1 auto;
 }
 
 .admin-group-members {
@@ -1379,4 +1380,43 @@
 /* A plugin may wrap its card in a box of its own. */
 .admin-page > div > .card:only-child {
     margin: 0;
+}
+
+/* The beatmaps of a map pool, below its line. */
+.admin-pool-maps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex-basis: 100%;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.admin-pool-maps > p {
+    margin: 0;
+}
+
+.admin-pool-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4);
+}
+
+.admin-pool-add label {
+    display: grid;
+    gap: var(--space-2);
+    flex: 0 1 120px;
+    margin: 0;
+}
+
+.admin-pool-add .filter-input {
+    margin: 0;
+}
+
+.admin-pool-add .button {
+    min-height: 40px;
+}
+
+.admin-pool-add .admin-pool-link {
+    flex: 1 1 220px;
 }

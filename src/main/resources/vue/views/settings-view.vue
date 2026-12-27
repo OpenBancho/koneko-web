@@ -375,6 +375,8 @@
                 </div>
             </section>
 
+            <koneko-slot name="settings.bottom"></koneko-slot>
+
             <section class="card settings-section card-danger">
                 <div class="settings-about">
                     <h3>Delete account</h3>
