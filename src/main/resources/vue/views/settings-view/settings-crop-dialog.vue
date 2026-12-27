@@ -54,7 +54,7 @@
             <p class="form-error" v-if="error">{{ error }}</p>
 
             <div class="avatar-editor-actions">
-                <button class="button button-quiet" type="button"
+                <button class="button button-ghost" type="button"
                     @click="resetSelection" :disabled="saving">Reset</button>
                 <button class="button button-ghost" type="button"
                     @click="close" :disabled="saving">Cancel</button>

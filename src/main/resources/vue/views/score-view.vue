@@ -222,7 +222,7 @@
 
                 <div class="score-links">
                     <a class="button" :href="'/beatmapsets/' + map.set_id">Beatmap page</a>
-                    <a class="button button-quiet" :href="'osu://b/' + map.id">Open in osu!</a>
+                    <a class="button button-ghost" :href="'osu://b/' + map.id">Open in osu!</a>
                 </div>
             </section>
         </template>
