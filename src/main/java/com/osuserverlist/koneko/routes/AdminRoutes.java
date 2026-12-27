@@ -66,17 +66,18 @@ public final class AdminRoutes {
     private static final int THEME_MASK = ADMINISTRATOR | DEVELOPER;
 
     /** What the panel may read, and where it comes from. */
-    private static final Map<String, String> READS = Map.of(
-            "access", "/api/v1/admin/access",
-            "players", "/api/v1/admin/players",
-            "player", "/api/v1/admin/player",
-            "logs", "/api/v1/admin/logs",
-            "requests", "/api/v1/admin/requests",
-            "appeals", "/api/v1/admin/appeals",
-            "system", "/api/v1/admin/system",
-            "mail", "/api/v1/admin/mail",
-            "groups", "/api/v1/admin/groups",
-            "group-members", "/api/v1/admin/groups/members");
+    private static final Map<String, String> READS = Map.ofEntries(
+            Map.entry("access", "/api/v1/admin/access"),
+            Map.entry("players", "/api/v1/admin/players"),
+            Map.entry("player", "/api/v1/admin/player"),
+            Map.entry("logs", "/api/v1/admin/logs"),
+            Map.entry("requests", "/api/v1/admin/requests"),
+            Map.entry("appeals", "/api/v1/admin/appeals"),
+            Map.entry("system", "/api/v1/admin/system"),
+            Map.entry("mail", "/api/v1/admin/mail"),
+            Map.entry("groups", "/api/v1/admin/groups"),
+            Map.entry("group-members", "/api/v1/admin/groups/members"),
+            Map.entry("removed-scores", "/api/v1/admin/removed-scores"));
 
     /**
      * What the panel may do, and where it goes.
@@ -91,6 +92,7 @@ public final class AdminRoutes {
             Map.entry("unsilence", "/api/v1/admin/unsilence"),
             Map.entry("note", "/api/v1/admin/note"),
             Map.entry("wipe", "/api/v1/admin/wipe"),
+            Map.entry("restore-scores", "/api/v1/admin/removed-scores/restore"),
             Map.entry("donator", "/api/v1/admin/donator"),
             Map.entry("privileges-add", "/api/v1/admin/privileges/add"),
             Map.entry("privileges-remove", "/api/v1/admin/privileges/remove"),

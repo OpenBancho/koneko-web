@@ -100,6 +100,15 @@
                     </section>
 
                     <section class="card settings-group">
+                        <h2>Removed scores</h2>
+                        <label class="field">
+                            <span class="field-label">Days a wipe or a deleted score can be restored</span>
+                            <input class="filter-input" type="number" min="1" max="3650" required v-model.number="game.scoreRestoreDays">
+                        </label>
+                        <p class="muted small">After that the scores are deleted for good. A lower number also counts for what is already removed.</p>
+                    </section>
+
+                    <section class="card settings-group">
                         <h2>At login</h2>
                         <switch-row v-model="game.welcomeMessage.botEnabled" label="Message from the bot"></switch-row>
                         <input class="filter-input" type="text" aria-label="Text of the message" v-model="game.welcomeMessage.botMessage"

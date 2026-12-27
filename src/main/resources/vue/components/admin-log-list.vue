@@ -76,7 +76,8 @@
                     restrict: "Restricted", unrestrict: "Unrestricted", silence: "Silenced", unsilence: "Unsilenced",
                     report: "Reported", note: "Note", wipe: "Wiped", supporter: "Supporter", privileges: "Privileges",
                     group: "Groups", clan: "Clan", name: "Renamed", country: "Country", profile: "Profile cleaned",
-                    "password-reset": "Password link", rank: "Beatmap", settings: "Settings"
+                    "password-reset": "Password link", rank: "Beatmap", settings: "Settings",
+                    score_delete: "Score deleted", score_restore: "Scores restored"
                 }
             };
         },
@@ -85,9 +86,9 @@
                 return this.labels[action] || String(action).replace(/_/g, " ");
             },
             tone(action) {
-                if (["restrict", "wipe"].includes(action)) return "is-bad";
+                if (["restrict", "wipe", "score_delete"].includes(action)) return "is-bad";
                 if (["silence", "privileges", "name", "report", "profile", "password-reset"].includes(action)) return "is-warn";
-                if (["unrestrict", "unsilence", "supporter", "vouch", "vouch_revoke"].includes(action)) return "is-good";
+                if (["unrestrict", "unsilence", "supporter", "score_restore", "vouch", "vouch_revoke"].includes(action)) return "is-good";
 
                 return "";
             },

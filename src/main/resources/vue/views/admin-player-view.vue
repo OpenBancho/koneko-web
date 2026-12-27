@@ -114,6 +114,11 @@
             <koneko-slot name="admin.player" :key="'slot' + version"
                 :context="{ userId: userId, player: player, can: can, reload: reload }"></koneko-slot>
 
+            <section class="card" v-if="can('restrict') || can('wipe')">
+                <h3>Removed scores</h3>
+                <admin-removed-scores :user-id="userId" :can="can" :key="'removed' + version" @restored="reload"></admin-removed-scores>
+            </section>
+
             <section class="card">
                 <h3>History</h3>
                 <admin-log-list :user-id="userId" :key="'log' + version"></admin-log-list>
@@ -324,7 +329,7 @@
                         { id: "privileges-add", needs: "privileges", label: "Add privilege" },
                         { id: "privileges-remove", needs: "privileges", label: "Remove privilege" }
                     ] },
-                    { label: "Cannot be undone", actions: [{ id: "wipe", label: "Wipe scores", danger: true }] }
+                    { label: "Scores", actions: [{ id: "wipe", label: "Wipe scores", danger: true }] }
                 ].map(group => ({ label: group.label, actions: group.actions.filter(entry => this.can(entry.needs || entry.id)) }))
                     .filter(group => group.actions.length);
             }
@@ -612,7 +617,7 @@
                     return {
                         title: "Wipe " + who,
                         text: "Every score and statistic in the chosen mode is removed."
-                            + " This cannot be undone.",
+                            + " An administrator can restore them for a while, on this page and under Wipes.",
                         confirm: "Wipe",
                         danger: true,
                         fields: [{
@@ -620,7 +625,7 @@
                             label: "Mode",
                             type: "select",
                             options: this.modeOptions()
-                        }]
+                        }, reason(false)]
                     };
                 }
 

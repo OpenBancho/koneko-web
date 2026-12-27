@@ -77,6 +77,7 @@
                     { label: "Community", items: [
                         { id: "players", needs: "moderation", label: "Players", href: "/admin/players", icon: "fas fa-user-shield" },
                         { id: "appeals", needs: "moderation", label: "Appeals", href: "/admin/appeals", icon: "fas fa-balance-scale" },
+                        { id: "wipes", label: "Wipes", href: "/admin/wipes", icon: "fas fa-history" },
                         { id: "groups", label: "Groups", href: "/admin/groups", icon: "fas fa-users" },
                         { id: "logs", label: "Logs", href: "/admin/logs", icon: "fas fa-clipboard-list" }
                     ] },

@@ -151,6 +151,7 @@ public final class ViewRoutes {
         config.routes.get("/admin/content", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/requests", panel);
         config.routes.get("/admin/appeals", panel);
+        config.routes.get("/admin/wipes", panel);
         config.routes.get("/admin/players", panel);
         config.routes.get("/admin/players/{userId}", panel);
         // Where the players were before, for bookmarks.
