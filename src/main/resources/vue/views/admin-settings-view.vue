@@ -76,6 +76,16 @@
                                 :disabled="game.seasonalBackgrounds.length >= 20"><i class="fas fa-plus" aria-hidden="true"></i> Add a background</button>
                         </div>
                     </section>
+
+                    <section class="card settings-group">
+                        <h2>Removed scores</h2>
+                        <label class="field">
+                            <span class="field-label">Days a wipe or a deleted score can be restored</span>
+                            <input class="filter-input" type="number" min="1" max="3650" required v-model.number="game.scoreRestoreDays">
+                        </label>
+                        <p class="muted small">For scores of osu!(stable) and osu!(lazer). After that they are deleted for good. A lower number also counts for what
+                            is already removed.</p>
+                    </section>
                 </template>
 
                 <template v-else-if="tab === 'stable'">
@@ -97,15 +107,6 @@
                             <p class="muted small">osu! gets no updates while it is connected to this server. Players with an older version read
                                 that they have to start it once without <code>-devserver</code>.</p>
                         </template>
-                    </section>
-
-                    <section class="card settings-group">
-                        <h2>Removed scores</h2>
-                        <label class="field">
-                            <span class="field-label">Days a wipe or a deleted score can be restored</span>
-                            <input class="filter-input" type="number" min="1" max="3650" required v-model.number="game.scoreRestoreDays">
-                        </label>
-                        <p class="muted small">After that the scores are deleted for good. A lower number also counts for what is already removed.</p>
                     </section>
 
                     <section class="card settings-group">
