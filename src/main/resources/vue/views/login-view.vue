@@ -223,6 +223,7 @@
         },
         created() {
             this.setTitle("Log in");
+            this.forgotOpen = new URLSearchParams(window.location.search).has("forgot");
         }
     });
 </script>
