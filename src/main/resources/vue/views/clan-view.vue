@@ -65,12 +65,12 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="member in members" :key="member.id">
+                        <tr class="row-link" v-for="member in members" :key="member.id">
                             <td>
                                 <span class="rank-name">
                                     <country-flag :code="member.country"></country-flag>
                                     <img class="rank-avatar" :src="avatarOf(member.id)" alt="" width="28" height="28" loading="lazy">
-                                    <a :href="'/u/' + member.id + (mode ? '?mode=' + mode : '')">{{ member.name }}</a>
+                                    <a class="row-main" :href="'/u/' + member.id + (mode ? '?mode=' + mode : '')">{{ member.name }}</a>
                                     <i class="fas fa-crown clan-crown" v-if="member.role === 'owner'" title="Owner"></i>
                                 </span>
                             </td>

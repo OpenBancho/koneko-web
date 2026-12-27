@@ -47,10 +47,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="row in rows" :key="row.id">
+                    <tr class="row-link" v-for="row in rows" :key="row.id">
                         <td class="rank-cell">{{ fmtRank(row.rank) }}</td>
                         <td>
-                            <a class="rank-name" :href="'/clans/' + row.id + (mode ? '?mode=' + mode : '')">
+                            <a class="rank-name row-main" :href="'/clans/' + row.id + (mode ? '?mode=' + mode : '')">
                                 <span class="clan-tag">{{ row.tag }}</span>
                                 <span>{{ row.name }}</span>
                             </a>

@@ -167,6 +167,15 @@
     font-weight: 600;
 }
 
+.page-filters {
+    padding: var(--space-5) 0;
+    border-top: 1px solid var(--hair);
+}
+
+.page-filters a:hover {
+    text-decoration: none;
+}
+
 .page-tabs a:hover,
 .page > .profile-nav a:hover {
     color: var(--text);
@@ -246,6 +255,22 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.footer-logo.is-wide {
+    display: block;
+    width: auto;
+    max-width: 200px;
+    border-radius: 0;
+    background: none;
+}
+
+.footer-logo.is-wide img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
 }
 
 .footer-name {
@@ -355,4 +380,14 @@
         width: 100%;
         margin-left: 0;
     }
+}
+
+/* Pressed, not read: a double click or a slow drag must not mark it. */
+.footer-logo,
+.footer-column,
+.page-head-icon,
+.page-tabs,
+.page-filters {
+    -webkit-user-select: none;
+    user-select: none;
 }

@@ -1,7 +1,7 @@
 <template id="news-view">
     <div class="page">
         <site-nav></site-nav>
-        <page-head title="News" icon="fas fa-newspaper" section="community" :tabs="tabs"></page-head>
+        <page-head title="News" icon="fas fa-newspaper" section="community" :filters="filters"></page-head>
 
         <koneko-slot name="page.top"></koneko-slot>
 
@@ -26,7 +26,7 @@
         template: "#news-view",
         data: () => ({ loading: true, failed: "", posts: [], years: [], year: 0, page: 1, limit: 12, total: 0 }),
         computed: {
-            tabs() {
+            filters() {
                 if (this.years.length < 2) return [];
 
                 return [{ label: "Latest", href: "/news", active: !this.year }].concat(this.years.map(year => ({

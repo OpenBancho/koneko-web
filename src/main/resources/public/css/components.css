@@ -309,6 +309,34 @@
     color: var(--muted);
 }
 
+/* A row that opens its main link wherever it is clicked, see rowLink in layout.html. */
+.row-link {
+    cursor: pointer;
+    transition: background-color 0.12s ease-out;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:is(.play-row, .set-row).row-link:hover {
+    background: var(--raise-strong);
+}
+
+/* These lists have no box of their own, so the colour reaches a little past the text. */
+:is(.mini-ranking, .plain-list) > .row-link,
+:is(.home-list-row, .admin-group-member).row-link {
+    margin-inline: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3);
+}
+
+:is(.mini-ranking, .plain-list) > .row-link:hover,
+:is(.home-list-row, .admin-group-member, .friend-row).row-link:hover {
+    border-radius: var(--radius-md);
+    background: var(--raise);
+}
+
+.row-link:hover .row-main {
+    text-decoration: none;
+}
+
 .page .rank-table {
     display: table;
     border-collapse: separate;
@@ -736,13 +764,11 @@ a.clan-tag:hover {
     padding-right: env(safe-area-inset-right);
 }
 
-.market-detail::backdrop,
 .picture-viewer::backdrop {
     background: rgba(6, 6, 8, 0.75);
 }
 
 /* Opening it puts the focus on the window itself, which needs no frame. */
-.market-detail:focus-visible,
 .picture-viewer:focus-visible {
     outline: none;
 }
@@ -1488,4 +1514,14 @@ a.clan-tag:hover {
     .fact-strip {
         grid-template-columns: 1fr 1fr;
     }
+}
+
+/* Pressed, not read: a double click or a slow drag must not mark it. */
+.row-link,
+.player-card,
+.card-more,
+.table th,
+.skeleton {
+    -webkit-user-select: none;
+    user-select: none;
 }

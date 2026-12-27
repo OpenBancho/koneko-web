@@ -1,7 +1,7 @@
 <template id="beatmapset-view">
     <div class="page page-wide">
         <site-nav></site-nav>
-        <page-head title="Beatmap info" icon="fas fa-music"></page-head>
+        <page-head title="Beatmap info" icon="fas fa-music" section="beatmaps"></page-head>
 
         <koneko-slot name="beatmapset.top"></koneko-slot>
         <koneko-slot name="page.top"></koneko-slot>

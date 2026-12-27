@@ -63,7 +63,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(row, index) in rows" :key="row.id || index">
+                    <tr class="row-link" v-for="(row, index) in rows" :key="row.id || index">
                         <td class="rank-cell">#{{ fmtNumber(row.rank || offset + index + 1) }}</td>
                         <td>
                             <span class="rank-name">
@@ -71,7 +71,7 @@
                                     v-if="flagClass(row.country)" :aria-label="'Players from ' + (countryName(row.country) || row.country)"><country-flag :code="row.country"></country-flag></a>
                                 <img class="rank-avatar" :src="avatarOf(row.id)" alt="" width="28" height="28" loading="lazy">
                                 <clan-tag :clan="row.clan"></clan-tag>
-                                <a :href="'/u/' + row.id + (mode ? '?mode=' + mode : '')">{{ row.name }}</a>
+                                <a class="row-main" :href="'/u/' + row.id + (mode ? '?mode=' + mode : '')">{{ row.name }}</a>
                                 <a class="group-badge group-badge-small" v-for="group in row.groups || []"
                                     :key="group.id" :href="'/groups/' + group.id" :style="groupStyle(group)" :title="group.name">
                                     <span v-if="group.icon">{{ group.icon }}</span><span>{{ group.name }}</span>

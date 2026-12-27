@@ -34,13 +34,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="p in results" :key="p.id">
+                    <tr class="row-link" v-for="p in results" :key="p.id">
                         <td>
                             <span class="rank-name">
                                 <country-flag :code="p.country" v-if="flagClass(p.country)"></country-flag>
                                 <img class="rank-avatar" :src="avatarOf(p.id)" :alt="p.name" width="28" height="28"
                                     loading="lazy">
-                                <a :href="'/u/' + p.id">{{ p.name }}</a>
+                                <a class="row-main" :href="'/u/' + p.id">{{ p.name }}</a>
                             </span>
                         </td>
                         <td class="numeric muted small">{{ String(p.country || "").toUpperCase() }}</td>

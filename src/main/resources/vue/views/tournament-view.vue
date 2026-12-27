@@ -1,7 +1,7 @@
 <template id="tournament-view">
     <div class="page">
         <site-nav></site-nav>
-        <page-head :title="pool ? pool.name : 'Map pool'" icon="fas fa-trophy" :subtitle="pool ? pool.description : ''">
+        <page-head :title="pool ? pool.name : 'Map pool'" icon="fas fa-trophy" section="beatmaps" :subtitle="pool ? pool.description : ''">
             <a class="button button-ghost button-small" href="/tournaments">All map pools</a>
         </page-head>
 

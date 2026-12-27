@@ -6,12 +6,12 @@
     <header class="nav">
         <div class="nav-inner">
             <a class="nav-brand" href="/">
-                <span class="nav-logo">
+                <span class="nav-logo" :class="{ 'is-wide': logoOnly }">
                     <img v-if="logo" :src="logo" :alt="site.name">
                     <span v-else>{{ initials }}</span>
                 </span>
 
-                <span class="nav-brand-text">
+                <span class="nav-brand-text" v-if="!logoOnly">
                     <span class="nav-name">{{ site.name }}</span>
                     <span class="nav-tagline" v-if="site.tagline">{{ site.tagline }}</span>
                 </span>
@@ -71,7 +71,7 @@
                      for room with the section links, which is what pushed the bar
                      into two lines. -->
                 <div class="nav-menu" v-if="user && $koneko.lazerEnabled">
-                    <button class="nav-menu-trigger" type="button" aria-label="Notifications"
+                    <button class="nav-menu-trigger nav-bell" type="button" aria-label="Notifications"
                         :aria-expanded="notifOpen ? 'true' : 'false'" @click="toggleNotifications">
                         <i class="fas fa-bell" aria-hidden="true"></i>
                         <span class="badge" v-if="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
@@ -169,6 +169,10 @@
             },
             logo() {
                 return this.home.logoImage || "";
+            },
+            // A wide logo that already holds the name stands alone.
+            logoOnly() {
+                return !!(this.logo && this.home.logoOnly);
             },
             // Without a logo the mark falls back to the initials of the
             // server name, so the bar never has an empty hole in it.

@@ -1156,3 +1156,9 @@
 .beatmap-hero-side .diff-attrs {
     max-width: none;
 }
+
+/* Pressed, not read: a double click or a slow drag must not mark it. */
+.pack-row {
+    -webkit-user-select: none;
+    user-select: none;
+}

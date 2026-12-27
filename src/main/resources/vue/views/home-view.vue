@@ -17,7 +17,7 @@
                 <source :src="heroVideoSrc" type="video/mp4">
             </video>
             <div class="hero-inner">
-                <div class="hero-logo">
+                <div class="hero-logo" :class="{ 'is-wide': home.logoImage && home.logoOnly }">
                     <img v-if="home.logoImage" :src="home.logoImage" :alt="site.name">
                     <span v-else>{{ initials }}</span>
                 </div>
@@ -109,9 +109,9 @@
                                ref="replayVideo" class="best-replay-video"
                                :src="bestReplay.video_url" autoplay loop muted playsinline preload="auto"></video>
 
-                        <div class="best-replay-pending" v-else>
+                        <div class="best-replay-pending" v-else :style="replayCover" role="status">
                             <span class="best-replay-spinner" aria-hidden="true"></span>
-                            Rendering the replay...
+                            <span>The video of this play is being made. That takes a few minutes, but only once.</span>
                         </div>
 
                         <button type="button" class="best-replay-sound" v-if="bestReplay.status === 'ready'"
@@ -135,10 +135,10 @@
                         </div>
 
                         <ol class="mini-ranking">
-                            <li v-for="player in topPlayers" :key="player.id">
+                            <li class="row-link" v-for="player in topPlayers" :key="player.id">
                                 <span class="mini-rank">{{ player.rank }}</span>
                                 <country-flag :code="player.country"></country-flag>
-                                <a :href="'/u/' + player.id + modeSuffix">{{ player.name }}</a>
+                                <a class="row-main" :href="'/u/' + player.id + modeSuffix">{{ player.name }}</a>
                                 <span class="mini-value">{{ fmtNumber(player.pp) }}<span class="unit">pp</span></span>
                             </li>
                         </ol>
@@ -155,17 +155,17 @@
                     <p class="muted" v-else-if="!topScores.length">No score has been set yet.</p>
 
                     <ul class="home-list" v-else>
-                        <li class="home-list-row" v-for="(score, index) in topScores"
+                        <li class="home-list-row row-link" v-for="(score, index) in topScores"
                             :key="score.id || index">
                             <span class="home-list-rank">{{ index + 1 }}</span>
 
                             <div class="home-list-main">
-                                <a class="home-list-name" v-if="score.beatmap"
+                                <a class="home-list-name row-main" v-if="score.beatmap"
                                     :href="'/scores/' + score.id">
                                     {{ score.beatmap.artist }} - {{ score.beatmap.title }}
                                     <span class="muted" v-if="score.beatmap.version">[{{ score.beatmap.version }}]</span>
                                 </a>
-                                <a class="home-list-name" v-else :href="'/scores/' + score.id">Unknown beatmap</a>
+                                <a class="home-list-name row-main" v-else :href="'/scores/' + score.id">Unknown beatmap</a>
 
                                 <span class="home-list-sub">
                                     <a v-if="score.player" :href="'/u/' + score.player.id">{{ score.player.name }}</a>
@@ -189,11 +189,11 @@
                     <p class="muted" v-else-if="!newPlayers.length">Nobody has registered yet.</p>
 
                     <ul class="home-list" v-else>
-                        <li class="home-list-row" v-for="player in newPlayers" :key="player.id">
+                        <li class="home-list-row row-link" v-for="player in newPlayers" :key="player.id">
                             <img class="home-list-avatar" :src="avatarUrl(player.id)" :alt="player.name">
 
                             <div class="home-list-main">
-                                <a class="home-list-name" :href="'/u/' + player.id">
+                                <a class="home-list-name row-main" :href="'/u/' + player.id">
                                     <span class="country-tag" v-if="flagClass(player.country)"
                                         :class="flagClass(player.country)"
                                         :title="player.country.toUpperCase()"></span>
@@ -212,10 +212,10 @@
                     </div>
 
                     <ol class="mini-ranking">
-                        <li v-for="row in topCountries" :key="row.country">
+                        <li class="row-link" v-for="row in topCountries" :key="row.country">
                             <span class="mini-rank">{{ row.rank }}</span>
                             <country-flag :code="row.country"></country-flag>
-                            <a :href="'/leaderboard?country=' + row.country + (home.leaderboardMode ? '&mode=' + home.leaderboardMode : '')">{{ countryName(row.country) }}</a>
+                            <a class="row-main" :href="'/leaderboard?country=' + row.country + (home.leaderboardMode ? '&mode=' + home.leaderboardMode : '')">{{ countryName(row.country) }}</a>
                             <span class="mini-value">{{ fmtNumber(row.pp) }}<span class="unit">pp</span></span>
                         </li>
                     </ol>
@@ -228,10 +228,10 @@
                     </div>
 
                     <ol class="mini-ranking">
-                        <li v-for="clan in topClans" :key="clan.id">
+                        <li class="row-link" v-for="clan in topClans" :key="clan.id">
                             <span class="mini-rank">{{ clan.rank }}</span>
                             <span class="clan-tag">{{ clan.tag }}</span>
-                            <a :href="'/clans/' + clan.id + modeSuffix">{{ clan.name }}</a>
+                            <a class="row-main" :href="'/clans/' + clan.id + modeSuffix">{{ clan.name }}</a>
                             <span class="mini-value">{{ fmtNumber(clan.pp) }}<span class="unit">pp</span></span>
                         </li>
                     </ol>
@@ -300,6 +300,11 @@
                 return this.bestReplay && this.bestReplay.score
                     ? this.scoreMods(this.bestReplay.score).filter(mod => mod !== "CL")
                     : [];
+            },
+            replayCover() {
+                const beatmap = this.bestReplay && this.bestReplay.beatmap;
+
+                return beatmap ? { backgroundImage: 'url("' + this.coverUrl(beatmap.set_id, "cover") + '")' } : null;
             },
             isHeroVideo() {
                 const src = this.home.heroVideo || this.home.heroImage;

@@ -1125,3 +1125,26 @@ input.switch:focus-visible {
         flex-wrap: wrap;
     }
 }
+
+/* Pressed, not read: a double click or a slow drag must not mark it. */
+.segments,
+.mode-tabs,
+.mode-variants,
+.variant-chip,
+.facet,
+.sort-bar,
+.pager,
+.switch-row,
+.field-label,
+.button {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Safari lets nobody type into a field that inherits it from its row. */
+input,
+textarea,
+select {
+    -webkit-user-select: text;
+    user-select: text;
+}

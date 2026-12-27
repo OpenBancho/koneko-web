@@ -276,6 +276,28 @@
     background: var(--hair-strong);
 }
 
+/* Only an icon, so it sits in the middle; the number hangs on the corner and moves nothing. */
+.nav-bell {
+    position: relative;
+    justify-content: center;
+    width: 36px;
+    padding: 0;
+}
+
+.nav-bell .badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    min-width: 18px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--size-1);
+    line-height: 18px;
+    text-align: center;
+}
+
 /*
  * Anchored to the right edge: the trigger sits at the end of the bar, and a
  * menu opening leftwards from there cannot push the page sideways.
@@ -349,6 +371,25 @@
     overflow: hidden;
     transition: transform 0.35s var(--ease);
     transform-origin: left center;
+}
+
+/* A wide logo that holds the name already: whole, and nothing around it. */
+.nav-logo.is-wide {
+    display: block;
+    width: auto;
+    height: 44px;
+    max-width: 200px;
+    border-radius: 0;
+    background: none;
+}
+
+.nav-logo.is-wide img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
 }
 
 /*
@@ -548,6 +589,10 @@ html:not(.nav-compact) .nav-group > a.is-current {
     .nav .nav-logo {
         gap: var(--space-2);
     }
+
+    .nav-logo.is-wide {
+        max-width: 130px;
+    }
 }
 
 @media (max-width: 380px) {
@@ -727,4 +772,10 @@ html:not(.nav-compact) .nav-group > a.is-current {
     .page > .nav {
         margin-bottom: var(--space-4);
     }
+}
+
+/* Pressed, not read: a double click or a slow drag must not mark it. */
+.nav {
+    -webkit-user-select: none;
+    user-select: none;
 }

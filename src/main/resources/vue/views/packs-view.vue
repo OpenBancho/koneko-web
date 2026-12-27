@@ -1,7 +1,7 @@
 <template id="packs-view">
     <div class="page">
         <site-nav></site-nav>
-        <page-head title="Beatmap packs" icon="fas fa-box-open" :tabs="tabs"></page-head>
+        <page-head title="Beatmap packs" icon="fas fa-box-open" section="beatmaps" :filters="filters"></page-head>
 
         <koneko-slot name="page.top"></koneko-slot>
 
@@ -42,7 +42,7 @@
                 return this.packs.filter(pack => !this.type || pack.type === this.type);
             },
             // Only the kinds that have a pack.
-            tabs() {
+            filters() {
                 const types = Object.keys(this.names).filter(type => this.packs.some(pack => pack.type === type));
 
                 if (types.length < 2) return [];

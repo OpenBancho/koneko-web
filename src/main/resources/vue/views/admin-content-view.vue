@@ -24,9 +24,9 @@
                 title="Nothing written yet"></load-state>
 
             <ul class="plain-list" v-if="!loading && !failed && rows.length">
-                <li v-for="row in rows" :key="row.id">
+                <li class="row-link" v-for="row in rows" :key="row.id">
                     <span class="plain-list-text">
-                        <a :href="row.href" target="_blank" rel="noopener">{{ row.title }}</a>
+                        <a class="row-main" :href="row.href" target="_blank" rel="noopener">{{ row.title }}</a>
                         <span class="muted small">{{ row.detail }}</span>
                     </span>
                     <span class="plain-list-actions">

@@ -30,7 +30,7 @@ class SiteSettingsTest {
 
         SiteConfig after = SiteSettings.change(before, json("""
                 {"server":{"name":" Night Owls ","profile_banner":"https://example.com/b.png"},
-                 "links":{"discord":"https://discord.gg/abc"},"home":{"show_stats":false,"hero_image":"/logo.mp4"},
+                 "links":{"discord":"https://discord.gg/abc"},"home":{"show_stats":false,"hero_image":"/logo.mp4","logo_only":true},
                  "plugins":{"enabled":false}}"""));
 
         assertEquals("Night Owls", after.getServer().getName());
@@ -38,6 +38,8 @@ class SiteSettingsTest {
         assertEquals("https://discord.gg/abc", after.getLinks().getDiscord());
         assertEquals("https://example.com/code", after.getLinks().getGithub());
         assertFalse(after.getHome().isShowStats());
+        assertFalse(before.getHome().isLogoOnly());
+        assertTrue(after.getHome().isLogoOnly());
         assertTrue(after.getHome().isShowLeaderboard());
         // The plugin switch is the way back in after a bad jar and must not be reachable from here.
         assertTrue(after.getPlugins().isEnabled());

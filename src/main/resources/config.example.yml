@@ -59,6 +59,9 @@ home:
   # Leave empty to use the initials of the server name instead.
   logo_image: ""
 
+  # For a wide logo that already holds the name: show it whole, without the circle and the name next to it.
+  logo_only: false
+
   # One line strip above the welcome band, for news and recruitment.
   # Leave empty to hide the strip entirely.
   announcement: ""

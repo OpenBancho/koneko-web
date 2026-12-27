@@ -900,3 +900,9 @@
     display: flex;
     gap: var(--space-6);
 }
+
+/* Pressed, not read: a double click or a slow drag must not mark it. */
+.profile-nav {
+    -webkit-user-select: none;
+    user-select: none;
+}

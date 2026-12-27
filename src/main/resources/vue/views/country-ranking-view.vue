@@ -38,10 +38,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="row in rows" :key="row.country">
+                    <tr class="row-link" v-for="row in rows" :key="row.country">
                         <td class="rank-cell">#{{ fmtNumber(row.rank) }}</td>
                         <td>
-                            <a class="rank-name" :href="playersOf(row.country)">
+                            <a class="rank-name row-main" :href="playersOf(row.country)">
                                 <country-flag :code="row.country"></country-flag>
                                 <span>{{ countryName(row.country) }}</span>
                             </a>

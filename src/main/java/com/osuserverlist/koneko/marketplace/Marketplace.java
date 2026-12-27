@@ -221,6 +221,9 @@ public final class Marketplace {
                 // Closed plugins are not counted.
                 plugin.put("downloads", offer.base() == base ? count(offers.downloads(), Downloads::plugins, id) : null);
                 plugin.put("source", entry.source() == null ? null : offer.base().resolve(entry.source()).toString());
+                plugin.put("runsOn", entry.servers());
+                plugin.put("size", entry.size());
+                plugin.put("sha256", entry.sha256());
             }
             plugins.add(plugin);
         }

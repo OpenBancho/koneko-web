@@ -19,8 +19,8 @@
                 <p class="muted">Open the page of a clan and ask to join. You can only be in one clan at a time.</p>
 
                 <ul class="plain-list" v-if="pending.length">
-                    <li v-for="entry in pending" :key="entry.id">
-                        <a :href="'/clans/' + entry.id">{{ entry.name }}</a>
+                    <li class="row-link" v-for="entry in pending" :key="entry.id">
+                        <a class="row-main" :href="'/clans/' + entry.id">{{ entry.name }}</a>
                         <span class="muted">waiting for an answer</span>
                         <button class="button button-ghost button-small" type="button" :disabled="busy"
                             @click="act({ action: 'cancel', clan_id: entry.id }, 'Your request was withdrawn.')">Withdraw</button>
@@ -52,10 +52,10 @@
                 <p class="muted" v-if="!requests.length">Nobody is waiting for an answer.</p>
 
                 <ul class="plain-list" v-else>
-                    <li v-for="player in requests" :key="player.id">
+                    <li class="row-link" v-for="player in requests" :key="player.id">
                         <img class="rank-avatar" :src="avatarOf(player.id)" alt="" width="28" height="28">
                         <country-flag :code="player.country"></country-flag>
-                        <a :href="'/u/' + player.id">{{ player.name }}</a>
+                        <a class="row-main" :href="'/u/' + player.id">{{ player.name }}</a>
                         <span class="muted">{{ fmtRelative(player.created_at) }}</span>
                         <span class="plain-list-actions">
                             <button class="button button-small" type="button" :disabled="busy"
@@ -71,10 +71,10 @@
                 <h2>Members <span class="muted">({{ members.length }} of 50)</span></h2>
 
                 <ul class="plain-list">
-                    <li v-for="member in members" :key="member.id">
+                    <li class="row-link" v-for="member in members" :key="member.id">
                         <img class="rank-avatar" :src="avatarOf(member.id)" alt="" width="28" height="28" loading="lazy">
                         <country-flag :code="member.country"></country-flag>
-                        <a :href="'/u/' + member.id">{{ member.name }}</a>
+                        <a class="row-main" :href="'/u/' + member.id">{{ member.name }}</a>
                         <span class="muted">{{ { owner: "Owner", officer: "Officer" }[member.role] || "Member" }}</span>
 
                         <span class="plain-list-actions" v-if="member.id !== $koneko.user.id && member.role !== 'owner'">

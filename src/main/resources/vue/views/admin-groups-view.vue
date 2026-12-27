@@ -52,11 +52,11 @@
                             Nobody is in this group yet. Members are added from a player's staff page.
                         </p>
 
-                        <div class="admin-group-member" v-else v-for="member in members[group.id]"
+                        <div class="admin-group-member row-link" v-else v-for="member in members[group.id]"
                             :key="member.id">
                             <span class="country-tag" v-if="flagClass(member.country)"
                                 :class="flagClass(member.country)"></span>
-                            <a :href="'/admin/players/' + member.id">{{ member.name }}</a>
+                            <a class="row-main" :href="'/admin/players/' + member.id">{{ member.name }}</a>
 
                             <button class="button button-ghost button-small" type="button"
                                 v-if="can('groups')" :disabled="memberBusy[member.id]"

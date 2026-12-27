@@ -99,13 +99,9 @@
 
                      The whole row opens the play: a row is a score, so clicking
                      it goes to the score. The player name inside it keeps
-                     leading to the profile, which is why the handler ignores
-                     clicks that landed on a link. -->
+                     leading to the profile. See rowLink in layout.html. -->
                 <tr v-for="(score, index) in rows" :key="score.id"
-                    class="score-clickable"
-                    :class="{ 'score-mine': isMine(score) }"
-                    :title="score.id ? 'Open this score' : null"
-                    @click="open(score, $event)">
+                    :class="{ 'score-mine': isMine(score), 'score-clickable row-link': score.id }">
                     <td class="score-place">{{ index + 1 }}</td>
                     <td>
                         <span class="country-tag" v-if="flagClass(country(score))"
@@ -130,7 +126,7 @@
                     <td class="score-open">
                         <a v-if="score.id" :href="'/api/v1/get_replay?id=' + score.id"
                             title="Download replay (.osr)" @click.stop><i class="fas fa-download" aria-hidden="true"></i></a>
-                        <a v-if="score.id" :href="'/scores/' + score.id"
+                        <a class="row-main" v-if="score.id" :href="'/scores/' + score.id"
                             title="Score details">&rsaquo;</a>
                     </td>
                 </tr>
@@ -282,20 +278,6 @@
             },
             gradeClass(score) {
                 return String(score.grade || "f").toLowerCase().replace("+", "plus");
-            },
-            /**
-             * Opens the score behind a row.
-             *
-             * A click that landed on a link is left alone - that is the profile
-             * link, and it means the profile. A modified click is left alone as
-             * well, so opening a play in a new tab keeps working.
-             */
-            open(score, event) {
-                if (!score || !score.id) return;
-                if (event.target.closest("a")) return;
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-
-                window.location.href = "/scores/" + score.id;
             },
             isMine(score) {
                 const user = this.$koneko.user;

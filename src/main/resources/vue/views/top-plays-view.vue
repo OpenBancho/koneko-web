@@ -14,7 +14,7 @@
                 text="The plays worth the most pp on the whole server are listed here."></load-state>
 
             <ol class="play-list" v-if="!loading && !failed && rows.length" :start="offset + 1">
-                <li class="play-row" v-for="(score, index) in rows" :key="score.id">
+                <li class="play-row row-link" v-for="(score, index) in rows" :key="score.id">
                     <span class="play-place">#{{ fmtNumber(offset + index + 1) }}</span>
 
                     <span class="play-cover" :style="cover(score)" aria-hidden="true"></span>
@@ -22,7 +22,7 @@
                     <span class="play-grade" :class="'grade-' + gradeOf(score)">{{ score.grade }}</span>
 
                     <span class="play-main">
-                        <a class="play-title" :href="'/scores/' + score.id">
+                        <a class="play-title row-main" :href="'/scores/' + score.id">
                             <template v-if="score.beatmap">{{ score.beatmap.title }}
                                 <span class="muted">by {{ score.beatmap.artist }}</span></template>
                             <template v-else>Unknown beatmap</template>

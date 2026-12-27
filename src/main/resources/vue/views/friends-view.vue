@@ -35,8 +35,8 @@
             <p class="muted" v-else-if="blockedError">{{ blockedError }}</p>
             <p class="muted" v-else-if="!blocked.length">You have not blocked any players.</p>
 
-            <div class="friend-row" v-else v-for="player in blocked" :key="player.id">
-                <a class="friend-identity" :href="'/u/' + player.id">
+            <div class="friend-row row-link" v-else v-for="player in blocked" :key="player.id">
+                <a class="friend-identity row-main" :href="'/u/' + player.id">
                     <img class="friend-avatar" :src="avatar(player.id)" :alt="player.name" loading="lazy">
 
                     <span class="friend-text">
@@ -60,8 +60,8 @@
         <section class="card friend-grid" v-if="mutual.length">
             <h2>Mutual <span class="muted">({{ mutual.length }})</span></h2>
 
-            <div class="friend-row" v-for="player in mutual" :key="player.id">
-                <a class="friend-identity" :href="'/u/' + player.id">
+            <div class="friend-row row-link" v-for="player in mutual" :key="player.id">
+                <a class="friend-identity row-main" :href="'/u/' + player.id">
                     <img class="friend-avatar" :src="avatar(player.id)" :alt="player.name" loading="lazy">
 
                     <span class="friend-text">
@@ -91,8 +91,8 @@
                 No followers yet.
             </p>
 
-            <div class="friend-row" v-for="player in followers" :key="player.id">
-                <a class="friend-identity" :href="'/u/' + player.id">
+            <div class="friend-row row-link" v-for="player in followers" :key="player.id">
+                <a class="friend-identity row-main" :href="'/u/' + player.id">
                     <img class="friend-avatar" :src="avatar(player.id)" :alt="player.name" loading="lazy">
 
                     <span class="friend-text">
@@ -120,8 +120,8 @@
         <section class="card friend-grid" v-if="following.length">
             <h2>Following <span class="muted">({{ following.length }})</span></h2>
 
-            <div class="friend-row" v-for="player in following" :key="player.id">
-                <a class="friend-identity" :href="'/u/' + player.id">
+            <div class="friend-row row-link" v-for="player in following" :key="player.id">
+                <a class="friend-identity row-main" :href="'/u/' + player.id">
                     <img class="friend-avatar" :src="avatar(player.id)" :alt="player.name" loading="lazy">
 
                     <span class="friend-text">

@@ -188,8 +188,8 @@
                     <div v-if="linkedAccounts.length">
                         <h4>Linked accounts</h4>
                         <ul class="plain-list">
-                            <li v-for="acc in linkedAccounts" :key="acc.id">
-                                <a :href="'/admin/players/' + acc.id">{{ acc.name || ("Player #" + acc.id) }}</a>
+                            <li class="row-link" v-for="acc in linkedAccounts" :key="acc.id">
+                                <a class="row-main" :href="'/admin/players/' + acc.id">{{ acc.name || ("Player #" + acc.id) }}</a>
                                 <span class="admin-badge is-bad" v-if="acc.restricted">Restricted</span>
                                 <span class="muted small" v-if="acc.matched && acc.matched.length">{{ acc.matched.join(", ") }}</span>
                             </li>

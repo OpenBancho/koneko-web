@@ -53,13 +53,13 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="score in scores" :key="score.user.id">
+                        <tr class="row-link" v-for="score in scores" :key="score.user.id">
                             <td class="rank-cell">#{{ fmtNumber(score.rank) }}</td>
                             <td>
                                 <span class="rank-name">
                                     <country-flag :code="score.user.country_code"></country-flag>
                                     <img class="rank-avatar" :src="avatarOf(score.user.id)" alt="" width="28" height="28" loading="lazy">
-                                    <a :href="'/u/' + score.user.id">{{ score.user.username }}</a>
+                                    <a class="row-main" :href="'/u/' + score.user.id">{{ score.user.username }}</a>
                                 </span>
                             </td>
                             <td class="numeric wide-only">{{ modsOf(score.mods).join(" ") || "None" }}</td>

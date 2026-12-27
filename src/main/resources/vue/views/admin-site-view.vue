@@ -30,6 +30,8 @@
                 </label>
                 <admin-picture-field class="site-wide" v-model="site.home.logo_image" label="Logo"
                     hint="Without one, the first letters of the name are shown."></admin-picture-field>
+                <switch-row class="site-wide" v-if="site.home.logo_image" v-model="site.home.logo_only" label="Show only the logo"
+                    hint="For a wide logo that already holds the name: it is shown whole, without the circle and the name next to it. The bar is dark, so use a light logo with a transparent background."></switch-row>
             </section>
 
             <section class="card site-section">
@@ -130,12 +132,12 @@
                 try {
                     // Only what is on this page: the rest may have been changed on the settings page meanwhile.
                     const { name, tagline, description, profile_banner } = this.site.server;
-                    const { hero_image, logo_image, announcement, announcement_link } = this.site.home;
+                    const { hero_image, logo_image, logo_only, announcement, announcement_link } = this.site.home;
 
                     await this.session("POST", "/admin/api/site", { site: {
                         server: { name, tagline, description, profile_banner },
                         links: this.site.links,
-                        home: { hero_image, logo_image, announcement, announcement_link }
+                        home: { hero_image, logo_image, logo_only, announcement, announcement_link }
                     } });
                     this.saved = true;
                 } catch (e) {

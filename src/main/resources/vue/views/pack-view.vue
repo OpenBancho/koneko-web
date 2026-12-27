@@ -1,7 +1,7 @@
 <template id="pack-view">
     <div class="page">
         <site-nav></site-nav>
-        <page-head :title="pack ? pack.name : 'Beatmap pack'" icon="fas fa-box-open"
+        <page-head :title="pack ? pack.name : 'Beatmap pack'" icon="fas fa-box-open" section="beatmaps"
             :subtitle="pack ? pack.tag + (pack.author ? ', put together by ' + pack.author : '') : ''">
             <a class="button button-small" v-if="download" :href="download" rel="noopener">Download pack</a>
             <a class="button button-ghost button-small" href="/packs">All packs</a>
@@ -14,10 +14,10 @@
                 :title="failed === 'missing' ? 'This pack does not exist' : 'This pack is empty'"></load-state>
 
             <ul class="set-list" v-if="!loading && !failed && sets.length">
-                <li class="set-row" v-for="set in sets" :key="set.id">
+                <li class="set-row row-link" v-for="set in sets" :key="set.id">
                     <span class="play-cover" :style="{ backgroundImage: 'url(&quot;' + coverUrl(set.id, 'list') + '&quot;)' }" aria-hidden="true"></span>
                     <span class="play-main">
-                        <a class="play-title" :href="'/beatmapsets/' + set.id">{{ set.title }} <span class="muted">by {{ set.artist }}</span></a>
+                        <a class="play-title row-main" :href="'/beatmapsets/' + set.id">{{ set.title }} <span class="muted">by {{ set.artist }}</span></a>
                         <span class="play-sub"><span class="muted">mapped by {{ set.creator }}</span></span>
                     </span>
                     <span class="set-stars">

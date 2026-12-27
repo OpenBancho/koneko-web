@@ -15,6 +15,11 @@
             <a v-for="tab in shownTabs" :key="tab.href" :href="tab.href"
                 :aria-current="tab.active ? 'page' : null">{{ tab.label }}</a>
         </nav>
+
+        <nav class="page-filters facet-options" v-if="filters.length" :aria-label="title + ', filter'">
+            <a class="facet-option" v-for="filter in filters" :key="filter.href" :href="filter.href" :class="{ active: filter.active }"
+                :aria-current="filter.active ? 'page' : null">{{ filter.label }}</a>
+        </nav>
     </header>
 </template>
 
@@ -29,7 +34,9 @@
             // [{ label, href, active }]
             tabs: { type: Array, default: () => [] },
             // Without tabs of its own a page shows the pages next to it: beatmaps, community or help.
-            section: { type: String, default: "" }
+            section: { type: String, default: "" },
+            // What this page can be narrowed down to, in the same form as the tabs. The tabs stay above it.
+            filters: { type: Array, default: () => [] }
         },
         computed: {
             shownTabs() {
@@ -45,7 +52,8 @@
                 const path = window.location.pathname;
 
                 return pages.length < 2 ? [] : pages.map(([label, href]) => (
-                    { label, href, active: path === href || path.startsWith(href + "/") }));
+                    { label, href, active: path === href || path.startsWith(href + "/")
+                        || href === "/beatmaps" && path.startsWith("/beatmapsets/") }));
             }
         },
         watch: {

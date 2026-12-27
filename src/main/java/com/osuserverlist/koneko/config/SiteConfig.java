@@ -171,6 +171,10 @@ public final class SiteConfig {
         @JsonProperty("logo_image")
         private String logoImage = "";
 
+        /** For a wide logo that holds the name already: the whole picture, without the circle and the name next to it. */
+        @JsonProperty("logo_only")
+        private boolean logoOnly = false;
+
         /** One line strip above the welcome band. Empty hides it. */
         private String announcement = "";
 

@@ -224,6 +224,23 @@
     object-fit: cover;
 }
 
+.hero-logo.is-wide {
+    display: block;
+    width: auto;
+    max-width: min(420px, 100%);
+    height: 120px;
+    border-radius: 0;
+    background: none;
+}
+
+.hero-logo.is-wide img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
 .hero-tagline {
     margin: 0 0 var(--space-7);
     color: #f1edf7;
@@ -422,10 +439,25 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-4);
-    color: #c8c8d4;
+    padding: var(--space-6);
+    background: center / cover;
+    color: #f4f2f8;
+}
+
+/* Keeps the text readable on any cover. */
+.best-replay-pending::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 8, 12, 0.72);
+}
+
+.best-replay-pending > * {
+    position: relative;
 }
 
 .best-replay-spinner {
+    flex: none;
     width: 18px;
     height: 18px;
     border-radius: 50%;
@@ -513,4 +545,12 @@
     .home-row:not(:has(.best-replay)) > .home-scores {
         order: -1;
     }
+}
+
+/* Pressed, not read: a double click or a slow drag must not mark it. */
+.hero-logo,
+.hero-actions,
+.stat-strip {
+    -webkit-user-select: none;
+    user-select: none;
 }

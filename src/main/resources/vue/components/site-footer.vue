@@ -2,12 +2,12 @@
     <footer class="footer">
         <div class="footer-top">
             <div class="footer-brand">
-                <span class="footer-logo">
+                <span class="footer-logo" :class="{ 'is-wide': logoOnly }">
                     <img v-if="logo" :src="logo" :alt="site.name">
                     <span v-else>{{ initials }}</span>
                 </span>
 
-                <span class="footer-name">{{ site.name }}</span>
+                <span class="footer-name" v-if="!logoOnly">{{ site.name }}</span>
                 <p class="footer-blurb" v-if="blurb">{{ blurb }}</p>
             </div>
 
@@ -51,6 +51,9 @@
             },
             logo() {
                 return this.home.logoImage || "";
+            },
+            logoOnly() {
+                return !!(this.logo && this.home.logoOnly);
             },
             year() {
                 return new Date().getFullYear();

@@ -683,6 +683,34 @@
     })();
 </script>
 
+<script>
+    // A row with .row-link opens its main link (.row-main) wherever it is clicked. Links and buttons inside keep their
+    // own meaning, and a middle click or Ctrl opens a new tab, as on the link itself.
+    (function rowLink() {
+        function open(event) {
+            const row = event.target.closest && event.target.closest(".row-link");
+            const main = row && row.querySelector(".row-main");
+
+            if (!main || event.defaultPrevented || event.target.closest("a, button, input, select, textarea, label, summary")) return;
+
+            if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey) {
+                if (main.href) window.open(main.href, "_blank", "noopener");
+            } else if (event.button === 0) {
+                main.click();
+            }
+        }
+
+        document.addEventListener("click", open);
+        document.addEventListener("auxclick", function (event) {
+            if (event.button === 1) open(event);
+        });
+        // Without this a middle click on Windows starts scrolling instead.
+        document.addEventListener("mousedown", function (event) {
+            if (event.button === 1 && event.target.closest && event.target.closest(".row-link")) event.preventDefault();
+        });
+    })();
+</script>
+
 <script src="/js/turbo.js?v=turbo-2"></script>
 
 @pluginBody

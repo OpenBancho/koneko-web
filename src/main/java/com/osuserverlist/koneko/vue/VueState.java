@@ -124,6 +124,7 @@ public final class VueState {
         home.put("showConnectGuide", config.getHome().isShowConnectGuide());
         home.put("heroImage", config.getHome().getHeroImage());
         home.put("logoImage", config.getHome().getLogoImage());
+        home.put("logoOnly", config.getHome().isLogoOnly());
         home.put("announcement", config.getHome().getAnnouncement());
         home.put("announcementLink", config.getHome().getAnnouncementLink());
         site.put("home", home);
