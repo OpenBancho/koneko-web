@@ -160,6 +160,7 @@ public final class ViewRoutes {
                 ctx.redirect("/admin/players/" + ctx.pathParam("userId").replaceAll("\\D", "")));
         config.routes.get("/admin/groups", panel);
         config.routes.get("/admin/logs", panel);
+        config.routes.get("/admin/performance", panel);
         config.routes.get("/admin/server", panel);
 
         // The staff gate, and the one panel address it does not guard - the same arrangement

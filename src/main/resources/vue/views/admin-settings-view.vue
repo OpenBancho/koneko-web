@@ -52,7 +52,7 @@
                     <section class="card settings-group">
                         <h2>On the whole website</h2>
                         <switch-row v-model="site.server.registration" label="Sign up on the website"
-                            hint="Off hides the form and every link to it. The form in the game is under bancho.jar."></switch-row>
+                            hint="Off hides the form and every link to it. The form in the game is under Both servers."></switch-row>
                         <switch-row v-if="$koneko.lazerEnabled" v-model="site.frontend.comments" label="Comments"
                             hint="Under beatmaps and news. osu!(lazer) keeps its own comments."></switch-row>
                         <switch-row v-model="site.frontend.special_modes" label="Relax and Autopilot"
@@ -78,6 +78,41 @@
                     </section>
 
                     <section class="card settings-group">
+                        <h2>New accounts</h2>
+                        <switch-row v-model="game.both.registration" label="Sign up in the game"
+                            hint="In osu!(stable) and osu!(lazer). It has no captcha. The form on the website is under Frontend."></switch-row>
+                    </section>
+
+                    <section class="card settings-group">
+                        <h2>Beatmap downloads in the game</h2>
+                        <switch-row v-model="game.both.supporterDirect" label="Only for supporters"
+                            hint="In osu!(stable) the search is only for them too."></switch-row>
+                        <label class="field">
+                            <span class="field-label">Download address</span>
+                            <input class="filter-input" type="url" v-model.trim="game.both.directDownload" maxlength="300" placeholder="https://">
+                        </label>
+                        <p class="muted small">The number of the beatmap set is added at the end. The search address is different in the two games,
+                            so it is under bancho.jar and lazer.jar.</p>
+                    </section>
+
+                    <section class="card settings-group">
+                        <h2>Beatmap submission</h2>
+                        <switch-row v-model="game.both.beatmapSubmission" label="Players can upload beatmaps"
+                            hint="From the editor of osu!(stable) and osu!(lazer)."></switch-row>
+                        <div class="settings-pair" v-if="game.both.beatmapSubmission">
+                            <label class="field">
+                                <span class="field-label">Pending beatmaps per mapper</span>
+                                <input class="filter-input" type="number" min="0" max="1000" required v-model.number="game.both.maxPendingSets">
+                            </label>
+                            <label class="field">
+                                <span class="field-label">Largest upload in MB</span>
+                                <input class="filter-input" type="number" min="1" max="500" required v-model.number="game.both.maxUploadMb">
+                            </label>
+                        </div>
+                        <p class="muted small" v-if="game.both.beatmapSubmission">A larger upload than before works after a restart of bancho.jar.</p>
+                    </section>
+
+                    <section class="card settings-group">
                         <h2>Removed scores</h2>
                         <label class="field">
                             <span class="field-label">Days a wipe or a deleted score can be restored</span>
@@ -89,12 +124,6 @@
                 </template>
 
                 <template v-else-if="tab === 'stable'">
-                    <section class="card settings-group">
-                        <h2>New accounts</h2>
-                        <switch-row v-model="game.stable.registration" label="Sign up in the game"
-                            hint="It has no captcha. The form on the website is under Frontend."></switch-row>
-                    </section>
-
                     <section class="card settings-group">
                         <h2>osu! versions</h2>
                         <switch-row v-model="onlyRecent" label="Only let in recent versions"
@@ -149,33 +178,11 @@
                     </section>
 
                     <section class="card settings-group">
-                        <h2>osu!direct</h2>
-                        <switch-row v-model="game.stable.supporterDirect" label="Only for supporters"></switch-row>
+                        <h2>Beatmap search in the game</h2>
                         <label class="field">
                             <span class="field-label">Search address</span>
                             <input class="filter-input" type="url" v-model.trim="game.stable.directSearch" maxlength="300" placeholder="https://">
                         </label>
-                        <label class="field">
-                            <span class="field-label">Download address</span>
-                            <input class="filter-input" type="url" v-model.trim="game.stable.directDownload" maxlength="300" placeholder="https://">
-                        </label>
-                    </section>
-
-                    <section class="card settings-group">
-                        <h2>Beatmap submission</h2>
-                        <switch-row v-model="game.stable.beatmapSubmission" label="Players can upload beatmaps"
-                            hint="From the editor of osu!(stable)."></switch-row>
-                        <div class="settings-pair" v-if="game.stable.beatmapSubmission">
-                            <label class="field">
-                                <span class="field-label">Pending beatmaps per mapper</span>
-                                <input class="filter-input" type="number" min="0" max="1000" required v-model.number="game.stable.maxPendingSets">
-                            </label>
-                            <label class="field">
-                                <span class="field-label">Largest upload in MB</span>
-                                <input class="filter-input" type="number" min="1" max="500" required v-model.number="game.stable.maxUploadMb">
-                            </label>
-                        </div>
-                        <p class="muted small" v-if="game.stable.beatmapSubmission">A larger upload than before works after a restart of bancho.jar.</p>
                     </section>
 
                     <section class="card settings-group">
@@ -210,11 +217,6 @@
                         <label class="field">
                             <span class="field-label">Search address</span>
                             <input class="filter-input" type="url" v-model.trim="game.lazer.directSearch" maxlength="300"
-                                placeholder="As set in the .env of lazer.jar">
-                        </label>
-                        <label class="field">
-                            <span class="field-label">Download address</span>
-                            <input class="filter-input" type="url" v-model.trim="game.lazer.directDownload" maxlength="300"
                                 placeholder="As set in the .env of lazer.jar">
                         </label>
                         <p class="muted small">lazer.jar picks up changes within half a minute.</p>

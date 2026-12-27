@@ -79,8 +79,8 @@
     margin-bottom: var(--gap-section);
 }
 
-/* A slot nobody fills and a pager without pages are not there. */
-.page > :is(koneko-slot, div):empty {
+/* A slot nobody fills and a pager without pages are not there. The picture behind a profile is an empty box too. */
+.page > :is(koneko-slot, div:not(.profile-backdrop)):empty {
     display: none;
 }
 

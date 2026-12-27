@@ -245,6 +245,14 @@
     text-align: center;
 }
 
+/* Two letters in place of a drawing. */
+.admin-side-link .icon-letters {
+    font-size: var(--size-3);
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
 .admin-side-link:hover {
     background: var(--raise);
     text-decoration: none;
@@ -978,6 +986,84 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+}
+
+.admin-page > :is(.pp-systems, .pp-recalculation) {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.admin-page .card:is(.pp-systems, .pp-recalculation) > * {
+    margin: 0;
+}
+
+.pp-systems fieldset {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.pp-system {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-md);
+    background: var(--inset);
+    cursor: pointer;
+}
+
+.pp-system input {
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.pp-system:hover {
+    border-color: var(--hair-strong);
+}
+
+.pp-system.is-picked {
+    border-color: var(--accent);
+}
+
+.pp-system.is-off {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.pp-system-name {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.pp-system-marks {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.pp-system-text {
+    grid-column: 2 / -1;
+    font-size: var(--size-4);
+}
+
+.pp-system-text:not(.muted) {
+    color: var(--text-soft);
+}
+
+.pp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.pp-actions p {
+    margin: 0;
 }
 
 .page-access {

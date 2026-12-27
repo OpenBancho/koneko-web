@@ -382,8 +382,9 @@
 }
 
 /* A profile with a picture of its own shows that instead. */
-.page .profile-backdrop {
+.page > .profile-backdrop {
     z-index: -2;
+    margin: 0;
 }
 
 .page:has(> .profile-backdrop[style*="url("])::before {

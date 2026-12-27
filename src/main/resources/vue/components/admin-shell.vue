@@ -13,7 +13,7 @@
                     <a class="admin-side-link" v-for="item in group.items" :key="item.id"
                         :href="item.href" :class="{ 'is-active': item.id === section }"
                         :aria-current="item.id === section ? 'page' : null">
-                        <i :class="item.icon" aria-hidden="true"></i>
+                        <i :class="item.icon" aria-hidden="true">{{ item.letters }}</i>
                         <span class="admin-side-label">{{ item.label }}</span>
                     </a>
                 </div>
@@ -92,6 +92,7 @@
                     ] },
                     { label: "System", items: [
                         { id: "settings", label: "Settings", href: "/admin/settings", icon: "fas fa-sliders-h" },
+                        { id: "performance", label: "Performance", href: "/admin/performance", icon: "icon-letters", letters: "PP" },
                         { id: "server", label: "Server", href: "/admin/server", icon: "fas fa-server" },
                         { id: "marketplace", label: "Marketplace", href: "/admin/marketplace", icon: "fas fa-store" }
                     ] }
