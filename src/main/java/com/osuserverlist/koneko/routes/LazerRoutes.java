@@ -9,8 +9,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.osuserverlist.koneko.App;
 import com.osuserverlist.koneko.api.ApiException;
+import com.osuserverlist.koneko.auth.Auth;
+import com.osuserverlist.koneko.auth.UserSession;
+import com.osuserverlist.koneko.auth.Verification;
 
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -29,6 +33,7 @@ import io.javalin.http.Context;
 public final class LazerRoutes {
 
     private static final Logger logger = LoggerFactory.getLogger("LazerRoutes");
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     /** How the ruleset numbers of this site (plain 0-3, +4 relax, 8 autopilot) are spelled to lazer.jar. */
     private static final String[] MODE_NAMES = { "osu", "taiko", "fruits", "mania", "rx", "rx!taiko", "rx!catch", "rx!mania", "ap" };
@@ -43,6 +48,155 @@ public final class LazerRoutes {
         config.routes.get("/data/lazer/status", LazerRoutes::status);
         config.routes.get("/data/lazer/client", LazerRoutes::client);
         config.routes.get("/data/lazer/profile/{id}", LazerRoutes::profile);
+        config.routes.get("/data/lazer/favourites", LazerRoutes::myFavourites);
+        config.routes.post("/data/lazer/beatmapsets/{setId}/favourite", LazerRoutes::toggleFavourite);
+        config.routes.put("/data/lazer/score-pins/{scoreId}", ctx -> scorePin(ctx, "PUT"));
+        config.routes.delete("/data/lazer/score-pins/{scoreId}", ctx -> scorePin(ctx, "DELETE"));
+        config.routes.get("/data/lazer/notifications", LazerRoutes::notifications);
+        config.routes.post("/data/lazer/notifications/mark-read", LazerRoutes::markNotificationsRead);
+    }
+
+    private static void notifications(Context ctx) {
+        UserSession session = requireLazerUser(ctx, false);
+        if (session == null) {
+            return;
+        }
+        try {
+            JsonNode body = App.lazer.request("GET", "/api/v2/notifications", Map.of(), null, null,
+                    App.env.getLazerApiKey(), Map.of("X-Acting-User", String.valueOf(session.getUserId())));
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(body);
+        } catch (ApiException e) {
+            failActing(ctx, e, "notifications");
+        }
+    }
+
+    private static void markNotificationsRead(Context ctx) {
+        UserSession session = requireLazerUser(ctx, false);
+        if (session == null) {
+            return;
+        }
+        try {
+            JsonNode body = App.lazer.request("POST", "/api/v2/notifications/mark-read", Map.of(),
+                    ctx.body(), "application/json",
+                    App.env.getLazerApiKey(), Map.of("X-Acting-User", String.valueOf(session.getUserId())));
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(body);
+        } catch (ApiException e) {
+            failActing(ctx, e, "notifications/mark-read");
+        }
+    }
+
+    static String validFavouriteAction(String action) {
+        if ("favourite".equals(action) || "unfavourite".equals(action)) {
+            return action;
+        }
+        return null;
+    }
+
+    static boolean isNumericId(String value, int maxLen) {
+        return value != null && value.matches("\\d{1," + maxLen + "}");
+    }
+
+    private static UserSession requireLazerUser(Context ctx, boolean requireVerified) {
+        if (App.lazer == null || App.env.getLazerApiKey().isBlank()) {
+            ctx.status(503).json(Map.of("status", "lazer.jar is not configured."));
+            return null;
+        }
+        UserSession session = Auth.current(ctx);
+        if (session == null) {
+            ctx.status(401).json(Map.of("status", "Log in to do this."));
+            return null;
+        }
+        if (requireVerified && Verification.blocksApi(ctx, session)) {
+            return null;
+        }
+        return session;
+    }
+
+    private static void myFavourites(Context ctx) {
+        UserSession session = requireLazerUser(ctx, false);
+        if (session == null) {
+            return;
+        }
+        try {
+            JsonNode body = App.lazer.request("GET", "/api/v2/me/beatmapset-favourites", Map.of(), null, null,
+                    App.env.getLazerApiKey(), Map.of("X-Acting-User", String.valueOf(session.getUserId())));
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(body);
+        } catch (ApiException e) {
+            failActing(ctx, e, "favourites");
+        }
+    }
+
+    private static void toggleFavourite(Context ctx) {
+        UserSession session = requireLazerUser(ctx, true);
+        if (session == null) {
+            return;
+        }
+        String setId = ctx.pathParam("setId");
+        if (!isNumericId(setId, 10)) {
+            ctx.status(400).json(Map.of("status", "Invalid beatmapset id."));
+            return;
+        }
+        String action = null;
+        try {
+            String raw = ctx.body();
+            if (raw != null && !raw.isBlank()) {
+                action = MAPPER.readTree(raw).path("action").asText(null);
+            }
+        } catch (Exception ignored) {
+            // fall back to form/query param
+        }
+        if (action == null) {
+            action = ctx.formParam("action");
+        }
+        if (action == null) {
+            action = ctx.queryParam("action");
+        }
+        action = validFavouriteAction(action);
+        if (action == null) {
+            ctx.status(400).json(Map.of("status", "action must be favourite or unfavourite."));
+            return;
+        }
+        try {
+            JsonNode body = App.lazer.request("POST", "/api/v2/beatmapsets/" + setId + "/favourites",
+                    Map.of("action", action), "action=" + action, "application/x-www-form-urlencoded",
+                    App.env.getLazerApiKey(), Map.of("X-Acting-User", String.valueOf(session.getUserId())));
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(body);
+        } catch (ApiException e) {
+            failActing(ctx, e, "favourite");
+        }
+    }
+
+    private static void scorePin(Context ctx, String method) {
+        UserSession session = requireLazerUser(ctx, true);
+        if (session == null) {
+            return;
+        }
+        String scoreId = ctx.pathParam("scoreId");
+        if (!isNumericId(scoreId, 18)) {
+            ctx.status(400).json(Map.of("status", "Invalid score id."));
+            return;
+        }
+        try {
+            JsonNode body = App.lazer.request(method, "/api/v2/score-pins/" + scoreId, Map.of(), null, null,
+                    App.env.getLazerApiKey(), Map.of("X-Acting-User", String.valueOf(session.getUserId())));
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(body);
+        } catch (ApiException e) {
+            failActing(ctx, e, "score-pin");
+        }
+    }
+
+    private static void failActing(Context ctx, ApiException e, String label) {
+        int status = e.getStatus() < 400 ? 502 : e.getStatus();
+        if (status >= 500) {
+            logger.warn("lazer.jar {} failed with {}: {}", label, status, e.getMessage());
+        }
+        ctx.header("Cache-Control", "private, no-store");
+        ctx.status(status).json(Map.of("status", String.valueOf(e.getMessage())));
     }
 
     private static void status(Context ctx) {
@@ -108,7 +262,9 @@ public final class LazerRoutes {
         try {
             JsonNode user = App.lazer.get("/api/v2/users/" + id + "/" + mode, Map.of());
             out.put("found", true);
-            out.put("page", text(user.path("page").path("raw")));
+            String page = text(user.path("page").path("raw"));
+            out.put("page", page);
+            out.put("page_html", page == null ? "" : com.osuserverlist.koneko.docs.Markdown.render(page));
             out.put("counts", counts(user));
         } catch (ApiException e) {
             if (e.getStatus() == 404) {

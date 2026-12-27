@@ -72,6 +72,7 @@ public final class AdminRoutes {
             "player", "/api/v1/admin/player",
             "logs", "/api/v1/admin/logs",
             "requests", "/api/v1/admin/requests",
+            "appeals", "/api/v1/admin/appeals",
             "system", "/api/v1/admin/system",
             "groups", "/api/v1/admin/groups",
             "group-members", "/api/v1/admin/groups/members");
@@ -122,6 +123,12 @@ public final class AdminRoutes {
         config.routes.post("/admin/api/daily/set", AdminRoutes::setDaily);
         config.routes.post("/admin/api/daily/remove", AdminRoutes::removeDaily);
 
+        // Multi-segment staff routes registered before /admin/api/{action}.
+        config.routes.post("/admin/api/appeals/resolve", ctx -> forwardPost(ctx, "/api/v1/admin/appeals/resolve", "appeals-resolve"));
+        config.routes.get("/admin/api/player/{id}/hashes", AdminRoutes::playerHashes);
+        config.routes.post("/admin/api/player/{id}/recalc", AdminRoutes::playerRecalc);
+        config.routes.post("/admin/api/score/delete", ctx -> forwardPost(ctx, "/api/v1/admin/score/delete", "score-delete"));
+
         config.routes.get("/admin/api/{action}", AdminRoutes::read);
         config.routes.post("/admin/api/{action}", AdminRoutes::write);
         // The gate itself, which is the one thing here that works before the gate is open.
@@ -169,6 +176,74 @@ public final class AdminRoutes {
         }
 
         return session;
+    }
+
+    static boolean isNumericId(String value, int maxLen) {
+        return value != null && value.matches("\\d{1," + maxLen + "}");
+    }
+
+    private static void forwardPost(Context ctx, String path, String action) {
+        UserSession session = requireStaff(ctx);
+        if (session == null) {
+            return;
+        }
+        try {
+            JsonNode body = App.api.request("POST", path, null, ctx.body(),
+                    "application/json", session.getTokens().getAccessToken());
+            logger.info("Staff <{}> performed <{}>", session.getUsername(), action);
+            Map<String, Object> answer = new LinkedHashMap<>();
+            answer.put("status", "success");
+            answer.put("body", body);
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(answer);
+        } catch (ApiException e) {
+            fail(ctx, e, action);
+        }
+    }
+
+    private static void playerHashes(Context ctx) {
+        UserSession session = requireStaff(ctx);
+        if (session == null) {
+            return;
+        }
+        String id = ctx.pathParam("id");
+        if (!isNumericId(id, 10)) {
+            ctx.status(400).json(Map.of("status", "Invalid player id."));
+            return;
+        }
+        try {
+            JsonNode body = App.api.getAuthed("/api/v1/admin/player/hashes", Map.of("id", id),
+                    session.getTokens().getAccessToken());
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(body);
+        } catch (ApiException e) {
+            fail(ctx, e, "player-hashes");
+        }
+    }
+
+    private static void playerRecalc(Context ctx) {
+        UserSession session = requireStaff(ctx);
+        if (session == null) {
+            return;
+        }
+        String id = ctx.pathParam("id");
+        if (!isNumericId(id, 10)) {
+            ctx.status(400).json(Map.of("status", "Invalid player id."));
+            return;
+        }
+        try {
+            JsonNode body = App.api.request("POST", "/api/v1/admin/player/recalc", null,
+                    "{\"id\":" + id + "}", "application/json",
+                    session.getTokens().getAccessToken());
+            logger.info("Staff <{}> recalculated PP for player <{}>", session.getUsername(), id);
+            Map<String, Object> answer = new LinkedHashMap<>();
+            answer.put("status", "success");
+            answer.put("body", body);
+            ctx.header("Cache-Control", "private, no-store");
+            ctx.json(answer);
+        } catch (ApiException e) {
+            fail(ctx, e, "player-recalc");
+        }
     }
 
     private static void read(Context ctx) {

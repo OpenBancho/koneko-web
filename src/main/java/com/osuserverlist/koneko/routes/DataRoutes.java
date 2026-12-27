@@ -48,15 +48,17 @@ public final class DataRoutes {
      * <p>An allowlist rather than a prefix rewrite, for the same reason the panel uses one: a
      * proxy that forwards any path it is handed will eventually forward one nobody meant it to.
      */
-    private static final Map<String, String> PLAYER_READS = Map.of(
-            "get_player_details", "/api/v1/get_player_details",
-            "get_player_scores", "/api/v1/get_player_scores",
-            "get_player_first_places", "/api/v1/get_player_first_places",
-            "get_player_most_played", "/api/v1/get_player_most_played",
-            "get_player_playcounts", "/api/v1/get_player_playcounts",
-            "get_player_rank_history", "/api/v1/get_player_rank_history",
-            "get_player_achievements", "/api/v1/get_player_achievements",
-            "get_player_beatmapsets", "/api/v1/get_player_beatmapsets");
+    private static final Map<String, String> PLAYER_READS = Map.ofEntries(
+            Map.entry("get_player_details", "/api/v1/get_player_details"),
+            Map.entry("get_player_scores", "/api/v1/get_player_scores"),
+            Map.entry("get_player_first_places", "/api/v1/get_player_first_places"),
+            Map.entry("get_player_most_played", "/api/v1/get_player_most_played"),
+            Map.entry("get_player_playcounts", "/api/v1/get_player_playcounts"),
+            Map.entry("get_player_rank_history", "/api/v1/get_player_rank_history"),
+            Map.entry("get_player_achievements", "/api/v1/get_player_achievements"),
+            Map.entry("get_player_beatmapsets", "/api/v1/get_player_beatmapsets"),
+            Map.entry("get_map_scores", "/api/v1/get_map_scores"),
+            Map.entry("search_players", "/api/v1/search_players"));
 
     private DataRoutes() {
     }
@@ -122,10 +124,15 @@ public final class DataRoutes {
         UserSession session = Auth.current(ctx);
 
         try {
+            Map<String, String> params = filterQuery(endpoint, query(ctx));
             JsonNode body = session == null
-                    ? App.api.get(path, query(ctx))
-                    : App.api.getAuthed(path, query(ctx),
+                    ? App.api.get(path, params)
+                    : App.api.getAuthed(path, params,
                             session.getTokens().getAccessToken());
+
+            if ("get_player_details".equals(endpoint)) {
+                renderUserpage(body);
+            }
 
             // The answer depends on the session, so it must never be kept by a shared cache.
             ctx.header("Cache-Control", "private, no-store");
@@ -140,6 +147,45 @@ public final class DataRoutes {
             // for the page instead of becoming a generic failure.
             ctx.status(status).header("Cache-Control", "private, no-store")
                     .json(Map.of("status", message));
+        }
+    }
+
+    /** Validates optional filter params for map/player scores and player search before forwarding. */
+    static Map<String, String> filterQuery(String endpoint, Map<String, String> raw) {
+        Map<String, String> params = new LinkedHashMap<>(raw);
+
+        if ("get_map_scores".equals(endpoint)) {
+            keepIfMatches(params, "country", "[a-zA-Z]{2}");
+            keepIfMatches(params, "friends", "0|1|true|false");
+            keepIfMatches(params, "lazer", "0|1|true|false");
+        } else if ("get_player_scores".equals(endpoint)) {
+            keepIfMatches(params, "lazer", "0|1|true|false");
+        } else if ("search_players".equals(endpoint)) {
+            keepIfMatches(params, "country", "[a-zA-Z]{2}");
+        }
+
+        return params;
+    }
+
+    private static void keepIfMatches(Map<String, String> params, String key, String pattern) {
+        String value = params.get(key);
+        if (value == null) {
+            return;
+        }
+        String trimmed = value.trim();
+        if (!trimmed.matches(pattern)) {
+            params.remove(key);
+        } else {
+            params.put(key, trimmed);
+        }
+    }
+
+    /** Pre-renders the player's Markdown userpage server-side so the browser never parses untrusted HTML. */
+    static void renderUserpage(JsonNode body) {
+        if (body != null && body.path("player").path("info") instanceof com.fasterxml.jackson.databind.node.ObjectNode info) {
+            JsonNode raw = info.path("userpage_content");
+            String text = raw.isMissingNode() || raw.isNull() ? "" : raw.asText("");
+            info.put("userpage_html", text.isBlank() ? "" : com.osuserverlist.koneko.docs.Markdown.render(text));
         }
     }
 

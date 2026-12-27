@@ -70,6 +70,29 @@
                      panel and the way out. They were four separate items competing
                      for room with the section links, which is what pushed the bar
                      into two lines. -->
+                <div class="nav-menu" v-if="user && $koneko.lazerEnabled">
+                    <button class="nav-menu-trigger" type="button" aria-label="Notifications"
+                        :aria-expanded="notifOpen ? 'true' : 'false'" @click="toggleNotifications">
+                        <i class="fas fa-bell" aria-hidden="true"></i>
+                        <span class="badge" v-if="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+                    </button>
+
+                    <div class="nav-menu-panel" v-if="notifOpen">
+                        <div class="nav-menu-item" v-if="!notifications.length">
+                            <span class="muted small">No notifications</span>
+                        </div>
+                        <div class="nav-menu-item" v-for="(item, idx) in notifications" :key="item.id || idx">
+                            <span class="small">{{ item.name || item.title || item.message || "Notification" }}</span>
+                        </div>
+                        <template v-if="unreadCount > 0">
+                            <span class="nav-menu-line"></span>
+                            <button class="nav-menu-item" type="button" @click="markNotificationsRead">
+                                Mark all read
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
                 <div class="nav-menu" v-if="user">
                     <button class="nav-menu-trigger" :class="menuOpen ? 'is-open' : ''"
                         type="button" aria-haspopup="true"
@@ -128,6 +151,9 @@
             query: "",
             found: [],
             menuOpen: false,
+            notifOpen: false,
+            notifications: [],
+            unreadCount: 0,
             panelOpen: false,
             openGroup: ""
         }),
@@ -275,9 +301,44 @@
             },
             closeAll() {
                 this.menuOpen = false;
+                this.notifOpen = false;
                 this.panelOpen = false;
                 this.openGroup = "";
                 this.found = [];
+            },
+            async loadNotifications() {
+                if (!this.user || !this.$koneko.lazerEnabled) return;
+                try {
+                    const response = await fetch("/data/lazer/notifications", { credentials: "same-origin" });
+                    if (!response.ok) return;
+                    const body = await response.json();
+                    this.notifications = (body && body.notifications) || [];
+                    this.unreadCount = Number((body && body.unread_count) || 0);
+                } catch (e) {
+                    // optional
+                }
+            },
+            toggleNotifications() {
+                const next = !this.notifOpen;
+                this.closeAll();
+                this.notifOpen = next;
+                if (next) this.loadNotifications();
+            },
+            async markNotificationsRead() {
+                try {
+                    const response = await fetch("/data/lazer/notifications/mark-read", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({})
+                    });
+                    if (response.ok) {
+                        this.unreadCount = 0;
+                        this.notifications = this.notifications.map(n => Object.assign({}, n, { is_read: true }));
+                    }
+                } catch (e) {
+                    // ignore
+                }
             },
             // A few names while typing. Enter still opens the full search page.
             suggest() {
@@ -325,6 +386,7 @@
          */
         created() {
             this.markSection();
+            this.loadNotifications();
         },
         mounted() {
             document.addEventListener("click", this.onDocumentClick);

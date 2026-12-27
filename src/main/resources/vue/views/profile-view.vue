@@ -57,7 +57,12 @@
                     <img class="profile-avatar" :src="avatarUrl" :alt="info.name">
 
                     <div class="profile-identity">
-                        <h1 class="profile-name"><clan-tag :clan="info.clan"></clan-tag>{{ info.name }}</h1>
+                        <h1 class="profile-name">
+                            <clan-tag :clan="info.clan"></clan-tag>{{ info.name }}
+                            <span class="badge" v-if="isOnline" :title="onlineTitle">
+                                <span class="spectate-dot"></span>{{ live && live.playing ? "Playing" : "Online" }}
+                            </span>
+                        </h1>
 
                         <!-- Country and badge sit under the name, the way the
                              game client lays a profile out. -->
@@ -88,13 +93,19 @@
                     <!-- Friending lives on the profile, but only for a visitor
                          who is logged in, looking at somebody else, and not
                          separated from them by a block. -->
-                    <div class="profile-actions" v-if="showFriendButton">
-                        <button class="button button-small" type="button"
+                    <div class="profile-actions" v-if="$koneko.user && !isSelf && info.id">
+                        <button class="button button-small" type="button" v-if="showFriendButton"
                             :class="friendshipButtonClass"
                             :title="friendshipHint"
                             :disabled="friendship.busy || !friendship.loaded"
                             @mouseenter="friendHover = true" @mouseleave="friendHover = false"
                             @click="actOnFriend">{{ friendshipLabel }}</button>
+                        <button class="button button-small button-ghost" type="button"
+                            v-if="!friendship.blockedBy"
+                            :disabled="friendship.busy || !friendship.loaded"
+                            @click="toggleBlock">{{ friendship.blocked ? "Unblock" : "Block" }}</button>
+                        <button class="button button-small button-ghost" type="button"
+                            @click="openReport">Report</button>
                         <span class="profile-actions-error" v-if="friendship.error">{{ friendship.error }}</span>
                     </div>
 
@@ -176,6 +187,7 @@
                         <dl class="profile-facts">
                             <div><dt>Joined:</dt><dd>{{ fmtRelative(info.creation_time) }}</dd></div>
                             <div><dt>Last Activity:</dt><dd>{{ fmtRelative(info.latest_activity) }}</dd></div>
+                            <div v-if="playStyleLabels"><dt>Play style:</dt><dd>{{ playStyleLabels }}</dd></div>
                             <div><dt>PP:</dt><dd>{{ fmtNumber(stats.pp) }}</dd></div>
                             <div><dt>Playcount:</dt><dd>{{ fmtNumber(stats.plays) }}</dd></div>
                             <div><dt>Replay views:</dt><dd>{{ fmtNumber(stats.replay_views) }}</dd></div>
@@ -200,10 +212,9 @@
             </div>
         </section>
 
-        <section class="card" v-if="userpage">
+        <section class="card" v-if="userpageHtml">
             <h2>About me</h2>
-            <!-- Plain text on purpose: the text is written by the player, so it is never injected as HTML. -->
-            <p class="lazer-page">{{ userpage }}</p>
+            <div class="doc-body" v-html="userpageHtml"></div>
         </section>
 
         <section class="card" v-if="lazer.pinned.length">
@@ -241,10 +252,20 @@
 
             <div class="played" v-for="event in lazer.activity" :key="event.id">
                 <span>
-                    <span class="grade-mark" :class="'grade-' + lazerGrade(event.grade)">{{ event.grade }}</span>
-                    achieved rank #{{ fmtNumber(event.position) }} on
-                    <strong>{{ event.title }}</strong>
-                    <span class="muted">&nbsp;({{ event.mode }})</span>
+                    <template v-if="event.type === 'rank' || event.grade">
+                        <span class="grade-mark" v-if="event.grade" :class="'grade-' + lazerGrade(event.grade)">{{ event.grade }}</span>
+                        achieved rank #{{ fmtNumber(event.position) }} on
+                    </template>
+                    <template v-else-if="event.type === 'beatmapsetUpload'">uploaded </template>
+                    <template v-else-if="event.type === 'beatmapsetUpdate'">updated </template>
+                    <template v-else-if="event.type === 'beatmapsetRevive'">revived </template>
+                    <template v-else-if="event.type === 'beatmapsetApprove'">ranked </template>
+                    <template v-else>{{ event.type || "activity" }} </template>
+                    <a v-if="event.beatmap_url" :href="safeActivityUrl(event.beatmap_url)">
+                        <strong>{{ event.title }}</strong>
+                    </a>
+                    <strong v-else>{{ event.title }}</strong>
+                    <span class="muted" v-if="event.mode">&nbsp;({{ event.mode }})</span>
                 </span>
 
                 <span class="played-count">{{ fmtRelative(event.created_at) }}</span>
@@ -252,17 +273,27 @@
         </section>
 
         <section class="card">
-            <h2>Best scores</h2>
+            <div class="map-scores-head">
+                <h2>Best scores</h2>
+                <div class="variant-picker">
+                    <button class="variant-chip" v-for="option in scoreFilters" :key="option.id"
+                        :class="{ active: scoreFilter === option.id }"
+                        :title="option.title"
+                        @click="pickScoreFilter(option.id)">{{ option.name }}</button>
+                </div>
+            </div>
 
             <div class="skeleton-rows" v-if="pending.best">
                 <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
             </div>
 
             <template v-else>
-                <p class="muted" v-if="!best.length">No scores yet.</p>
+                <p class="muted" v-if="!best.length">
+                    {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
+                </p>
 
                 <score-row v-for="(score, i) in best" :key="score.id"
-                    :score="score" :index="i"></score-row>
+                    :score="score" :index="scoreFilter === 'all' ? i : null"></score-row>
 
                 <button class="load-more" v-if="canLoad('best')" :disabled="busy.best"
                     @click="loadMore('best')">Load more</button>
@@ -277,7 +308,9 @@
             </div>
 
             <template v-else>
-                <p class="muted" v-if="!recent.length">No scores yet.</p>
+                <p class="muted" v-if="!recent.length">
+                    {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
+                </p>
 
                 <score-row v-for="score in recent" :key="score.id" :score="score"></score-row>
 
@@ -311,19 +344,26 @@
         </section>
 
         <section class="card" v-if="pending.medals || achievements.length">
-            <h2>
-                Medals
-                <span class="muted" v-if="!pending.medals">({{ medals.length }} / {{ medalTotal }})</span>
-            </h2>
+            <div class="map-scores-head">
+                <h2>
+                    Medals
+                    <span class="muted" v-if="!pending.medals">({{ medals.length }} / {{ medalTotal }})</span>
+                </h2>
+                <button class="button button-ghost button-small" type="button" v-if="!pending.medals && achievements.length > medals.length"
+                    @click="showLockedMedals = !showLockedMedals">
+                    {{ showLockedMedals ? "Hide locked" : "Show locked" }}
+                </button>
+            </div>
 
             <div class="skeleton-medals" v-if="pending.medals">
                 <div class="skeleton skeleton-medal" v-for="n in 12" :key="n"></div>
             </div>
 
-            <p class="muted" v-else-if="!medals.length">No medals yet.</p>
+            <p class="muted" v-else-if="!displayedMedals.length">No medals yet.</p>
 
             <div class="medals" v-else>
-                <div class="medal" v-for="medal in medals" :key="medal.id">
+                <div class="medal" v-for="medal in displayedMedals" :key="medal.id"
+                    :class="{ 'is-locked': !medal.unlocked }">
                     <img class="medal-icon" :src="medalIcon(medal.file)"
                         :alt="medal.name" loading="lazy">
 
@@ -383,6 +423,26 @@
             </div>
         </section>
     </template>
+
+    <section class="card card-narrow" v-if="report.open" role="dialog" aria-modal="true" aria-label="Report player">
+        <h2>Report {{ info.name }}</h2>
+        <form @submit.prevent="submitReport">
+            <label>
+                Reason
+                <textarea v-model="report.reason" rows="4" maxlength="500"
+                    placeholder="Describe the issue..." required></textarea>
+            </label>
+            <p class="form-note" v-if="report.notice" role="status">{{ report.notice }}</p>
+            <p class="form-note is-warning" v-if="report.error" role="alert">{{ report.error }}</p>
+            <div class="hero-actions">
+                <button class="button button-small" type="submit" :disabled="report.busy">
+                    {{ report.busy ? "Sending..." : "Submit report" }}
+                </button>
+                <button class="button button-small button-ghost" type="button" :disabled="report.busy"
+                    @click="report.open = false">Cancel</button>
+            </div>
+        </form>
+    </section>
 
     <koneko-slot name="page.bottom"></koneko-slot>
     <koneko-slot name="profile.bottom"></koneko-slot>
@@ -451,7 +511,15 @@ app.component("profile-view", {
         live: null,
         // What lazer.jar adds to a profile. lazer.jar is a server of its own and may not be linked at all, in which
         // case every field stays empty and none of its cards render.
-        lazer: { page: null, counts: null, pinned: [], activity: [] },
+        lazer: { page: null, page_html: "", counts: null, pinned: [], activity: [] },
+        scoreFilter: "all",
+        scoreFilters: [
+            { id: "all", name: "ALL", title: "All clients" },
+            { id: "classic", name: "CL", title: "osu!(stable) scores" },
+            { id: "lazer", name: "LZ", title: "osu!(lazer) scores" }
+        ],
+        report: { open: false, reason: "", busy: false, notice: "", error: "" },
+        showLockedMedals: false,
         modes: [
             { id: 0, label: "osu!" },
             { id: 1, label: "osu!taiko" },
@@ -462,6 +530,26 @@ app.component("profile-view", {
     computed: {
         medals() {
             return this.achievements.filter(medal => medal.unlocked);
+        },
+        displayedMedals() {
+            return this.showLockedMedals ? this.achievements : this.medals;
+        },
+        playStyleLabels() {
+            const mask = Number(this.info.play_style || 0);
+            if (!mask) return "";
+            const labels = [[1, "Mouse"], [2, "Tablet"], [4, "Keyboard"], [8, "Touchscreen"]];
+            return labels.filter(([bit]) => (mask & bit) !== 0).map(([, label]) => label).join(", ");
+        },
+        isOnline() {
+            if (this.live && (this.live.playing || this.live.online)) return true;
+            const seen = this.asDate(this.info.latest_activity);
+            return !!(seen && Date.now() - seen.getTime() < 5 * 60 * 1000);
+        },
+        onlineTitle() {
+            if (this.live && this.live.playing) {
+                return "Playing right now (" + (this.live.source === "lazer" ? "lazer" : "stable") + ")";
+            }
+            return "Active within the last 5 minutes";
         },
         mode() {
             if (this.variant === "autopilot") return 8;
@@ -483,10 +571,11 @@ app.component("profile-view", {
          * What the player wrote about themselves in the site settings. It comes with the player card, so it does not
          * depend on lazer.jar being linked; lazer.jar's copy of the same text is only a fallback.
          */
-        userpage() {
-            const own = this.info.userpage_content;
-
-            return (own && String(own).trim()) ? own : (this.lazer.page || "");
+        /** Server-rendered Markdown (all raw HTML escaped by Markdown.java before inline formatting). */
+        userpageHtml() {
+            if (this.info.userpage_html) return this.info.userpage_html;
+            if (this.lazer.page_html) return this.lazer.page_html;
+            return "";
         },
         /**
          * The custom badge, or nothing. Both halves are required, and the
@@ -528,12 +617,6 @@ app.component("profile-view", {
             } else if (!/^\//.test(banner) && !/^https?:\/\//i.test(banner)) {
                 ignored = "the value is neither a path on this site nor a web address";
             }
-
-            console.info("[profile] banner", {
-                raw: raw,
-                used: ignored ? null : banner,
-                ignored: ignored || null
-            });
 
             return ignored ? "" : banner;
         },
@@ -640,7 +723,7 @@ app.component("profile-view", {
             return this.$koneko.user && this.$koneko.user.id === this.info.id;
         },
         avatarUrl() {
-            return "https://a." + this.$koneko.domain + "/" + (this.info.id || 0);
+            return this.avatarOf(this.info.id || 0);
         },
         showFriendButton() {
             return !!this.$koneko.user && !this.isSelf
@@ -735,7 +818,11 @@ app.component("profile-view", {
                     offset: this.listOf(kind).length
                 });
 
-                if (kind !== "first") params.scope = kind;
+                if (kind !== "first") {
+                    params.scope = kind;
+                    const lazerParam = this.lazerFilterParam();
+                    if (lazerParam !== null) params.lazer = lazerParam;
+                }
 
                 const answer = await this.playerApiQuietly(endpoint, params);
                 const page = (answer && answer.results) || [];
@@ -835,10 +922,6 @@ app.component("profile-view", {
                     return;
                 }
 
-                // Left in with the banner log above: this shows what the API
-                // really answered, cache or no cache.
-                console.info("[profile] info from the API", player.info);
-
                 this.player = player;
                 this.setTitle(this.info.name);
                 this.settle("header", "player", player);
@@ -888,10 +971,6 @@ app.component("profile-view", {
 
             if (cached) {
                 this.apply(cached);
-
-                // A stored page can predate the banner, so say where the
-                // painted profile came from.
-                console.info("[profile] painted from the stored copy first", this.cacheKey());
             } else {
                 // The player card survives a mode switch: the numbers it
                 // shows come from details that are already here.
@@ -920,14 +999,14 @@ app.component("profile-view", {
             // The requests all leave at once and are not awaited here:
             // whichever card is ready first is on screen first.
             this.loadSection(run, "best", "best", "get_player_scores",
-                Object.assign({}, who, paging, { scope: "best" }),
+                Object.assign({}, who, paging, { scope: "best" }, this.lazerFilterObj()),
                 answer => {
                     this.best = (answer && answer.results) || [];
                     this.counts.best = (answer && answer.count) || this.best.length;
                 });
 
             this.loadSection(run, "recent", "recent", "get_player_scores",
-                Object.assign({}, who, paging, { scope: "recent" }),
+                Object.assign({}, who, paging, { scope: "recent" }, this.lazerFilterObj()),
                 answer => {
                     this.recent = (answer && answer.results) || [];
                     this.counts.recent = (answer && answer.count) || this.recent.length;
@@ -998,6 +1077,7 @@ app.component("profile-view", {
 
                 this.lazer = {
                     page: answer.page || null,
+                    page_html: answer.page_html || "",
                     counts: answer.counts || null,
                     pinned: answer.pinned || [],
                     activity: answer.activity || []
@@ -1007,7 +1087,78 @@ app.component("profile-view", {
             }
         },
         resetLazer() {
-            this.lazer = { page: null, counts: null, pinned: [], activity: [] };
+            this.lazer = { page: null, page_html: "", counts: null, pinned: [], activity: [] };
+        },
+        lazerFilterParam() {
+            if (this.scoreFilter === "lazer") return "1";
+            if (this.scoreFilter === "classic") return "0";
+            return null;
+        },
+        lazerFilterObj() {
+            const val = this.lazerFilterParam();
+            return val === null ? {} : { lazer: val };
+        },
+        pickScoreFilter(filter) {
+            if (this.scoreFilter === filter) return;
+            this.scoreFilter = filter;
+            const run = this.generation;
+            const who = this.apiWho(this.identifier);
+            const paging = { mode: this.mode, limit: this.pageSize };
+            this.pending.best = true;
+            this.pending.recent = true;
+            this.loadSection(run, "best", null, "get_player_scores",
+                Object.assign({}, who, paging, { scope: "best" }, this.lazerFilterObj()),
+                answer => {
+                    this.best = (answer && answer.results) || [];
+                    this.counts.best = (answer && answer.count) || this.best.length;
+                });
+            this.loadSection(run, "recent", null, "get_player_scores",
+                Object.assign({}, who, paging, { scope: "recent" }, this.lazerFilterObj()),
+                answer => {
+                    this.recent = (answer && answer.results) || [];
+                    this.counts.recent = (answer && answer.count) || this.recent.length;
+                });
+        },
+        async toggleBlock() {
+            if (this.friendship.busy || !this.friendship.loaded || !this.info.id) return;
+            const action = this.friendship.blocked ? "unblock" : "block";
+            if (action === "block" && !window.confirm("Block " + this.info.name + "?")) return;
+            this.friendship.busy = true;
+            this.friendship.error = "";
+            try {
+                await this.session("POST", "/account/blocks", { id: this.info.id, action });
+                this.friendship.blocked = action === "block";
+                if (this.friendship.blocked) {
+                    this.friendship.status = "none";
+                }
+            } catch (e) {
+                this.friendship.error = (e && e.message) || "Could not update block state.";
+            } finally {
+                this.friendship.busy = false;
+            }
+        },
+        openReport() {
+            this.report = { open: true, reason: "", busy: false, notice: "", error: "" };
+        },
+        async submitReport() {
+            const reason = (this.report.reason || "").trim();
+            if (!reason || this.report.busy || !this.info.id) return;
+            this.report.busy = true;
+            this.report.notice = "";
+            this.report.error = "";
+            try {
+                await this.session("POST", "/account/report", { id: this.info.id, reason });
+                this.report.notice = "Report submitted. Thank you.";
+                this.report.reason = "";
+            } catch (e) {
+                this.report.error = (e && e.message) || "Could not submit report.";
+            } finally {
+                this.report.busy = false;
+            }
+        },
+        safeActivityUrl(url) {
+            const value = String(url || "").trim();
+            return value.startsWith("/") ? value : "#";
         },
         lazerGrade(grade) {
             return String(grade || "f").toLowerCase().replace("+", "plus");

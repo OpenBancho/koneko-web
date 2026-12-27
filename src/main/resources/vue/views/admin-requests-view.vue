@@ -17,6 +17,41 @@
             </p>
         </section>
 
+        <section class="card" v-if="can('rank')">
+            <h2>Set beatmap status</h2>
+            <form class="filters" @submit.prevent="setDirectStatus">
+                <label class="field">
+                    <span class="field-label">Beatmap ID</span>
+                    <input class="filter-input" type="number" min="1" v-model.number="direct.beatmap_id"
+                        placeholder="Beatmap ID" required>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">Status</span>
+                    <select class="filter-input" v-model.number="direct.status">
+                        <option :value="-2">Graveyard</option>
+                        <option :value="-1">WIP</option>
+                        <option :value="0">Pending</option>
+                        <option :value="1">Ranked</option>
+                        <option :value="2">Approved</option>
+                        <option :value="3">Qualified</option>
+                        <option :value="4">Loved</option>
+                    </select>
+                </label>
+
+                <label class="admin-check">
+                    <input type="checkbox" v-model="direct.frozen">
+                    <span>Freeze status</span>
+                </label>
+
+                <button class="button button-small" type="submit" :disabled="direct.busy">
+                    {{ direct.busy ? "Saving..." : "Apply" }}
+                </button>
+            </form>
+            <p class="form-note" v-if="direct.message" role="status">{{ direct.message }}</p>
+            <p class="form-note is-warning" v-if="direct.error" role="alert">{{ direct.error }}</p>
+        </section>
+
         <section class="card">
             <div class="skeleton-rows" v-if="loading">
                 <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
@@ -66,7 +101,8 @@
                         </a>
 
                         <div class="admin-request-actions" v-if="can('rank')">
-                            <select class="filter-input" v-model.number="status" aria-label="Status">
+                            <select class="filter-input" :value="statusOf(request)"
+                                @change="setStatus(request, $event.target.value)" aria-label="Status">
                                 <option :value="1">Ranked</option>
                                 <option :value="2">Approved</option>
                                 <option :value="4">Loved</option>
@@ -116,7 +152,8 @@
             error: "",
             requests: [],
             count: null,
-            status: 1,
+            statuses: {},
+            direct: { beatmap_id: "", status: 1, frozen: true, busy: false, message: "", error: "" },
             wholeSet: false,
             pageSize: 50
         }),
@@ -130,7 +167,34 @@
             mapUrl(request) {
                 if (request.missing || !request.set_id) return "#";
 
-                return "/beatmapsets/" + request.set_id + "#/" + request.map_id;
+                return "/beatmapsets/" + request.set_id + "#" + request.map_id;
+            },
+            statusOf(request) {
+                return this.statuses[request.map_id] !== undefined ? this.statuses[request.map_id] : 1;
+            },
+            setStatus(request, value) {
+                this.statuses[request.map_id] = Number(value);
+            },
+            async setDirectStatus() {
+                if (!this.direct.beatmap_id || this.direct.busy) return;
+
+                this.direct.busy = true;
+                this.direct.message = "";
+                this.direct.error = "";
+
+                try {
+                    await this.session("POST", "/admin/api/beatmap-status", {
+                        beatmap_id: Number(this.direct.beatmap_id),
+                        status: Number(this.direct.status),
+                        frozen: !!this.direct.frozen
+                    });
+                    this.direct.message = "Beatmap " + this.direct.beatmap_id + " set to "
+                        + this.statusName(this.direct.status) + ".";
+                } catch (e) {
+                    this.direct.error = e.message || "Could not update beatmap status.";
+                } finally {
+                    this.direct.busy = false;
+                }
             },
             async load(offset) {
                 try {
@@ -168,8 +232,9 @@
                 }
             },
             async resolve(request, action) {
+                const chosenStatus = this.statusOf(request);
                 const what = action === "accept"
-                    ? "Accept as " + this.statusName(this.status) + "?"
+                    ? "Accept as " + this.statusName(chosenStatus) + "?"
                     : "Reject this request?";
 
                 const scope = this.wholeSet && request.set_id
@@ -184,7 +249,7 @@
                     await this.session("POST", "/admin/api/requests-resolve", {
                         map_id: request.map_id,
                         action: action,
-                        status: this.status,
+                        status: chosenStatus,
                         whole_set: this.wholeSet
                     });
 

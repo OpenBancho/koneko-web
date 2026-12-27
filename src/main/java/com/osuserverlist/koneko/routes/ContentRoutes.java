@@ -147,13 +147,14 @@ public final class ContentRoutes {
             return;
         }
 
-        Map<String, String> query = new LinkedHashMap<>();
-        copy(ctx, query, "commentable_type", "beatmapset|news_post");
-        copy(ctx, query, "commentable_id", "\\d{1,10}");
-        copy(ctx, query, "parent_id", "\\d{1,18}");
-        copy(ctx, query, "sort", "new|old|top");
+        Map<String, String> query = commentQuery(
+                ctx.queryParam("commentable_type"),
+                ctx.queryParam("commentable_id"),
+                ctx.queryParam("parent_id"),
+                ctx.queryParam("sort"),
+                ctx.queryParam("page"));
 
-        if (query.size() < 2 || !query.containsKey("commentable_type") || !query.containsKey("commentable_id")) {
+        if (query == null) {
             ctx.status(400).json(Map.of("status", "Which page these comments belong to is missing."));
             return;
         }
@@ -382,9 +383,21 @@ public final class ContentRoutes {
                 .collect(Collectors.joining("/"));
     }
 
-    private static void copy(Context ctx, Map<String, String> query, String name, String pattern) {
-        String value = ctx.queryParam(name);
+    static Map<String, String> commentQuery(String type, String id, String parentId, String sort, String page) {
+        Map<String, String> query = new LinkedHashMap<>();
+        putIfMatches(query, "commentable_type", type, "beatmapset|news_post");
+        putIfMatches(query, "commentable_id", id, "\\d{1,10}");
+        putIfMatches(query, "parent_id", parentId, "\\d{1,18}");
+        putIfMatches(query, "sort", sort, "new|old|top");
+        putIfMatches(query, "page", page, "\\d{1,5}");
 
+        if (!query.containsKey("commentable_type") || !query.containsKey("commentable_id")) {
+            return null;
+        }
+        return query;
+    }
+
+    private static void putIfMatches(Map<String, String> query, String name, String value, String pattern) {
         if (value != null && value.matches(pattern)) {
             query.put(name, value);
         }

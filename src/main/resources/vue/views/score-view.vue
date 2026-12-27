@@ -114,8 +114,19 @@
 
                                 <!-- Offered only when a file was actually kept,
                                      so the button never leads to a 404. -->
-                                <a class="button" v-if="score.replay_available"
-                                    :href="'/api/v1/get_replay?id=' + score.id">Download replay</a>
+                                <div class="hero-actions">
+                                    <button class="button button-ghost" type="button" v-if="canPin"
+                                        :disabled="pinBusy" @click="togglePin">
+                                        <i class="fas fa-thumbtack" aria-hidden="true"></i>
+                                        {{ pinned ? "Unpin score" : "Pin score" }}
+                                    </button>
+                                    <button class="button button-danger" type="button" v-if="canModerate"
+                                        :disabled="deleteBusy" @click="deleteScore">
+                                        {{ deleteBusy ? "Deleting..." : "Delete score" }}
+                                    </button>
+                                    <a class="button" v-if="score.replay_available"
+                                        :href="'/api/v1/get_replay?id=' + score.id">Download replay</a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -237,6 +248,9 @@
             loading: true,
             error: "",
             score: null,
+            pinned: false,
+            pinBusy: false,
+            deleteBusy: false,
             // Highest first, the way the column is read.
             ladder: ["SS", "S", "A", "B", "C", "D"]
         }),
@@ -255,9 +269,16 @@
                     : "";
             },
             avatarUrl() {
-                return this.player
-                    ? "https://a." + this.$koneko.domain + "/" + this.player.id
-                    : "";
+                return this.player ? this.avatarOf(this.player.id) : "";
+            },
+            canPin() {
+                return !!(this.$koneko.user && this.$koneko.lazerEnabled && this.player
+                    && Number(this.$koneko.user.id) === Number(this.player.id) && this.score && this.score.id);
+            },
+            canModerate() {
+                const user = this.$koneko.user;
+                const mask = (1 << 12) | (1 << 13) | (1 << 14);
+                return !!(user && ((user.priv || 0) & mask) !== 0 && this.score && this.score.id);
             },
             coverStyle() {
                 const setId = this.map && this.map.set_id;
@@ -325,6 +346,50 @@
 
                 return date ? date.toLocaleString() : "-";
             },
+            async loadPinState() {
+                if (!this.canPin) return;
+                try {
+                    const response = await fetch("/data/lazer/profile/" + encodeURIComponent(this.player.id)
+                        + "?mode=" + encodeURIComponent(this.score.mode || 0));
+                    if (!response.ok) return;
+                    const body = await response.json();
+                    const list = (body && body.pinned) || [];
+                    this.pinned = list.some(item => String(item.id) === String(this.score.id));
+                } catch (e) {
+                    // optional
+                }
+            },
+            async togglePin() {
+                if (this.pinBusy || !this.canPin) return;
+                this.pinBusy = true;
+                try {
+                    await this.session(this.pinned ? "DELETE" : "PUT",
+                        "/data/lazer/score-pins/" + encodeURIComponent(this.score.id));
+                    this.pinned = !this.pinned;
+                } catch (e) {
+                    window.alert((e && e.message) || "Could not update pinned state.");
+                } finally {
+                    this.pinBusy = false;
+                }
+            },
+            async deleteScore() {
+                if (this.deleteBusy || !this.canModerate) return;
+                const reason = window.prompt("Delete score #" + this.score.id + " — enter a reason:");
+                if (reason === null || !reason.trim()) return;
+                this.deleteBusy = true;
+                try {
+                    await this.session("POST", "/admin/api/score/delete", {
+                        score_id: Number(this.score.id),
+                        id: Number(this.score.id),
+                        reason: reason.trim()
+                    });
+                    window.location.href = this.map ? "/beatmapsets/" + this.map.set_id : "/";
+                } catch (e) {
+                    window.alert((e && e.message) || "Could not delete score.");
+                } finally {
+                    this.deleteBusy = false;
+                }
+            },
             async load() {
                 const key = "score:" + this.scoreId;
                 const cached = this.fastLoad(key);
@@ -353,6 +418,7 @@
                         this.setTitle(this.player
                             ? this.player.name + " on " + map
                             : map);
+                        this.loadPinState();
                     }
                 } catch (e) {
                     if (!cached) {

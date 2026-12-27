@@ -1,7 +1,10 @@
 package com.osuserverlist.koneko.routes;
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,14 +42,62 @@ public final class AuthRoutes {
     private static final Logger logger = LoggerFactory.getLogger("AuthRoutes");
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final SecureRandom RANDOM = new SecureRandom();
+    static final long PENDING_TTL_MS = 5L * 60_000L;
+
+    record PendingLogin(int userId, String username, int privileges, TokenPair tokens, long expiresAtMs) {
+    }
+
+    private static final Map<String, PendingLogin> PENDING_LOGINS = new ConcurrentHashMap<>();
 
     private AuthRoutes() {
     }
 
     public static void register(JavalinConfig config) {
         config.routes.post("/auth/login", AuthRoutes::login);
+        config.routes.post("/auth/login/verify", AuthRoutes::loginVerify);
+        config.routes.post("/auth/forgot-password", AuthRoutes::forgotPassword);
         config.routes.post("/auth/register", AuthRoutes::register);
         config.routes.post("/auth/logout", AuthRoutes::logout);
+    }
+
+    static String createPendingLogin(int userId, String username, int privileges, TokenPair tokens) {
+        prunePending(System.currentTimeMillis());
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        String challenge = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        PENDING_LOGINS.put(challenge, new PendingLogin(userId, username, privileges, tokens,
+                System.currentTimeMillis() + PENDING_TTL_MS));
+        return challenge;
+    }
+
+    static PendingLogin getPendingLogin(String challenge) {
+        if (challenge == null || challenge.isBlank()) {
+            return null;
+        }
+        long now = System.currentTimeMillis();
+        prunePending(now);
+        PendingLogin pending = PENDING_LOGINS.get(challenge);
+        if (pending == null || pending.expiresAtMs() <= now) {
+            return null;
+        }
+        return pending;
+    }
+
+    static PendingLogin consumePendingLogin(String challenge, PendingLogin expected) {
+        return PENDING_LOGINS.remove(challenge, expected) ? expected : null;
+    }
+
+    private static void prunePending(long now) {
+        PENDING_LOGINS.entrySet().removeIf(entry -> {
+            if (entry.getValue().expiresAtMs() <= now) {
+                if (App.api != null && entry.getValue().tokens() != null) {
+                    App.api.revokeRefreshToken(entry.getValue().tokens().getRefreshToken());
+                }
+                return true;
+            }
+            return false;
+        });
     }
 
     private static void login(Context ctx) {
@@ -68,27 +119,19 @@ public final class AuthRoutes {
             TokenPair tokens = App.api.passwordGrant(username.trim(), password, Env.DEFAULT_API_SCOPES);
             JsonNode info = App.api.userInfo(tokens.getAccessToken());
             JsonNode user = info.path("user");
+            int userId = user.path("id").asInt();
+            String name = user.path("name").asText(username.trim());
+            int priv = user.path("priv").asInt();
 
-            UserSession session = Auth.establish(ctx,
-                    user.path("id").asInt(),
-                    user.path("name").asText(username.trim()),
-                    user.path("priv").asInt(),
-                    tokens);
+            // Verified accounts may have TOTP enabled; hold tokens server-side until /auth/login/verify passes.
+            if (user.path("verified").asBoolean(true) && twoFactorEnabled(tokens.getAccessToken())) {
+                String challenge = createPendingLogin(userId, name, priv, tokens);
+                ctx.header("Cache-Control", "no-store");
+                ctx.json(Map.of("status", "two_factor_required", "challenge", challenge));
+                return;
+            }
 
-            // Plugins see the login with the token, so one can call an
-            // authenticated backend endpoint on the player's behalf right away.
-            PluginService.events().publish(new Events.Login(ctx,
-                    new PluginUser(session.getUserId(), session.getUsername(),
-                            session.getPrivileges(), tokens.getAccessToken())));
-
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("status", "success");
-            body.put("user", Map.of(
-                    "id", session.getUserId(),
-                    "name", session.getUsername(),
-                    "priv", session.getPrivileges()));
-
-            ctx.json(body);
+            finishLogin(ctx, userId, name, priv, tokens);
         } catch (ApiException e) {
             // 401 from the grant means bad credentials; anything else is our
             // problem, not the player's, so it is worth a log line.
@@ -99,6 +142,70 @@ public final class AuthRoutes {
             int status = e.getStatus() == 401 ? 401 : e.getStatus();
             ctx.status(status).json(Map.of("status", e.getMessage()));
         }
+    }
+
+    private static boolean twoFactorEnabled(String accessToken) throws ApiException {
+        try {
+            return App.api.getAuthed("/api/v1/me/2fa", Map.of(), accessToken).path("enabled").asBoolean(false);
+        } catch (ApiException e) {
+            // Unverified accounts receive 403 from /api/v1/me/2fa and are gated on /verify anyway.
+            if (e.getStatus() == 403) {
+                return false;
+            }
+            throw e;
+        }
+    }
+
+    private static void loginVerify(Context ctx) {
+        String challenge = field(ctx, "challenge");
+        String rawCode = field(ctx, "code");
+        String code = rawCode == null ? "" : rawCode.replaceAll("[^0-9]", "");
+
+        if (code.length() != 6) {
+            ctx.status(400).json(Map.of("status", "The code is six digits."));
+            return;
+        }
+
+        PendingLogin pending = getPendingLogin(challenge);
+        if (pending == null) {
+            ctx.status(401).json(Map.of("status", "This verification challenge has expired. Please log in again."));
+            return;
+        }
+
+        try {
+            // Digits only, so nothing can escape JSON quotes.
+            App.api.request("POST", "/api/v1/me/2fa", null, "{\"action\":\"verify\",\"code\":\"" + code + "\"}",
+                    "application/json", pending.tokens().getAccessToken());
+        } catch (ApiException e) {
+            ctx.status(e.getStatus() < 400 ? 502 : e.getStatus()).json(Map.of("status", e.getMessage()));
+            return;
+        }
+
+        if (consumePendingLogin(challenge, pending) == null) {
+            ctx.status(401).json(Map.of("status", "This verification challenge has already been used."));
+            return;
+        }
+
+        finishLogin(ctx, pending.userId(), pending.username(), pending.privileges(), pending.tokens());
+    }
+
+    private static void finishLogin(Context ctx, int userId, String username, int priv, TokenPair tokens) {
+        UserSession session = Auth.establish(ctx, userId, username, priv, tokens);
+
+        // Plugins see the login with the token, so one can call an
+        // authenticated backend endpoint on the player's behalf right away.
+        PluginService.events().publish(new Events.Login(ctx,
+                new PluginUser(session.getUserId(), session.getUsername(),
+                        session.getPrivileges(), tokens.getAccessToken())));
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", "success");
+        body.put("user", Map.of(
+                "id", session.getUserId(),
+                "name", session.getUsername(),
+                "priv", session.getPrivileges()));
+
+        ctx.json(body);
     }
 
     /**
@@ -195,6 +302,52 @@ public final class AuthRoutes {
             }
 
             ctx.status(e.getStatus() == 0 ? 502 : e.getStatus()).json(Map.of("status", e.getMessage()));
+        }
+    }
+
+    static String normalizeEmail(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String email = raw.trim();
+        if (email.isEmpty() || email.length() > 254 || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            return null;
+        }
+        return email;
+    }
+
+    private static void forgotPassword(Context ctx) {
+        String email = normalizeEmail(field(ctx, "email"));
+        if (email == null) {
+            ctx.status(400).json(Map.of("status", "Please enter a valid email address."));
+            return;
+        }
+
+        try {
+            String body = MAPPER.writeValueAsString(Map.of("email", email));
+            JsonNode answer = App.api.request("POST", "/api/v1/users/forgot-password", null,
+                    body, "application/json", null);
+            String msg = answer != null && answer.hasNonNull("message")
+                    ? answer.get("message").asText()
+                    : "If an account uses that email, a password reset link has been sent.";
+            ctx.header("Cache-Control", "no-store");
+            ctx.json(Map.of("status", "success", "message", msg));
+        } catch (ApiException e) {
+            if (e.getStatus() == 503) {
+                ctx.status(503).json(Map.of("status", e.getMessage().isBlank()
+                        ? "Password reset emails are not available right now."
+                        : e.getMessage()));
+                return;
+            }
+            if (e.getStatus() >= 400 && e.getStatus() < 500 && e.getStatus() != 404) {
+                ctx.status(e.getStatus()).json(Map.of("status", e.getMessage()));
+                return;
+            }
+            ctx.header("Cache-Control", "no-store");
+            ctx.json(Map.of("status", "success",
+                    "message", "If an account uses that email, a password reset link has been sent."));
+        } catch (Exception e) {
+            ctx.status(500).json(Map.of("status", "Could not process the request."));
         }
     }
 

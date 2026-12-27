@@ -225,7 +225,7 @@
                 return this.$koneko.site || {};
             },
             domain() {
-                return this.$koneko.domain || "sancochat.fun";
+                return this.$koneko.domain || window.location.host;
             },
             user() {
                 return this.$koneko.user;

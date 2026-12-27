@@ -159,12 +159,12 @@
             <!-- Right: Action menu that expands on hover -->
             <div class="beatmapset-panel__menu-container">
                 <div class="beatmapset-panel__menu">
-                    <a class="beatmapset-panel__menu-item"
-                       :href="'/beatmapsets/' + set.set_id"
-                       title="View beatmapset"
-                       @click.stop>
-                        <i class="far fa-heart"></i>
-                    </a>
+                    <button class="beatmapset-panel__menu-item" type="button"
+                       :title="favourited ? 'Remove from favourites' : 'Add to favourites'"
+                       :disabled="favBusy"
+                       @click.stop.prevent="toggleFavourite">
+                        <i :class="favourited ? 'fas fa-heart' : 'far fa-heart'"></i>
+                    </button>
                     <a class="beatmapset-panel__menu-item"
                        :href="downloadUrl"
                        title="Download beatmapset"
@@ -278,6 +278,27 @@
         return audio;
     }
 
+    // Shared reactive favourite set, fetched once per page when logged in with lazer linked.
+    if (!window.__konekoFavourites) {
+        window.__konekoFavourites = Vue.reactive({ loaded: false, loading: false, ids: new Set() });
+    }
+
+    function ensureFavouritesLoaded(koneko) {
+        const favs = window.__konekoFavourites;
+        if (favs.loaded || favs.loading || !koneko || !koneko.user || !koneko.lazerEnabled) return;
+        favs.loading = true;
+        fetch("/data/lazer/favourites", { credentials: "same-origin" })
+            .then(r => r.ok ? r.json() : null)
+            .then(body => {
+                if (body && Array.isArray(body.beatmapset_ids)) {
+                    body.beatmapset_ids.forEach(id => favs.ids.add(Number(id)));
+                }
+                favs.loaded = true;
+            })
+            .catch(() => {})
+            .finally(() => { favs.loading = false; });
+    }
+
     app.component("mapset-card", {
         template: "#mapset-card",
         props: {
@@ -287,10 +308,14 @@
             return {
                 popupVisible: false,
                 popupTimer: null,
-                prefetchTimer: null
+                prefetchTimer: null,
+                favBusy: false
             };
         },
         computed: {
+            favourited() {
+                return window.__konekoFavourites.ids.has(Number(this.set.set_id));
+            },
             audioState() {
                 return window.__konekoBeatmapAudio;
             },
@@ -341,6 +366,9 @@
                 return Math.max(0, this.sorted.length - 10);
             }
         },
+        created() {
+            ensureFavouritesLoaded(this.$koneko);
+        },
         beforeUnmount() {
             clearTimeout(this.prefetchTimer);
             clearTimeout(this.popupTimer);
@@ -349,6 +377,35 @@
             }
         },
         methods: {
+            async toggleFavourite() {
+                if (this.favBusy) return;
+                if (!this.$koneko.user) {
+                    window.location.href = "/login";
+                    return;
+                }
+                if (!this.$koneko.lazerEnabled) {
+                    window.location.href = "/beatmapsets/" + this.set.set_id;
+                    return;
+                }
+                const setId = Number(this.set.set_id);
+                const next = !this.favourited;
+                this.favBusy = true;
+                try {
+                    await this.session("POST", "/data/lazer/beatmapsets/" + setId + "/favourite",
+                        { action: next ? "favourite" : "unfavourite" });
+                    if (next) {
+                        window.__konekoFavourites.ids.add(setId);
+                        this.set.favourites = Number(this.set.favourites || 0) + 1;
+                    } else {
+                        window.__konekoFavourites.ids.delete(setId);
+                        this.set.favourites = Math.max(0, Number(this.set.favourites || 0) - 1);
+                    }
+                } catch (e) {
+                    // Leave state unchanged when server rejects.
+                } finally {
+                    this.favBusy = false;
+                }
+            },
             openPopup() {
                 // The pointer resting on a card is the best hint that play comes next: start fetching the clip now.
                 clearTimeout(this.prefetchTimer);

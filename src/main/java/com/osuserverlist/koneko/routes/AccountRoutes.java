@@ -46,20 +46,30 @@ public final class AccountRoutes {
     private static final int MAX_BACKGROUND_BYTES = 4 * 1024 * 1024;
 
     /** What the browser may post, and where it goes on the API. */
-    private static final Map<String, String> ACTIONS = Map.of(
-            "update", "/api/v1/me/update",
-            "name", "/api/v1/me/name",
-            "email", "/api/v1/me/email",
-            "password", "/api/v1/me/password",
-            "delete", "/api/v1/me/delete",
+    private static final Map<String, String> ACTIONS = Map.ofEntries(
+            Map.entry("update", "/api/v1/me/update"),
+            Map.entry("name", "/api/v1/me/name"),
+            Map.entry("email", "/api/v1/me/email"),
+            Map.entry("password", "/api/v1/me/password"),
+            Map.entry("delete", "/api/v1/me/delete"),
             // Setting up, confirming and removing an authenticator. Which of the three a call
             // means is in the body, so one action covers all of it.
-            "2fa", "/api/v1/me/2fa",
+            Map.entry("2fa", "/api/v1/me/2fa"),
             // Following: follow, unfollow and remove_follower share one action,
             // which one a call means is in the body - the same arrangement as 2fa.
-            "friends", "/api/v1/me/friends",
+            Map.entry("friends", "/api/v1/me/friends"),
+            // Blocking and unblocking another player; body: {id, action: "block"|"unblock"}.
+            Map.entry("blocks", "/api/v1/me/blocks"),
+            // Reporting a player to staff; body: {id, reason}.
+            Map.entry("report", "/api/v1/me/report"),
+            // Personal IRC token generate/revoke.
+            Map.entry("irc-token", "/api/v1/me/irc_token"),
+            // Restriction appeal submission (allowed for restricted logged-in accounts).
+            Map.entry("appeal", "/api/v1/me/appeal"),
+            // Beatmap rank request submission; body: {map_id}.
+            Map.entry("request-rank", "/api/v1/me/request_rank"),
             // Everything about the own clan, from founding to leaving; the body names the step.
-            "clan", "/api/v1/me/clan");
+            Map.entry("clan", "/api/v1/me/clan"));
 
     private AccountRoutes() {
     }
@@ -68,6 +78,9 @@ public final class AccountRoutes {
         config.routes.get("/account/me", AccountRoutes::me);
         config.routes.get("/account/2fa", AccountRoutes::twoFactor);
         config.routes.get("/account/friends", ctx -> read(ctx, "/api/v1/me/friends", "friends"));
+        config.routes.get("/account/blocks", ctx -> read(ctx, "/api/v1/me/blocks", "blocks"));
+        config.routes.get("/account/irc-token", ctx -> read(ctx, "/api/v1/me/irc_token", "irc-token"));
+        config.routes.get("/account/appeal", ctx -> read(ctx, "/api/v1/me/appeal", "appeal"));
         config.routes.get("/account/clan", ctx -> read(ctx, "/api/v1/me/clan", "clan"));
         config.routes.get("/account/friends/status", AccountRoutes::friendStatus);
         config.routes.post("/account/avatar", AccountRoutes::avatar);
@@ -432,6 +445,11 @@ public final class AccountRoutes {
 
         boolean endsSession = "password".equals(action) || "delete".equals(action);
 
+        if ("request-rank".equals(action) && !hasPositiveIntField(ctx.body(), "map_id")) {
+            ctx.status(400).json(Map.of("status", "A valid map_id is required."));
+            return;
+        }
+
         try {
             JsonNode body = App.api.request("POST", path, null, ctx.body(),
                     "application/json", session.getTokens().getAccessToken());
@@ -453,6 +471,18 @@ public final class AccountRoutes {
             ctx.json(answer);
         } catch (ApiException e) {
             fail(ctx, e, action);
+        }
+    }
+
+    static boolean hasPositiveIntField(String json, String field) {
+        if (json == null || json.isBlank()) {
+            return false;
+        }
+        try {
+            JsonNode node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).path(field);
+            return node.isIntegralNumber() && node.asLong() > 0;
+        } catch (Exception e) {
+            return false;
         }
     }
 

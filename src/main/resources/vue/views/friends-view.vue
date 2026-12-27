@@ -19,8 +19,43 @@
     </section>
 
     <template v-else>
+        <div class="mode-tabs">
+            <button class="mode-tab" type="button" :class="{ active: tab === 'followers' }"
+                @click="tab = 'followers'">Followers</button>
+            <button class="mode-tab" type="button" :class="{ active: tab === 'blocked' }"
+                @click="openBlocked">Blocked<span v-if="blockedLoaded"> ({{ blocked.length }})</span></button>
+        </div>
+
         <p class="muted" v-if="actionError">{{ actionError }}</p>
 
+        <section class="card" v-if="tab === 'blocked'">
+            <h2>Blocked <span class="muted" v-if="blocked.length">({{ blocked.length }})</span></h2>
+
+            <p class="muted" v-if="blockedLoading">Loading blocked players&hellip;</p>
+            <p class="muted" v-else-if="blockedError">{{ blockedError }}</p>
+            <p class="muted" v-else-if="!blocked.length">You have not blocked any players.</p>
+
+            <div class="friend-row" v-else v-for="player in blocked" :key="player.id">
+                <a class="friend-identity" :href="'/u/' + player.id">
+                    <img class="friend-avatar" :src="avatar(player.id)" :alt="player.name" loading="lazy">
+
+                    <span class="friend-text">
+                        <span class="friend-name">{{ player.name }}</span>
+                        <span class="friend-meta">
+                            <span :class="flagClass(player.country)"></span>
+                            <span>{{ (player.country || "").toUpperCase() }}</span>
+                        </span>
+                    </span>
+                </a>
+
+                <span class="friend-actions">
+                    <button class="button button-small button-ghost" type="button" :disabled="busy[player.id]"
+                        @click="unblock(player)">Unblock</button>
+                </span>
+            </div>
+        </section>
+
+        <template v-else>
         <!-- Both directions at once: the closest thing to friends this model has. -->
         <section class="card" v-if="mutual.length">
             <h2>Mutual <span class="muted">({{ mutual.length }})</span></h2>
@@ -108,6 +143,7 @@
                 </span>
             </div>
         </section>
+        </template>
     </template>
 
     <koneko-slot name="page.bottom"></koneko-slot>
@@ -128,15 +164,48 @@
             pending: true,
             error: "",
             actionError: "",
+            tab: "followers",
             mutual: [],
             followers: [],
             following: [],
+            blocked: [],
+            blockedLoaded: false,
+            blockedLoading: false,
+            blockedError: "",
             // One flag per row, so a slow answer never locks the whole page.
             busy: {}
         }),
         methods: {
             avatar(id) {
-                return "https://a." + this.$koneko.domain + "/" + id;
+                return this.avatarOf(id);
+            },
+            async openBlocked() {
+                this.tab = "blocked";
+                if (this.blockedLoaded) return;
+                this.blockedLoading = true;
+                this.blockedError = "";
+                try {
+                    const answer = await this.session("GET", "/account/blocks");
+                    this.blocked = (answer && (answer.blocks || answer.results || answer.users)) || [];
+                    this.blockedLoaded = true;
+                } catch (e) {
+                    this.blockedError = (e && e.message) || "The blocked list could not be loaded.";
+                } finally {
+                    this.blockedLoading = false;
+                }
+            },
+            async unblock(player) {
+                if (this.busy[player.id]) return;
+                this.busy[player.id] = true;
+                this.actionError = "";
+                try {
+                    await this.session("POST", "/account/blocks", { id: player.id, action: "unblock" });
+                    this.blocked = this.blocked.filter(p => p.id !== player.id);
+                } catch (e) {
+                    this.actionError = (e && e.message) || "Could not unblock player.";
+                } finally {
+                    this.busy[player.id] = false;
+                }
             },
             apply(answer) {
                 this.mutual = (answer && answer.mutual) || [];

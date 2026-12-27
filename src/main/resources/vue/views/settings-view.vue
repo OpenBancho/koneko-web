@@ -468,7 +468,7 @@
         computed: {
             avatar() {
                 const suffix = this.avatarVersion ? "?v=" + this.avatarVersion : "";
-                return "https://a." + this.$koneko.domain + "/" + this.info.id + suffix;
+                return this.avatarOf(this.info.id) + suffix;
             },
             /**
              * Whether the supporter perks are open. The server answers this,

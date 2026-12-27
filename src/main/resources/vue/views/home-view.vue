@@ -319,7 +319,7 @@
             // Avatars come from the avatar host of this server, not from the
             // site itself, so the domain of the deployment decides the address.
             avatarUrl(id) {
-                return "https://a." + this.$koneko.domain + "/" + id;
+                return this.avatarOf(id);
             },
             scoreMods(score) {
                 return this.fmtMods(score.mods, score.lazer_score);

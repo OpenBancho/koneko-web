@@ -103,8 +103,15 @@ public final class App {
             config.routes.exception(Exception.class, (e, ctx) -> {
                 logger.error("Unhandled exception while processing {} {}", ctx.method(), ctx.path(), e);
 
-                ctx.status(500).result("Internal Server Error");
+                if (wantsJsonError(ctx)) {
+                    ctx.status(500).json(java.util.Map.of("status", "Internal Server Error"));
+                    return;
+                }
+
+                renderServerError(ctx);
             });
+
+            config.routes.error(500, "html", App::renderServerError);
 
             // Javalin answers 413 for anything over 1 MB by default, which a
             // cropped banner passes easily. The upload routes check their own,
@@ -151,5 +158,40 @@ public final class App {
         PluginService.afterStart();
 
         logger.info("koneko-web is listening on port <{}>", env.getPort());
+    }
+
+    private static boolean wantsJsonError(io.javalin.http.Context ctx) {
+        String path = ctx.path();
+        if (path.startsWith("/data/") || path.startsWith("/api/") || path.startsWith("/auth/")
+                || path.startsWith("/account/") || path.startsWith("/admin/api/")) {
+            return true;
+        }
+        String accept = ctx.header("Accept");
+        return accept != null && accept.contains("application/json") && !accept.contains("text/html");
+    }
+
+    static void renderServerError(io.javalin.http.Context ctx) {
+        if ("1".equals(ctx.header(KonekoVue.TURBO_HEADER))) {
+            ctx.status(500).json(java.util.Map.of("status", "Internal Server Error"));
+            return;
+        }
+
+        String siteName = site != null && site.getServer() != null ? site.getServer().getName() : "koneko";
+        String escaped = KonekoVue.escapeHtml(siteName);
+        String html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                + "<title>Error 500 | " + escaped + "</title>"
+                + "<link rel=\"stylesheet\" href=\"/css/koneko-base.css\">"
+                + "<link rel=\"stylesheet\" href=\"/css/osu-theme.css\">"
+                + "</head><body><main class=\"page\">"
+                + "<section class=\"card card-narrow\">"
+                + "<p class=\"muted small\">Error 500</p>"
+                + "<h2>Something went wrong</h2>"
+                + "<p class=\"muted\">An unexpected error happened while loading this page. "
+                + "Please try again in a moment.</p>"
+                + "<a class=\"button\" href=\"/\">Go to the front page</a>"
+                + "</section></main></body></html>";
+
+        ctx.status(500).contentType("text/html; charset=utf-8").result(html);
     }
 }

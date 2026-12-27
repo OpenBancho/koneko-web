@@ -62,7 +62,9 @@
                             <p class="beatmap-artist">{{ set.artist }}</p>
 
                             <div class="beatmap-mapper">
-                                <span class="beatmap-mapper-avatar">{{ initial }}</span>
+                                <img class="beatmap-mapper-avatar" v-if="set.creator_id > 0"
+                                    :src="avatarOf(set.creator_id)" :alt="set.creator" loading="lazy">
+                                <span class="beatmap-mapper-avatar" v-else>{{ initial }}</span>
                                 <span class="beatmap-mapper-text">
                                     <span>
                                         mapped by
@@ -74,11 +76,30 @@
                                 </span>
                             </div>
 
-                            <div class="hero-actions" v-if="set.hosted">
-                                <a class="button" :href="downloadUrl">Download</a>
-                                <a class="button button-ghost" v-if="set.has_video"
-                                   :href="downloadUrl + '?novideo=1'">Without video</a>
-                                <a class="button button-ghost" :href="'osu://dl/' + set.set_id">osu!direct</a>
+                            <div class="hero-actions">
+                                <button class="button button-ghost" type="button" v-if="set.set_id"
+                                    @click="togglePreview">
+                                    <i class="fas" :class="previewPlaying ? 'fa-pause' : 'fa-play'" aria-hidden="true"></i>
+                                    {{ previewPlaying ? "Pause preview" : "Preview audio" }}
+                                </button>
+                                <button class="button button-ghost" type="button"
+                                    v-if="set.set_id && $koneko.user && $koneko.lazerEnabled"
+                                    :disabled="favBusy" @click="toggleFavourite">
+                                    <i :class="favourited ? 'fas fa-heart' : 'far fa-heart'" aria-hidden="true"></i>
+                                    {{ favourited ? "Favourited" : "Favourite" }}
+                                </button>
+                                <button class="button button-ghost" type="button"
+                                    v-if="canRequestRank"
+                                    :disabled="rankReqBusy" @click="requestRank">
+                                    {{ rankReqBusy ? "Requesting..." : "Request rank" }}
+                                </button>
+                                <span class="muted small" v-if="rankReqNote">{{ rankReqNote }}</span>
+                                <template v-if="set.hosted">
+                                    <a class="button" :href="downloadUrl">Download</a>
+                                    <a class="button button-ghost" v-if="set.has_video"
+                                       :href="downloadUrl + '?novideo=1'">Without video</a>
+                                    <a class="button button-ghost" :href="'osu://dl/' + set.set_id">osu!direct</a>
+                                </template>
                             </div>
                         </div>
 
@@ -186,7 +207,13 @@
             set: {},
             banner: "",
             // The difficulty the hash points at, kept as an id.
-            selectedId: null
+            selectedId: null,
+            previewAudio: null,
+            previewPlaying: false,
+            favourited: false,
+            favBusy: false,
+            rankReqBusy: false,
+            rankReqNote: ""
         }),
         computed: {
             difficulties() {
@@ -260,9 +287,71 @@
             },
             downloadUrl() {
                 return "https://osu." + this.$koneko.domain + "/d/" + this.set.set_id;
+            },
+            canRequestRank() {
+                const user = this.$koneko.user;
+                const status = Number(this.set && this.set.status);
+                return !!(user && user.verified !== false && !user.restricted && this.selected
+                    && (status === 0 || status === -1 || status === -2));
             }
         },
         methods: {
+            async loadFavouriteState() {
+                if (!this.$koneko.user || !this.$koneko.lazerEnabled || !this.set.set_id) return;
+                try {
+                    const body = await this.session("GET", "/data/lazer/favourites");
+                    const ids = (body && body.beatmapset_ids) || [];
+                    this.favourited = ids.map(Number).includes(Number(this.set.set_id));
+                } catch (e) {
+                    // optional
+                }
+            },
+            async toggleFavourite() {
+                if (this.favBusy || !this.set.set_id) return;
+                const next = !this.favourited;
+                this.favBusy = true;
+                try {
+                    await this.session("POST", "/data/lazer/beatmapsets/" + this.set.set_id + "/favourite",
+                        { action: next ? "favourite" : "unfavourite" });
+                    this.favourited = next;
+                    this.set.favourites = Math.max(0, Number(this.set.favourites || 0) + (next ? 1 : -1));
+                } catch (e) {
+                    // keep previous state on error
+                } finally {
+                    this.favBusy = false;
+                }
+            },
+            async requestRank() {
+                if (this.rankReqBusy || !this.selected || !this.selected.id) return;
+                this.rankReqBusy = true;
+                this.rankReqNote = "";
+                try {
+                    await this.session("POST", "/account/request-rank", { map_id: Number(this.selected.id) });
+                    this.rankReqNote = "Rank request submitted.";
+                } catch (e) {
+                    this.rankReqNote = (e && e.message) || "Could not submit rank request.";
+                } finally {
+                    this.rankReqBusy = false;
+                }
+            },
+            togglePreview() {
+                if (!this.set.set_id) return;
+
+                if (!this.previewAudio) {
+                    const audio = new Audio("/audio/preview/" + encodeURIComponent(this.set.set_id) + ".mp3");
+                    audio.onended = () => { this.previewPlaying = false; };
+                    audio.onpause = () => { this.previewPlaying = false; };
+                    audio.onplay = () => { this.previewPlaying = true; };
+                    audio.onerror = () => { this.previewPlaying = false; };
+                    this.previewAudio = audio;
+                }
+
+                if (this.previewPlaying) {
+                    this.previewAudio.pause();
+                } else {
+                    this.previewAudio.play().catch(() => { this.previewPlaying = false; });
+                }
+            },
             slug(version) {
                 return String(version || "")
                     .toLowerCase()
@@ -316,6 +405,7 @@
                 this.setTitle(set.artist + " - " + set.title);
 
                 this.fromHash();
+                this.loadFavouriteState();
 
                 return true;
             }
@@ -355,6 +445,11 @@
         },
         unmounted() {
             window.removeEventListener("hashchange", this.onHashChange);
+            if (this.previewAudio) {
+                this.previewAudio.pause();
+                this.previewAudio.removeAttribute("src");
+                this.previewAudio = null;
+            }
         }
     });
 </script>

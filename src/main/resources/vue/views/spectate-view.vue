@@ -86,7 +86,7 @@
         }),
         computed: {
             avatarUrl() {
-                return "https://a." + this.$koneko.domain + "/" + this.userId;
+                return this.avatarOf(this.userId);
             },
             active() {
                 return this.states[this.source] || null;

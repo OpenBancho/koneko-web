@@ -84,6 +84,66 @@ public final class ImageRoutes {
 
     public static void register(JavalinConfig config) {
         config.routes.get("/img/cover/{setId}/{file}", ImageRoutes::cover);
+        config.routes.get("/avatar/{id}", ImageRoutes::avatar);
+    }
+
+    /** Local avatar proxy: tries lazer.jar /a/{id} first, then shared avatar folders with default.png fallback. */
+    private static void avatar(Context ctx) {
+        String id = ctx.pathParam("id");
+        if (!id.matches("\\d{1,10}")) {
+            ctx.status(404);
+            return;
+        }
+
+        if (com.osuserverlist.koneko.App.lazer != null) {
+            try {
+                URI uri = URI.create(com.osuserverlist.koneko.App.lazer.getBaseUrl() + "/a/" + id);
+                HttpResponse<byte[]> response = HTTP.send(
+                        HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(4)).GET().build(),
+                        HttpResponse.BodyHandlers.ofByteArray());
+                if (response.statusCode() == 200 && response.body().length > 0) {
+                    ctx.header("Cache-Control", "public, max-age=60");
+                    ctx.contentType(response.headers().firstValue("Content-Type").orElse("image/png"));
+                    ctx.result(response.body());
+                    return;
+                }
+            } catch (Exception e) {
+                if (e instanceof InterruptedException) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+
+        Path file = localAvatarFile(id);
+        if (file != null) {
+            try {
+                ctx.header("Cache-Control", "public, max-age=60");
+                ctx.contentType("image/png");
+                ctx.result(Files.readAllBytes(file));
+                return;
+            } catch (IOException ignored) {
+                // fall through to 404
+            }
+        }
+
+        ctx.status(404);
+    }
+
+    static Path localAvatarFile(String id) {
+        if (id == null || !id.matches("\\d{1,10}")) {
+            return null;
+        }
+        String[] roots = { "data/assets/avatars", "../bancho.jar/data/assets/avatars" };
+        for (String name : new String[] { id + ".png", "default.png" }) {
+            for (String root : roots) {
+                Path dir = Path.of(root).toAbsolutePath().normalize();
+                Path candidate = dir.resolve(name).normalize();
+                if (candidate.startsWith(dir) && Files.isRegularFile(candidate)) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
     }
 
     private static void cover(Context ctx) {

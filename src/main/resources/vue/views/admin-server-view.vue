@@ -61,6 +61,23 @@
                     </div>
                 </dl>
             </section>
+
+            <section class="card" v-if="can('alert')">
+                <h2>Server alert</h2>
+                <p class="muted small">Sends a notification to every player currently online in game.</p>
+                <form class="filters" @submit.prevent="sendAlert">
+                    <label class="field">
+                        <span class="field-label">Message</span>
+                        <input class="filter-input" type="text" v-model="alert.message"
+                            placeholder="Announcement message" maxlength="500" required>
+                    </label>
+                    <button class="button button-small" type="submit" :disabled="alert.busy">
+                        {{ alert.busy ? "Sending..." : "Send alert" }}
+                    </button>
+                </form>
+                <p class="form-note" v-if="alert.notice" role="status">{{ alert.notice }}</p>
+                <p class="form-note is-warning" v-if="alert.error" role="alert">{{ alert.error }}</p>
+            </section>
         </template>
     </div>
 </template>
@@ -69,7 +86,16 @@
     /** The three servers right now. There is no history here: it answers "is something down or slow?". */
     app.component("admin-server-view", {
         template: "#admin-server-view",
-        data: () => ({ loading: true, error: "", services: null, timer: null }),
+        props: {
+            can: { type: Function, default: () => () => false }
+        },
+        data: () => ({
+            loading: true,
+            error: "",
+            services: null,
+            timer: null,
+            alert: { message: "", busy: false, notice: "", error: "" }
+        }),
         computed: {
             cards() {
                 const { bancho, lazer, website } = this.services;
@@ -161,6 +187,27 @@
                     this.error = e.message || "The numbers could not be loaded.";
                 } finally {
                     this.loading = false;
+                }
+            },
+            async sendAlert() {
+                const message = (this.alert.message || "").trim();
+                if (!message || this.alert.busy) return;
+
+                this.alert.busy = true;
+                this.alert.notice = "";
+                this.alert.error = "";
+
+                try {
+                    const answer = await this.session("POST", "/admin/api/alert", { message });
+                    const delivered = answer && answer.body ? answer.body.delivered : undefined;
+                    this.alert.message = "";
+                    this.alert.notice = delivered !== undefined
+                        ? "Alert sent to " + this.fmtNumber(delivered) + " online player" + (delivered === 1 ? "" : "s") + "."
+                        : "Alert sent.";
+                } catch (e) {
+                    this.alert.error = e.message || "The alert could not be sent.";
+                } finally {
+                    this.alert.busy = false;
                 }
             }
         },

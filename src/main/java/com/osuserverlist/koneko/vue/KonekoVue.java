@@ -65,6 +65,55 @@ public final class KonekoVue {
     private static final Pattern ROUTE_MARKER = marker("@routeComponent");
     private static final Pattern PLUGIN_HEAD_MARKER = marker("@pluginHead");
     private static final Pattern PLUGIN_BODY_MARKER = marker("@pluginBody");
+    private static final Pattern META_TAGS_MARKER = marker("@metaTags");
+    private static final String META_ATTR = "koneko.meta";
+
+    /** Per-request HTML title and OpenGraph/Twitter card values. */
+    public record PageMeta(String title, String description, String image, String type) {
+    }
+
+    public static void setMeta(Context ctx, String title, String description, String image, String type) {
+        ctx.attribute(META_ATTR, new PageMeta(title, description, image, type));
+    }
+
+    public static String escapeHtml(String text) {
+        if (text == null || text.isEmpty()) {
+            return "";
+        }
+        return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
+    static String renderMetaTags(PageMeta meta, String siteName) {
+        String title = meta != null && meta.title() != null && !meta.title().isBlank() ? meta.title() : siteName;
+        String description = meta != null && meta.description() != null ? meta.description() : "";
+        String image = meta != null && meta.image() != null ? meta.image() : "";
+        String type = meta != null && meta.type() != null && !meta.type().isBlank() ? meta.type() : "website";
+
+        StringBuilder tags = new StringBuilder();
+        tags.append("<meta property=\"og:title\" content=\"").append(escapeHtml(title)).append("\">\n");
+        tags.append("    <meta property=\"og:type\" content=\"").append(escapeHtml(type)).append("\">\n");
+        if (!description.isBlank()) {
+            tags.append("    <meta name=\"description\" content=\"").append(escapeHtml(description)).append("\">\n");
+            tags.append("    <meta property=\"og:description\" content=\"").append(escapeHtml(description)).append("\">\n");
+        }
+        if (!image.isBlank()) {
+            tags.append("    <meta property=\"og:image\" content=\"").append(escapeHtml(image)).append("\">\n");
+        }
+        tags.append("    <meta name=\"twitter:card\" content=\"")
+                .append(image.isBlank() ? "summary" : "summary_large_image").append("\">\n");
+        tags.append("    <meta name=\"twitter:title\" content=\"").append(escapeHtml(title)).append("\">");
+        if (!description.isBlank()) {
+            tags.append("\n    <meta name=\"twitter:description\" content=\"").append(escapeHtml(description)).append("\">");
+        }
+        if (!image.isBlank()) {
+            tags.append("\n    <meta name=\"twitter:image\" content=\"").append(escapeHtml(image)).append("\">");
+        }
+        return tags.toString();
+    }
 
     /** A stylesheet or script of /public, referenced with a version query: /css/koneko.css?v=anything */
     private static final Pattern ASSET_REFERENCE = Pattern.compile("(/(?:css|js)/[A-Za-z0-9._-]+\\.(?:css|js))\\?v=[^\"'\\s>]*");
@@ -160,6 +209,13 @@ public final class KonekoVue {
         // The root component decides which page is on screen, which is what lets turbo.js change it without a load.
         html = replace(html, ROUTE_MARKER, "<component :is=\"view\" :key=\"navKey\"></component>");
         html = html.replace("@routeName", component);
+        String siteName = App.site != null && App.site.getServer() != null ? App.site.getServer().getName() : "koneko";
+        PageMeta meta = ctx.attribute(META_ATTR);
+        String pageTitle = meta != null && meta.title() != null && !meta.title().isBlank()
+                ? meta.title() + " | " + siteName
+                : siteName;
+        html = html.replace("@pageTitle", escapeHtml(pageTitle));
+        html = replace(html, META_TAGS_MARKER, renderMetaTags(meta, siteName));
         html = replace(html, PLUGIN_HEAD_MARKER, fromPlugin(pluginHead));
         html = replace(html, PLUGIN_BODY_MARKER, fromPlugin(pluginBodyEnd));
         html = versionAssets(html);

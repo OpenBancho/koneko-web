@@ -52,6 +52,7 @@ public final class ViewRoutes {
         config.routes.get(Verification.PATH, ctx -> verify(ctx, verifyPage));
 
         config.routes.get("/u/{identifier}", profilePage());
+        config.routes.get("/users/{identifier}", ViewRoutes::redirectUser);
         // Watching a player live; the same visibility rule as the profile it is opened from.
         config.routes.get("/spectate/{identifier}", spectatePage());
         config.routes.get("/leaderboard", page("leaderboard-view"));
@@ -67,7 +68,7 @@ public final class ViewRoutes {
         if (App.lazer != null) {
             config.routes.get("/leaderboard/daily", page("daily-ranking-view"));
             config.routes.get("/news", page("news-view"));
-            config.routes.get("/news/{slug}", page("news-post-view"));
+            config.routes.get("/news/{slug}", newsPostPage());
             config.routes.get("/changelog", page("changelog-view"));
             config.routes.get("/wiki", page("wiki-view"));
             config.routes.get("/wiki/<path>", page("wiki-view"));
@@ -90,10 +91,13 @@ public final class ViewRoutes {
         config.routes.get("/verify-client", KonekoVue.component("verify-client-view"));
 
         config.routes.get("/beatmaps", page("beatmaps-view"));
-        config.routes.get("/beatmapsets/{setId}", page("beatmapset-view"));
+        config.routes.get("/beatmaps/{mapId}", ViewRoutes::redirectBeatmap);
+        config.routes.get("/b/{mapId}", ViewRoutes::redirectBeatmap);
+        config.routes.get("/s/{setId}", ViewRoutes::redirectBeatmapset);
+        config.routes.get("/beatmapsets/{setId}", beatmapsetPage());
         // Not in the navigation: reached through the search box in the bar.
         config.routes.get("/players", page("players-view"));
-        config.routes.get("/scores/{scoreId}", page("score-view"));
+        config.routes.get("/scores/{scoreId}", scorePage());
 
         // Only renders forms; what may actually be changed is decided by the
         // API when the form is submitted.
@@ -142,6 +146,7 @@ public final class ViewRoutes {
         config.routes.get("/admin/daily", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/content", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/requests", panel);
+        config.routes.get("/admin/appeals", panel);
         config.routes.get("/admin/players", panel);
         config.routes.get("/admin/players/{userId}", panel);
         // Where the players were before, for bookmarks.
@@ -209,6 +214,149 @@ public final class ViewRoutes {
      * <p>Staff are the exception, and they get the page. The decision is the API's; this only
      * carries the session's token over to it, because the browser has no token of its own.
      */
+    static String userRedirectTarget(String identifier) {
+        if (identifier == null || identifier.isBlank() || identifier.contains("/") || identifier.contains("\\")) {
+            return null;
+        }
+        return "/u/" + java.net.URLEncoder.encode(identifier, java.nio.charset.StandardCharsets.UTF_8)
+                .replace("+", "%20");
+    }
+
+    static String beatmapsetRedirectTarget(String setId) {
+        return setId != null && setId.matches("\\d{1,10}") ? "/beatmapsets/" + setId : null;
+    }
+
+    static String beatmapRedirectTarget(com.fasterxml.jackson.databind.JsonNode mapResponse, String mapId) {
+        long setId = mapResponse == null ? 0 : mapResponse.path("map").path("set_id").asLong(0);
+        if (setId <= 0 || mapId == null || !mapId.matches("\\d{1,10}")) {
+            return null;
+        }
+        return "/beatmapsets/" + setId + "#" + mapId;
+    }
+
+    private static void redirectUser(Context ctx) throws Exception {
+        String target = userRedirectTarget(ctx.pathParam("identifier"));
+        if (target == null) {
+            KonekoVue.component("not-found-view", 404).handle(ctx);
+            return;
+        }
+        ctx.redirect(target);
+    }
+
+    private static void redirectBeatmapset(Context ctx) throws Exception {
+        String target = beatmapsetRedirectTarget(ctx.pathParam("setId"));
+        if (target == null) {
+            KonekoVue.component("not-found-view", 404).handle(ctx);
+            return;
+        }
+        ctx.redirect(target);
+    }
+
+    private static void redirectBeatmap(Context ctx) throws Exception {
+        String mapId = ctx.pathParam("mapId");
+        if (!mapId.matches("\\d{1,10}")) {
+            KonekoVue.component("not-found-view", 404).handle(ctx);
+            return;
+        }
+        try {
+            com.fasterxml.jackson.databind.JsonNode body = App.api.get("/api/v1/get_map_info", Map.of("id", mapId));
+            String target = beatmapRedirectTarget(body, mapId);
+            if (target != null) {
+                ctx.redirect(target);
+                return;
+            }
+        } catch (ApiException ignored) {
+            // fall through to 404
+        }
+        KonekoVue.component("not-found-view", 404).handle(ctx);
+    }
+
+    private static Handler beatmapsetPage() {
+        Handler rendered = KonekoVue.component("beatmapset-view");
+        return ctx -> {
+            if (Verification.blocksPage(ctx) || PageAccess.blocks(ctx)) {
+                return;
+            }
+            if (!"1".equals(ctx.header(KonekoVue.TURBO_HEADER))) {
+                String setId = ctx.pathParam("setId");
+                if (setId.matches("\\d{1,10}")) {
+                    try {
+                        com.fasterxml.jackson.databind.JsonNode set = App.api.get("/api/v1/get_beatmapset",
+                                Map.of("id", setId)).path("beatmapset");
+                        String title = set.path("artist").asText("") + " - " + set.path("title").asText("");
+                        if (!title.equals(" - ")) {
+                            String desc = "Mapped by " + set.path("creator").asText("") + " \u00b7 "
+                                    + set.path("difficulty_count").asInt(0) + " difficulties";
+                            KonekoVue.setMeta(ctx, title, desc, "/img/cover/" + setId + "/cover.webp", "music.song");
+                        }
+                    } catch (ApiException ignored) {
+                        // fallback to site defaults
+                    }
+                }
+            }
+            rendered.handle(ctx);
+        };
+    }
+
+    private static Handler scorePage() {
+        Handler rendered = KonekoVue.component("score-view");
+        return ctx -> {
+            if (Verification.blocksPage(ctx) || PageAccess.blocks(ctx)) {
+                return;
+            }
+            if (!"1".equals(ctx.header(KonekoVue.TURBO_HEADER))) {
+                String scoreId = ctx.pathParam("scoreId");
+                if (scoreId.matches("\\d{1,18}")) {
+                    try {
+                        com.fasterxml.jackson.databind.JsonNode score = App.api.get("/api/v1/get_score_details",
+                                Map.of("id", scoreId)).path("score");
+                        String player = score.path("player").path("name").asText("");
+                        com.fasterxml.jackson.databind.JsonNode map = score.path("beatmap");
+                        if (!player.isBlank() && !map.isMissingNode()) {
+                            String title = player + " on " + map.path("artist").asText("") + " - "
+                                    + map.path("title").asText("") + " [" + map.path("version").asText("") + "]";
+                            String desc = String.format("%s \u00b7 %.2f%% \u00b7 %.0fpp \u00b7 %dx",
+                                    score.path("grade").asText(""), score.path("acc").asDouble(0) * 100.0,
+                                    score.path("pp").asDouble(0), score.path("max_combo").asInt(0));
+                            long setId = map.path("set_id").asLong(0);
+                            String img = setId > 0 ? "/img/cover/" + setId + "/cover.webp" : "";
+                            KonekoVue.setMeta(ctx, title, desc, img, "article");
+                        }
+                    } catch (ApiException ignored) {
+                        // fallback to site defaults
+                    }
+                }
+            }
+            rendered.handle(ctx);
+        };
+    }
+
+    private static Handler newsPostPage() {
+        Handler rendered = KonekoVue.component("news-post-view");
+        return ctx -> {
+            if (Verification.blocksPage(ctx) || PageAccess.blocks(ctx)) {
+                return;
+            }
+            if (!"1".equals(ctx.header(KonekoVue.TURBO_HEADER)) && App.lazer != null) {
+                String path = ContentRoutes.itemPath("news", ctx.pathParam("slug"));
+                if (path != null) {
+                    try {
+                        com.fasterxml.jackson.databind.JsonNode post = App.lazer.get(path, Map.of());
+                        String title = post.path("title").asText("");
+                        if (!title.isBlank()) {
+                            String desc = post.path("preview").asText(post.path("author").asText(""));
+                            String img = post.path("first_image").asText("");
+                            KonekoVue.setMeta(ctx, title, desc, img, "article");
+                        }
+                    } catch (ApiException ignored) {
+                        // fallback to site defaults
+                    }
+                }
+            }
+            rendered.handle(ctx);
+        };
+    }
+
     private static Handler profilePage() {
         Handler page = KonekoVue.component("profile-view");
         Handler missing = KonekoVue.component("not-found-view", 404);
@@ -270,11 +418,21 @@ public final class ViewRoutes {
         UserSession session = Auth.current(ctx);
 
         try {
-            if (session == null) {
-                App.api.get("/api/v1/get_player_details", query);
-            } else {
-                App.api.getAuthed("/api/v1/get_player_details", query,
-                        session.getTokens().getAccessToken());
+            com.fasterxml.jackson.databind.JsonNode details = session == null
+                    ? App.api.get("/api/v1/get_player_details", query)
+                    : App.api.getAuthed("/api/v1/get_player_details", query,
+                            session.getTokens().getAccessToken());
+
+            if (!"1".equals(ctx.header(KonekoVue.TURBO_HEADER))) {
+                com.fasterxml.jackson.databind.JsonNode info = details.path("player").path("info");
+                String name = info.path("name").asText("");
+                if (!name.isBlank()) {
+                    long userId = info.path("id").asLong(0);
+                    String country = info.path("country").asText("");
+                    String desc = country.isBlank() ? "Player profile" : "Player from " + country.toUpperCase();
+                    String img = userId > 0 ? "https://a." + App.env.getDomain() + "/" + userId : "";
+                    KonekoVue.setMeta(ctx, name, desc, img, "profile");
+                }
             }
 
             return true;

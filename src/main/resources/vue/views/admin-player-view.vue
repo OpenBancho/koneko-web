@@ -74,6 +74,17 @@
                     </div>
                 </div>
 
+                <div class="player-actions" v-if="can('restrict') || can('wipe')">
+                    <span class="muted small">Maintenance</span>
+                    <div class="admin-action-row">
+                        <button class="button button-small button-ghost" type="button"
+                            :disabled="recalcBusy" @click="recalculatePp">
+                            {{ recalcBusy ? "Recalculating..." : "Recalculate PP" }}
+                        </button>
+                    </div>
+                    <p class="muted small" v-if="recalcNotice">{{ recalcNotice }}</p>
+                </div>
+
                 <!-- Shown once, here, right after the link is minted: it is not stored
                      anywhere this page can read it back, so a staff member who navigates
                      away has to issue a new one. -->
@@ -141,6 +152,47 @@
                 </div>
             </section>
 
+            <section class="card" v-if="can('restrict')">
+                <h3>Client hashes &amp; linked accounts</h3>
+                <p class="muted" v-if="hashesLoading">Loading client hashes&hellip;</p>
+                <p class="muted" v-else-if="hashesError">{{ hashesError }}</p>
+                <p class="muted" v-else-if="!hashes.length && !linkedAccounts.length">No recorded client hashes.</p>
+                <template v-else>
+                    <div class="admin-table-wrap" v-if="hashes.length">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Uninstall ID</th>
+                                    <th>Disk serial</th>
+                                    <th>Adapters</th>
+                                    <th>Occurrences</th>
+                                    <th>Last seen</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(row, idx) in hashes" :key="idx">
+                                    <td class="mono small">{{ row.uninstall_id || "-" }}</td>
+                                    <td class="mono small">{{ row.disk_serial || "-" }}</td>
+                                    <td class="mono small">{{ row.adapters || "-" }}</td>
+                                    <td>{{ row.occurrences || 1 }}</td>
+                                    <td class="muted small">{{ row.latest_time ? fmtDateTime(row.latest_time) : "-" }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div v-if="linkedAccounts.length">
+                        <h4>Linked accounts</h4>
+                        <ul class="plain-list">
+                            <li v-for="acc in linkedAccounts" :key="acc.id">
+                                <a :href="'/admin/players/' + acc.id">{{ acc.name || ("Player #" + acc.id) }}</a>
+                                <span class="admin-badge is-bad" v-if="acc.restricted">Restricted</span>
+                                <span class="muted small" v-if="acc.matched && acc.matched.length">{{ acc.matched.join(", ") }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </template>
+            </section>
+
             <section class="card" v-if="logins.length">
                 <h3>Latest logins with osu!(stable)</h3>
                 <ul class="plain-list">
@@ -203,7 +255,13 @@
             // never hands a ticket out twice, so there is nothing to come back to.
             resetLink: "",
             resetExpires: 0,
-            resetCopied: false
+            resetCopied: false,
+            hashes: [],
+            linkedAccounts: [],
+            hashesLoading: false,
+            hashesError: "",
+            recalcBusy: false,
+            recalcNotice: ""
         }),
         computed: {
             avatar() {
@@ -301,6 +359,10 @@
                             this.allGroups = [];
                         }
                     }
+
+                    if (this.can("restrict")) {
+                        this.loadHashes();
+                    }
                 } catch (e) {
                     this.error = e.message || "That account could not be loaded.";
                 } finally {
@@ -309,6 +371,33 @@
             },
             reload() {
                 return this.load();
+            },
+            async loadHashes() {
+                this.hashesLoading = true;
+                this.hashesError = "";
+                try {
+                    const answer = await this.session("GET", "/admin/api/player/" + this.userId + "/hashes");
+                    this.hashes = (answer && answer.hashes) || [];
+                    this.linkedAccounts = (answer && (answer.linked_accounts || answer.accounts || answer.matches)) || [];
+                } catch (e) {
+                    this.hashesError = e.message || "Could not load client hashes.";
+                } finally {
+                    this.hashesLoading = false;
+                }
+            },
+            async recalculatePp() {
+                if (this.recalcBusy || !window.confirm("Recalculate PP for " + (this.player.name || "this player") + "?")) return;
+                this.recalcBusy = true;
+                this.recalcNotice = "";
+                try {
+                    await this.session("POST", "/admin/api/player/" + this.userId + "/recalc", {});
+                    this.recalcNotice = "PP recalculation completed.";
+                    await this.load();
+                } catch (e) {
+                    this.recalcNotice = e.message || "Could not recalculate PP.";
+                } finally {
+                    this.recalcBusy = false;
+                }
             },
             act(action) {
                 this.dialogError = "";

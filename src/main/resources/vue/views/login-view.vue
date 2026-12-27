@@ -13,6 +13,48 @@
                 <a :href="'/u/' + user.id">Go to your profile</a>.
             </p>
 
+            <form v-else-if="challenge" @submit.prevent="verify">
+                <p class="muted small">
+                    Enter the 6-digit code from your authenticator app to finish logging in.
+                </p>
+
+                <label>
+                    Authenticator code
+                    <input type="text" v-model="totpCode" inputmode="numeric" autocomplete="one-time-code"
+                        maxlength="6" placeholder="000000" required>
+                </label>
+
+                <p class="error" v-if="error">{{ error }}</p>
+
+                <button class="button" type="submit" :disabled="busy">
+                    {{ busy ? "Verifying..." : "Verify" }}
+                </button>
+                <button class="button button-ghost" type="button" :disabled="busy" @click="cancelVerify">
+                    Back
+                </button>
+            </form>
+
+            <form v-else-if="forgotOpen" @submit.prevent="submitForgot">
+                <p class="muted small">
+                    Enter your account's email address to receive a password reset link.
+                </p>
+
+                <label>
+                    Email address
+                    <input type="email" v-model="forgotEmail" autocomplete="email" required>
+                </label>
+
+                <p class="form-note" v-if="forgotNotice" role="status">{{ forgotNotice }}</p>
+                <p class="error" v-if="error">{{ error }}</p>
+
+                <button class="button" type="submit" :disabled="busy">
+                    {{ busy ? "Sending..." : "Send reset link" }}
+                </button>
+                <button class="button button-ghost" type="button" :disabled="busy" @click="closeForgot">
+                    Back to login
+                </button>
+            </form>
+
             <form v-else @submit.prevent="submit">
                 <label>
                     Username
@@ -28,6 +70,9 @@
 
                 <button class="button" type="submit" :disabled="busy">
                     {{ busy ? "Logging in..." : "Log in" }}
+                </button>
+                <button class="button button-ghost" type="button" :disabled="busy" @click="openForgot">
+                    Forgot password?
                 </button>
             </form>
 
@@ -57,6 +102,11 @@
         data: () => ({
             username: "",
             password: "",
+            challenge: "",
+            totpCode: "",
+            forgotOpen: false,
+            forgotEmail: "",
+            forgotNotice: "",
             error: "",
             busy: false
         }),
@@ -93,9 +143,77 @@
                         return;
                     }
 
+                    if (body.status === "two_factor_required" && body.challenge) {
+                        this.challenge = body.challenge;
+                        this.totpCode = "";
+                        return;
+                    }
+
                     // A full reload is deliberate: the session cookie is set,
                     // so the next page load gets a state with the user in it.
                     window.location.href = "/u/" + body.user.id;
+                } catch (e) {
+                    this.error = "The server could not be reached.";
+                } finally {
+                    this.busy = false;
+                }
+            },
+            async verify() {
+                this.busy = true;
+                this.error = "";
+
+                try {
+                    const response = await fetch("/auth/login/verify", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ challenge: this.challenge, code: this.totpCode })
+                    });
+
+                    const body = await response.json();
+
+                    if (!response.ok) {
+                        this.error = body.status || "Verification failed.";
+                        return;
+                    }
+
+                    window.location.href = "/u/" + body.user.id;
+                } catch (e) {
+                    this.error = "The server could not be reached.";
+                } finally {
+                    this.busy = false;
+                }
+            },
+            cancelVerify() {
+                this.challenge = "";
+                this.totpCode = "";
+                this.error = "";
+            },
+            openForgot() {
+                this.forgotOpen = true;
+                this.forgotNotice = "";
+                this.error = "";
+            },
+            closeForgot() {
+                this.forgotOpen = false;
+                this.forgotNotice = "";
+                this.error = "";
+            },
+            async submitForgot() {
+                this.busy = true;
+                this.error = "";
+                this.forgotNotice = "";
+                try {
+                    const response = await fetch("/auth/forgot-password", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: this.forgotEmail })
+                    });
+                    const body = await response.json();
+                    if (!response.ok) {
+                        this.error = body.status || "Could not send reset email.";
+                        return;
+                    }
+                    this.forgotNotice = body.message || "If an account uses that email, a reset link has been sent.";
                 } catch (e) {
                     this.error = "The server could not be reached.";
                 } finally {

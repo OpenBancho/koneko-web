@@ -23,6 +23,24 @@
                         :title="option.title"
                         @click="pickVariant(option.id)">{{ option.name }}</button>
                 </div>
+
+                <div class="variant-picker">
+                    <button class="variant-chip" v-for="option in scopes" :key="option.id"
+                        :class="{ active: scope === option.id }"
+                        :disabled="option.id === 'friends' && !$koneko.user"
+                        :title="option.title"
+                        @click="pickScope(option.id)">{{ option.name }}</button>
+                </div>
+
+                <input class="filter-input" type="text" v-if="scope === 'country'" v-model="countryCode"
+                    maxlength="2" placeholder="CC" aria-label="Country code" @change="show">
+
+                <div class="variant-picker">
+                    <button class="variant-chip" v-for="option in clientFilters" :key="option.id"
+                        :class="{ active: clientFilter === option.id }"
+                        :title="option.title"
+                        @click="pickClientFilter(option.id)">{{ option.name }}</button>
+                </div>
             </div>
         </div>
 
@@ -31,7 +49,7 @@
 
         <p class="muted" v-if="loading && !rows.length">Loading the scores...</p>
         <p class="muted" v-else-if="error">{{ error }}</p>
-        <p class="muted" v-else-if="!rows.length">Nobody has played this difficulty on {{ boardName }} yet.</p>
+        <p class="muted" v-else-if="!rows.length">No matching scores on {{ boardName }} yet.</p>
 
         <table class="table" v-else>
             <thead>
@@ -84,6 +102,8 @@
                     <td class="numeric">{{ fmtDecimal(score.pp, 0) }}</td>
                     <td class="muted">{{ fmtRelative(score.play_time) }}</td>
                     <td class="score-open">
+                        <a v-if="score.id" :href="'/api/v1/get_replay?id=' + score.id"
+                            title="Download replay (.osr)" @click.stop><i class="fas fa-download" aria-hidden="true"></i></a>
                         <a v-if="score.id" :href="'/scores/' + score.id"
                             title="Score details">&rsaquo;</a>
                     </td>
@@ -126,7 +146,22 @@
             base: null,
             // "", "relax" or "autopilot", empty meaning vanilla.
             variant: "",
-            // "beatmapId:mode" -> { rows, total }, so a board is fetched once.
+            // "global", "country" or "friends"
+            scope: "global",
+            countryCode: "",
+            scopes: [
+                { id: "global", name: "Global", title: "All players" },
+                { id: "country", name: "Country", title: "Filter by 2-letter country code" },
+                { id: "friends", name: "Friends", title: "Players you follow" }
+            ],
+            // "all", "classic" or "lazer"
+            clientFilter: "all",
+            clientFilters: [
+                { id: "all", name: "ALL", title: "All clients" },
+                { id: "classic", name: "CL", title: "osu!(stable) scores" },
+                { id: "lazer", name: "LZ", title: "osu!(lazer) scores" }
+            ],
+            // "beatmapId:mode:scope:clientFilter" -> { rows, total }, so a board is fetched once.
             cache: {}
         }),
         computed: {
@@ -258,9 +293,20 @@
 
                 this.show();
             },
-            // One cache entry per difficulty and board.
+            pickScope(scope) {
+                if (this.scope === scope) return;
+                this.scope = scope;
+                this.show();
+            },
+            pickClientFilter(filter) {
+                if (this.clientFilter === filter) return;
+                this.clientFilter = filter;
+                this.show();
+            },
+            // One cache entry per difficulty, board and filter combination.
             cacheKey(beatmapId, mode) {
-                return beatmapId + ":" + mode;
+                const cc = this.scope === "country" ? (this.countryCode || "").trim().toUpperCase() : "";
+                return beatmapId + ":" + mode + ":" + this.scope + ":" + cc + ":" + this.clientFilter;
             },
             // Shows what is already known for the current difficulty and board,
             // and fetches the first page when it is the first visit.
@@ -295,24 +341,34 @@
             async load(beatmapId, mode, offset) {
                 this.loading = true;
 
+                const scope = this.scope;
+                const clientFilter = this.clientFilter;
+                const params = {
+                    id: beatmapId,
+                    mode: mode,
+                    offset: offset,
+                    limit: this.limit
+                };
+                if (clientFilter === "lazer") params.lazer = "1";
+                else if (clientFilter === "classic") params.lazer = "0";
+                if (scope === "friends") {
+                    params.friends = "1";
+                } else if (scope === "country") {
+                    const cc = (this.countryCode || "").trim().toUpperCase();
+                    if (/^[A-Z]{2}$/.test(cc)) params.country = cc;
+                }
+
                 try {
-                    // Straight to the API on this origin. This used to go
-                    // through /data/map-scores, which turned one board into a
-                    // request on the frontend and another on the backend.
-                    const envelope = (await this.api("get_map_scores", {
-                        id: beatmapId,
-                        mode: mode,
-                        offset: offset,
-                        limit: this.limit
-                    })) || {};
+                    // Routed through DataRoutes so optional friends/country/lazer filters
+                    // are validated and the session token is attached when logged in.
+                    const envelope = (await this.playerApi("get_map_scores", params)) || {};
 
                     const page = envelope.results || [];
 
-                    // The reader may have switched difficulty or board while
-                    // this was in flight, in which case the answer is not
-                    // wanted any more.
+                    // The reader may have switched difficulty, board or filter while
+                    // this was in flight, in which case the answer is not wanted any more.
                     if (!this.beatmap || String(this.beatmap.id) !== String(beatmapId)) return;
-                    if (mode !== this.mode) return;
+                    if (mode !== this.mode || scope !== this.scope || clientFilter !== this.clientFilter) return;
 
                     this.rows = offset ? this.rows.concat(page) : page;
                     this.total = Number(envelope.count || this.rows.length);
