@@ -38,6 +38,6 @@ java -Xms256m -Xmx512m -jar build\libs\koneko-web-shaded.jar
 - **jarsu download:** `/connect` offers one of two files of the latest `OpenBancho/jarsu` release. `LazerRoutes.client` picks it by the `client_mode` lazer.jar reports; the file names must match jarsu's `release.ps1`.
 - **Plugins & Themes:**
   - `plugin/PluginService.java` loads PF4J `.jar` plugins from `PLUGINS_DIR` (shared with bancho.jar and lazer.jar) before `Javalin.create(...)`. `PluginFolder` exists in all three servers; keep the copies the same.
-  - `marketplace/` installs signed plugins and themes from `MARKETPLACE_URL` (`/admin/marketplace`, developers with 2FA only). Only koneko-web writes `state.json`.
+  - `marketplace/` installs signed plugins and themes from `MARKETPLACE_URL` (`/admin/marketplace`, developers only, and with 2FA unless `STAFF_2FA_REQUIRED=false`). Only koneko-web writes `state.json`.
   - `theme/InstalledThemes.java` is the folder `.config/themes/` (`<id>.json` plus one picture); `ThemeService.java` applies one of them (`/admin/themes`), `ThemeSecurity.java` checks its CSS and script. Nothing fetches a theme from a URL except the marketplace.
   - Marketplace pictures go through `/admin/api/marketplace/image/{name}`: the address of a closed plugin's picture contains the server's access key and must never reach a page.

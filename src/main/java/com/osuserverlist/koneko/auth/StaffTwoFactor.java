@@ -26,6 +26,8 @@ import io.javalin.http.Context;
  * there is nothing to ask it for; an account with one is asked for a code. Both land on
  * {@link #PATH}, which works out which of the two it is looking at.
  *
+ * <p>{@code STAFF_2FA_REQUIRED=false} lets accounts without an authenticator in. An account that has one is still asked.
+ *
  * <p>The answer is remembered on the session, not the account, and expires on its own. Asking
  * once per browser per working day is the trade being made: often enough that a stolen cookie
  * is close to useless, rarely enough that nobody starts leaving the panel open to avoid it.
@@ -100,14 +102,25 @@ public final class StaffTwoFactor {
         return session.isTwoFactorEnabled();
     }
 
-    /** Whether this session may use the panel: an authenticator, and a recent code from it. */
+    /** Whether this session may use the panel. */
     public static boolean satisfied(UserSession session) {
         if (session == null) {
             return false;
         }
 
-        return Duration.between(session.getStaffCodeAt(), Instant.now())
-                .compareTo(CODE_LIFETIME) < 0 && enabled(session);
+        boolean enabled = enabled(session);
+
+        return allows(App.env.isStaffTwoFactorRequired(), enabled,
+                !session.getLastTwoFactorCheck().equals(Instant.EPOCH),
+                Duration.between(session.getStaffCodeAt(), Instant.now()).compareTo(CODE_LIFETIME) < 0);
+    }
+
+    /**
+     * An authenticator needs a recent code. No authenticator is only enough when none is required and the API has
+     * really said so: as long as it could not be asked, the panel stays shut.
+     */
+    static boolean allows(boolean required, boolean enabled, boolean known, boolean recentCode) {
+        return enabled ? recentCode : !required && known;
     }
 
     /** Records that this session has just answered a code. */

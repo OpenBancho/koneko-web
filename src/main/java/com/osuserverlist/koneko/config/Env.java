@@ -88,6 +88,12 @@ public final class Env {
      */
     private final boolean themeCustomJsAllowed;
 
+    /**
+     * Whether staff without an authenticator are kept out of the panel. Only in {@code .env}, like the one above:
+     * the panel must not be able to lower its own guard.
+     */
+    private final boolean staffTwoFactorRequired;
+
     /** The plugins folder. Point bancho.jar and lazer.jar at the same one, so a plugin installed here reaches them. */
     private final String pluginsDir;
 
@@ -121,6 +127,7 @@ public final class Env {
         this.fastLoadStaleSeconds = intOf(dotenv, "FASTLOAD_STALE_SECONDS", 120);
         this.fastLoadClientTtlSeconds = intOf(dotenv, "FASTLOAD_CLIENT_TTL_SECONDS", 600);
         this.themeSourceHosts = listOf(dotenv, "THEME_SOURCE_HOSTS");
+        this.staffTwoFactorRequired = booleanOf(dotenv, "STAFF_2FA_REQUIRED", true);
         this.themeCustomJsAllowed = booleanOf(dotenv, "THEME_ALLOW_CUSTOM_JS", false);
     }
 
