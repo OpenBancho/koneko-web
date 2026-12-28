@@ -115,6 +115,23 @@
                 </form>
             </section>
 
+            <section class="card" v-if="role === 'owner'">
+                <h2>Clan picture</h2>
+                <p class="muted">osu!(lazer) shows it beside the name of every member, twice as wide as tall. PNG or JPEG.</p>
+
+                <img class="clan-flag" v-if="flag" :src="flag" alt="The picture of your clan">
+                <input ref="flagInput" class="avatar-input" type="file" hidden accept="image/png,image/jpeg" @change="cropFlag">
+
+                <div class="form-actions">
+                    <button class="button" type="button" :disabled="busy" @click="$refs.flagInput.click()">
+                        {{ flag ? "Replace picture" : "Upload picture" }}</button>
+                    <button class="button button-ghost" type="button" :disabled="busy" v-if="flag"
+                        @click="act({ action: 'update', flag: null }, 'The picture was removed.')">Remove picture</button>
+                </div>
+
+                <settings-crop-dialog ref="cropDialog" @saved="onFlagSaved" @error="error = $event"></settings-crop-dialog>
+            </section>
+
             <section class="card card-danger">
                 <template v-if="role === 'owner'">
                     <h2>Disband clan</h2>
@@ -143,7 +160,7 @@
         template: "#my-clan-view",
         data: () => ({
             loading: true, failed: "", busy: false, notice: "", error: "",
-            clan: null, role: "", requests: [], pending: [], members: [],
+            clan: null, role: "", flag: "", requests: [], pending: [], members: [],
             form: { name: "", tag: "", description: "", open: true }
         }),
         methods: {
@@ -166,6 +183,7 @@
 
                     const full = own.clan && clans[0] ? clans[0].clan : null;
 
+                    this.flag = (full && full.flag) || "";
                     this.form = full
                         ? { name: full.name, tag: full.tag, description: full.description || "", open: !!full.open }
                         : { name: "", tag: "", description: "", open: true };
@@ -191,6 +209,17 @@
                     this.busy = false;
                     window.scrollTo(0, 0);
                 }
+            },
+            cropFlag(event) {
+                const file = event.target.files[0];
+
+                event.target.value = "";
+                this.error = "";
+                if (file) this.$refs.cropDialog.open(file, "clan");
+            },
+            onFlagSaved(saved) {
+                this.flag = saved.path;
+                this.notice = "The picture was changed. The game shows it after a restart.";
             },
             create() {
                 return this.act({

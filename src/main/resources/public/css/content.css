@@ -105,6 +105,21 @@
     font-weight: 800;
 }
 
+.clan-flag {
+    display: block;
+    flex: none;
+    width: 176px;
+    max-width: 100%;
+    aspect-ratio: 2;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+}
+
+.clan-flag + .form-actions,
+.clan-flag ~ .form-actions {
+    margin-top: var(--space-4);
+}
+
 .clan-text {
     max-width: 70ch;
     white-space: pre-line;

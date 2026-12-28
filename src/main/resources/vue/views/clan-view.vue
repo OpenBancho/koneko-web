@@ -28,7 +28,8 @@
         <template v-else-if="clan">
             <section class="card clan-card">
                 <div class="clan-intro">
-                    <span class="clan-mark" aria-hidden="true">{{ clan.tag }}</span>
+                    <img class="clan-flag" v-if="clan.flag" :src="clan.flag" alt="">
+                    <span class="clan-mark" aria-hidden="true" v-else>{{ clan.tag }}</span>
                     <div>
                         <p class="clan-text" v-if="clan.description">{{ clan.description }}</p>
                         <p class="muted" v-else>This clan has not written anything about itself yet.</p>
@@ -101,6 +102,8 @@
                         <button class="button button-small" type="submit" :disabled="busy">Save</button>
                         <button class="button button-small button-ghost" type="button" :disabled="busy || !clan.description"
                             @click="moderate('update', { description: '' })">Clear description</button>
+                        <button class="button button-small button-ghost" type="button" :disabled="busy || !clan.flag"
+                            @click="moderate('update', { flag: null })">Remove picture</button>
                         <button class="button button-small button-ghost" type="button" :disabled="busy || !staff.owner"
                             @click="moderate('transfer', { user_id: staff.owner })">Make owner</button>
                         <button class="button button-small button-danger" type="button" :disabled="busy"

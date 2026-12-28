@@ -32,7 +32,7 @@
                     <span class="plain-list-actions">
                         <button class="button button-ghost button-small" type="button" @click="open(row)">Edit</button>
                         <button class="button button-ghost button-small is-danger" type="button" :disabled="busy"
-                            @click="remove(row)">Delete</button>
+                            v-if="!row.builtIn" @click="remove(row)">Delete</button>
                     </span>
                 </li>
             </ul>
@@ -177,7 +177,9 @@
 
                 if (this.kind === "wiki") {
                     return body.map(page => ({
-                        id: page.path, title: page.title, detail: page.path, href: "/wiki/" + address(page.path)
+                        id: page.path, title: page.title,
+                        detail: page.path + (page.built_in ? " (built in, saving it makes it yours)" : ""),
+                        builtIn: !!page.built_in, href: "/wiki/" + address(page.path)
                     }));
                 }
 

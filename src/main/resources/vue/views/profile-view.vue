@@ -209,6 +209,12 @@
                     <span>Last seen <b :title="fmtDate(info.latest_activity)">{{ fmtRelative(info.latest_activity) }}</b></span>
                     <span v-if="playStyleLabels">Plays with <b>{{ playStyleLabels }}</b></span>
                 </p>
+
+                <p class="profile-dates" v-if="aboutLines.length">
+                    <span v-for="line in aboutLines" :key="line.label">{{ line.label }}
+                        <a v-if="line.href" :href="line.href" target="_blank" rel="nofollow noopener noreferrer"><b>{{ line.text }}</b></a>
+                        <b v-else>{{ line.text }}</b></span>
+                </p>
             </div>
         </section>
 
@@ -224,9 +230,11 @@
         <section class="card" id="activity" v-if="lazer.activity.length">
             <h2>Recent activity</h2>
 
-            <div class="played" v-for="event in lazer.activity" :key="event.id">
+            <div class="played" v-for="event in lazer.activity" :key="event.type + event.id">
                 <span>
-                    <template v-if="event.type === 'rank' || event.grade">
+                    <template v-if="event.type === 'achievement'">unlocked the medal </template>
+                    <template v-else-if="event.type === 'rankLost'">lost first place on </template>
+                    <template v-else-if="event.type === 'rank' || event.grade">
                         <span class="grade-mark" v-if="event.grade" :class="'grade-' + lazerGrade(event.grade)">{{ event.grade }}</span>
                         achieved rank #{{ fmtNumber(event.position) }} on
                     </template>
@@ -551,6 +559,20 @@ app.component("profile-view", {
             if (!mask) return "";
             const labels = [[1, "Mouse"], [2, "Tablet"], [4, "Keyboard"], [8, "Touchscreen"]];
             return labels.filter(([bit]) => (mask & bit) !== 0).map(([, label]) => label).join(", ");
+        },
+        /** What the player tells about themselves in the settings. */
+        aboutLines() {
+            const info = this.info;
+            const website = /^https?:\/\//i.test(info.website || "") ? info.website : "";
+
+            return [
+                { label: "Lives in", text: info.location },
+                { label: "Likes", text: info.interests },
+                { label: "Works as", text: info.occupation },
+                { label: "Discord", text: info.discord },
+                { label: "X", text: info.twitter, href: "https://x.com/" + encodeURIComponent(info.twitter || "") },
+                { label: "Website", text: website.replace(/^https?:\/\//i, "").replace(/\/$/, ""), href: website }
+            ].filter(line => line.text);
         },
         isOnline() {
             if (this.live && (this.live.playing || this.live.online)) return true;

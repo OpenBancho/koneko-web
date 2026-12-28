@@ -175,12 +175,13 @@ class KonekoStructureTest {
 
         String settings = (String) viewComponent.invoke(null, "settings-view");
         assertNotNull(settings);
-        assertTrue(settings.contains("settings-crop-dialog"));
         assertTrue(settings.contains("settings-2fa-card"));
+
+        // Used by the clan page as well, so it has to be a shared component: one below views/settings-view/ exists only there.
+        assertNotNull(getClass().getResource("/vue/components/settings-crop-dialog.vue"));
 
         String home = (String) viewComponent.invoke(null, "home-view");
         assertNotNull(home);
-        assertFalse(home.contains("settings-crop-dialog"));
         assertFalse(home.contains("settings-2fa-card"));
     }
 }

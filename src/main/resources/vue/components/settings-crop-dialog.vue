@@ -7,7 +7,7 @@
                 <div>
                     <h3 id="avatar-editor-title">
                         {{ target === "badge" ? "Crop badge picture"
-                            : (target === "banner" ? "Crop profile banner"
+                            : (target === "clan" ? "Crop clan picture" : target === "banner" ? "Crop profile banner"
                                 : "Crop profile picture") }}
                     </h3>
                     <p class="muted small">
@@ -15,6 +15,10 @@
                         <template v-if="target === 'badge'">
                             The badge is a wide plate, so the middle of your
                             selection is kept at twice as wide as it is tall.
+                        </template>
+                        <template v-else-if="target === 'clan'">
+                            The middle of your selection is kept at twice as wide
+                            as it is tall.
                         </template>
                         <template v-else-if="target === 'banner'">
                             The banner is a wide strip, so the middle of your
@@ -150,7 +154,7 @@
                     return;
                 }
 
-                const minSide = target === "badge" ? 16 : (target === "banner" ? 50 : 64);
+                const minSide = target === "badge" ? 16 : target === "clan" ? 60 : (target === "banner" ? 50 : 64);
                 const objectUrl = URL.createObjectURL(file);
                 const image = new Image();
                 image.onload = () => {
@@ -292,6 +296,8 @@
                 try {
                     const spec = target === "badge"
                         ? { ratio: 2, maxW: 192, url: "/account/badge-icon", field: "custom_badge_icon", fail: "The picture could not be uploaded." }
+                        : target === "clan"
+                        ? { ratio: 2, maxW: 480, url: "/account/clan-flag", field: "flag", fail: "The picture could not be uploaded." }
                         : (target === "banner"
                             ? { ratio: 4, maxW: 1600, url: "/account/banner", field: "custom_banner", fail: "The banner could not be uploaded." }
                             : { ratio: 0, maxW: 512, url: "/account/avatar", field: null, fail: "The avatar could not be saved." });
@@ -334,6 +340,8 @@
                     }
 
                     this.$emit("saved", { target: target, path: spec.field && answer ? answer[spec.field] : null });
+                    // close() does nothing while a picture is being saved.
+                    this.saving = false;
                     this.close();
                 } catch (e) {
                     this.error = e.message || "The image could not be saved.";

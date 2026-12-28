@@ -356,7 +356,7 @@ public final class LazerRoutes {
                 row.put("grade", e.path("scoreRank").asText(""));
                 row.put("position", e.path("rank").asInt(0));
                 row.put("mode", e.path("mode").asText(""));
-                row.put("title", e.path("beatmap").path("title").asText(""));
+                row.put("title", e.path("beatmap").path("title").asText(e.path("achievement").path("name").asText("")));
                 row.put("beatmap_url", e.path("beatmap").path("url").asText(""));
                 list.add(row);
             }

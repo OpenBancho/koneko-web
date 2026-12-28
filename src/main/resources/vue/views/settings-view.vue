@@ -89,6 +89,12 @@
                                 placeholder="Tell people about yourself"></textarea>
                         </label>
 
+                        <label class="field" v-for="entry in aboutFields" :key="entry.id">
+                            <span class="field-label">{{ entry.label }}</span>
+                            <input class="filter-input" type="text" maxlength="100" v-model.trim="profile[entry.id]"
+                                :placeholder="entry.placeholder">
+                        </label>
+
                         <button class="button" type="submit" :disabled="busy">Save profile</button>
                     </form>
                 </div>
@@ -441,8 +447,16 @@
                 { bit: 8, label: "Touchscreen" }
             ],
             styleBits: [],
+            aboutFields: [
+                { id: "location", label: "Location", placeholder: "Where you live" },
+                { id: "interests", label: "Interests", placeholder: "What you like" },
+                { id: "occupation", label: "Occupation", placeholder: "What you do" },
+                { id: "discord", label: "Discord", placeholder: "Your name there" },
+                { id: "twitter", label: "X (Twitter)", placeholder: "Your name there" },
+                { id: "website", label: "Website", placeholder: "https://example.com" }
+            ],
             profile: {
-                userpage_content: "",
+                userpage_content: "", location: "", interests: "", occupation: "", discord: "", twitter: "", website: "",
                 preferred_mode: 0,
                 play_style: 0
             },
@@ -599,6 +613,7 @@
 
                     if (this.info) {
                         this.profile.userpage_content = this.info.userpage_content || "";
+                        this.aboutFields.forEach(entry => { this.profile[entry.id] = this.info[entry.id] || ""; });
                         this.profile.preferred_mode = this.info.preferred_mode || 0;
                         this.badge.custom_badge_name = this.info.custom_badge_name || "";
                         this.badgeIcon = this.info.custom_badge_icon || "";

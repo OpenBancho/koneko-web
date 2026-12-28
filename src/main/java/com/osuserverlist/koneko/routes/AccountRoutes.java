@@ -42,6 +42,8 @@ public final class AccountRoutes {
     /** A cover spans the whole profile card, so it is allowed as much as an avatar. */
     private static final int MAX_BANNER_BYTES = 4 * 1024 * 1024;
 
+    private static final int MAX_CLAN_FLAG_BYTES = 2 * 1024 * 1024;
+
     /** The page background is a full screen picture, sent as a JPEG scaled down in the browser. */
     private static final int MAX_BACKGROUND_BYTES = 4 * 1024 * 1024;
 
@@ -86,6 +88,7 @@ public final class AccountRoutes {
         config.routes.post("/account/avatar", AccountRoutes::avatar);
         config.routes.post("/account/badge-icon", AccountRoutes::badgeIcon);
         config.routes.post("/account/banner", AccountRoutes::banner);
+        config.routes.post("/account/clan-flag", AccountRoutes::clanFlag);
         config.routes.post("/account/background", AccountRoutes::background);
         config.routes.post("/account/{action}", AccountRoutes::action);
     }
@@ -193,6 +196,15 @@ public final class AccountRoutes {
      * account may have a banner at all, re-encodes the image and stores it.
      */
     private static void banner(Context ctx) {
+        png(ctx, "/api/v1/me/banner", "banner", MAX_BANNER_BYTES);
+    }
+
+    /** The picture of a clan. The API only takes it from the owner. */
+    private static void clanFlag(Context ctx) {
+        png(ctx, "/api/v1/me/clan/flag", "picture", MAX_CLAN_FLAG_BYTES);
+    }
+
+    private static void png(Context ctx, String address, String what, int maxBytes) {
         UserSession session = Auth.current(ctx);
 
         if (session == null) {
@@ -203,36 +215,30 @@ public final class AccountRoutes {
             return;
         }
         if (!sameOrigin(ctx)) {
-            ctx.status(403).json(Map.of("status", "Cross-site banner uploads are not allowed."));
+            ctx.status(403).json(Map.of("status", "Cross-site " + what + " uploads are not allowed."));
             return;
         }
 
         String contentType = ctx.contentType();
         String mime = contentType == null ? "" : contentType.toLowerCase().split(";")[0].trim();
         if (!mime.equals("image/png")) {
-            ctx.status(415).json(Map.of("status", "The banner must be a PNG image."));
+            ctx.status(415).json(Map.of("status", "The " + what + " must be a PNG image."));
             return;
         }
 
-        long declared = ctx.contentLength();
-        if (declared > MAX_BANNER_BYTES) {
-            ctx.status(413).json(Map.of("status", "The banner is too large (4 MB maximum)."));
-            return;
-        }
-
-        byte[] image = ctx.bodyAsBytes();
-        if (image.length == 0 || image.length > MAX_BANNER_BYTES) {
-            ctx.status(413).json(Map.of("status", "The banner is too large (4 MB maximum)."));
+        byte[] image = ctx.contentLength() > maxBytes ? null : ctx.bodyAsBytes();
+        if (image == null || image.length == 0 || image.length > maxBytes) {
+            ctx.status(413).json(Map.of("status", "The " + what + " is too large (" + maxBytes / 1024 / 1024 + " MB maximum)."));
             return;
         }
 
         try {
-            JsonNode body = App.api.requestBytes("POST", "/api/v1/me/banner", image,
+            JsonNode body = App.api.requestBytes("POST", address, image,
                     "image/png", session.getTokens().getAccessToken());
             ctx.header("Cache-Control", "private, no-store");
             ctx.json(body);
         } catch (ApiException e) {
-            fail(ctx, e, "banner");
+            fail(ctx, e, what);
         }
     }
 
