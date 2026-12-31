@@ -119,6 +119,8 @@ public final class App {
             config.http.maxRequestSize = 8L * 1024 * 1024;
 
             BanchoApi.passOnVisitors(config);
+            // Asked by Docker. The two game servers answer for themselves.
+            config.routes.get("/health", ctx -> ctx.header("Cache-Control", "no-store").result("ok"));
             ViewRoutes.register(config);
             AuthRoutes.register(config);
             DataRoutes.register(config);
