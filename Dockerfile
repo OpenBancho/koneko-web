@@ -36,8 +36,11 @@ RUN mkdir -p logs plugins data .config
 
 COPY --from=build /app/build/libs/koneko-web-shaded.jar ./koneko-web.jar
 
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --home-dir /tmp --no-create-home --shell /usr/sbin/nologin app
+COPY --chmod=755 docker-entrypoint.sh /docker-entrypoint.sh
+
 ENV JAVA_OPTS=""
 ENV JAVA_XMS=512m
 ENV JAVA_XMX=2g
 
-ENTRYPOINT ["sh", "-c", "exec java -Xms${JAVA_XMS} -Xmx${JAVA_XMX} ${JAVA_OPTS} -jar koneko-web.jar"]
+ENTRYPOINT ["/docker-entrypoint.sh"]
