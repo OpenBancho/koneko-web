@@ -1,6 +1,3 @@
-> [!WARNING]  
-> At the moment the server is not recommended to use in production
-
 >Not affiliated with osu! or ppy Pty Ltd.
 >All rights belong to their respective owners. 
 
@@ -88,6 +85,9 @@ database and no Redis of its own: every piece of data comes from
 | Beatmap listing | `/beatmaps` | `search_beatmapsets` |
 | Beatmap | `/beatmapsets/{setId}` | `get_beatmapset`, `get_map_scores` |
 | Score | `/scores/{scoreId}` | `get_score_details`, `get_replay` |
+| Tournaments | `/tournaments`, `/tournaments/cup/{id}`, `/tournaments/{poolId}` | `tournaments`, `tournaments/tournament`, `tournaments/pool` |
+| Stream overlay | `/tournaments/overlay/{match}` | `tournaments/live` |
+| Matches | `/matches` | `get_matches`, `get_match` |
 | Profile | `/u/{id or name}` | `get_player_details`, `get_player_scores`, `get_player_beatmapsets`, `get_player_most_played`, through `/data/player/*` |
 | Own profile | `/me` | redirects to `/u/<your id>` |
 | Login | `/login` | `POST /auth/login` here, then `oauth/token` (password grant) |
