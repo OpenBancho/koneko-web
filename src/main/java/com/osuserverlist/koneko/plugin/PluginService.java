@@ -1,5 +1,6 @@
 package com.osuserverlist.koneko.plugin;
 
+import com.osuserverlist.shared.plugin.PluginFolder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

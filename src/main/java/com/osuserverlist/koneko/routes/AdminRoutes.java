@@ -71,6 +71,7 @@ public final class AdminRoutes {
             Map.entry("players", "/api/v1/admin/players"),
             Map.entry("player", "/api/v1/admin/player"),
             Map.entry("logs", "/api/v1/admin/logs"),
+            Map.entry("chat", "/api/v1/admin/chat"),
             Map.entry("requests", "/api/v1/admin/requests"),
             Map.entry("appeals", "/api/v1/admin/appeals"),
             Map.entry("system", "/api/v1/admin/system"),

@@ -46,3 +46,6 @@ libs/
 data/sessions.json
 data/sessions.json.tmp
 
+# The shared code, see build.gradle.kts
+!/libs/
+!/libs/openbancho-shared-*.jar

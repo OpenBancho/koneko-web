@@ -64,6 +64,8 @@
                             </span>
                         </h1>
 
+                        <p class="muted small profile-formerly" v-if="(info.previous_names || []).length">formerly known as {{ info.previous_names.join(", ") }}</p>
+
                         <!-- Country and badge sit under the name, the way the
                              game client lays a profile out. -->
                         <div class="profile-meta-row">
@@ -97,6 +99,8 @@
                         <i class="fas fa-heart" aria-hidden="true"></i>{{ fmtNumber(info.followers || 0) }}
                         <span class="muted">{{ info.followers === 1 ? "follower" : "followers" }}</span>
                     </span>
+
+                    <a class="muted" v-if="info.name" :href="'/matches?player=' + encodeURIComponent(info.name)">Matches</a>
 
                     <!-- Friending lives on the profile, but only for a visitor
                          who is logged in, looking at somebody else, and not

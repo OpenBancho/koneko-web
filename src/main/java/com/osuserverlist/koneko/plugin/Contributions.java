@@ -96,12 +96,12 @@ final class Contributions {
     static final List<String> RESERVED_PREFIXES = List.of(
             "/data/", "/auth/", "/account/", "/css/", "/js/", "/img/", "/cdn/",
             "/plugin-assets/", "/plugins/",
-            "/leaderboard/", "/clans/", "/groups/", "/news/", "/wiki/", "/packs/", "/tournaments/");
+            "/leaderboard/", "/clans/", "/groups/", "/news/", "/wiki/", "/packs/", "/tournaments/", "/matches/");
 
     /** Exact paths of the core pages. */
     static final List<String> RESERVED_PATHS = List.of(
             "/", "/login", "/me", "/leaderboard", "/beatmaps", "/settings",
-            "/clan", "/news", "/wiki", "/changelog", "/packs", "/tournaments", "/admin/content", "/admin/settings", "/admin/site");
+            "/clan", "/news", "/wiki", "/changelog", "/packs", "/tournaments", "/matches", "/admin/content", "/admin/settings", "/admin/site");
 
     /** Takes back everything a plugin contributed, for one that failed halfway. */
     void forget(String pluginId) {

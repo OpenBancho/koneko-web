@@ -7,6 +7,7 @@ WORKDIR /app
 # Copy Gradle wrapper and build files first for better layer caching
 COPY gradlew gradlew.bat ./
 COPY gradle/ gradle/
+COPY libs/ libs/
 COPY build.gradle.kts ./
 COPY settings.gradle* ./
 

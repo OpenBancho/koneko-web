@@ -56,7 +56,7 @@
                 const name = path.split("/")[2] || "overview";
 
                 return ["overview", "site", "settings", "marketplace", "themes", "daily", "content", "requests",
-                    "appeals", "wipes", "players", "logs", "groups", "pools", "performance", "server"].includes(name);
+                    "appeals", "wipes", "players", "logs", "chat", "groups", "pools", "performance", "server"].includes(name);
             },
             /**
              * Moves to a panel address without leaving the page.

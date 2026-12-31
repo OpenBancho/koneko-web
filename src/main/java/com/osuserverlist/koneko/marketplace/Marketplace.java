@@ -41,7 +41,7 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.osuserverlist.koneko.plugin.PluginFolder;
+import com.osuserverlist.shared.plugin.PluginFolder;
 import com.osuserverlist.koneko.plugin.PluginState;
 import com.osuserverlist.koneko.theme.InstalledThemes;
 

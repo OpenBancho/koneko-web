@@ -57,6 +57,8 @@ dependencies {
     // The .jar plugin host. Plugins are loaded from the plugins directory at
     // boot, so nothing about them is known at build time.
     implementation("org.pf4j:pf4j:$pf4jVersion")
+    // Made by shared/build.sh in bjar-docker: the code that is the same in all three servers
+    implementation(fileTree("libs") { include("openbancho-shared-*.jar") })
 
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

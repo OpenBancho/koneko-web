@@ -26,6 +26,7 @@ public final class PageAccess {
             new Page("/leaderboard", "Rankings"),
             new Page("/beatmaps", "Beatmaps"),
             new Page("/tournaments", "Map pools"),
+            new Page("/matches", "Multiplayer matches"),
             new Page("/players", "All players"),
             new Page("/u", "Player profiles and scores"),
             new Page("/spectate", "Watching live games"),

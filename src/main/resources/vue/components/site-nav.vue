@@ -210,6 +210,7 @@
                     ] },
                     { id: "social", label: "Community", href: "/players", order: 30, items: [
                         { id: "social.players", label: "All players", href: "/players" },
+                        { id: "social.matches", label: "Matches", href: "/matches" },
                         { id: "social.news", label: "News", href: lazer && "/news" },
                         { id: "community", label: "Discord", href: this.links.discord, external: true }
                     ] },
@@ -265,7 +266,7 @@
             sectionPages() {
                 return {
                     leaderboard: /^\/(leaderboard|clans?)(\/|$)/, beatmaps: /^\/(beatmaps|beatmapsets|packs|tournaments|scores)(\/|$)/,
-                    social: /^\/(players|news|groups|u|spectate|followers)(\/|$)/, help: /^\/(connect|wiki|changelog|restrictions)(\/|$)/,
+                    social: /^\/(players|matches|news|groups|u|spectate|followers)(\/|$)/, help: /^\/(connect|wiki|changelog|restrictions)(\/|$)/,
                     staff: /^\/admin(\/|$)/
                 };
             },

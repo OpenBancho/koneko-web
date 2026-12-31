@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.osuserverlist.koneko.plugin.PluginFolder;
+import com.osuserverlist.shared.plugin.PluginFolder;
 import com.osuserverlist.koneko.theme.InstalledThemes;
 
 class MarketplaceTest {

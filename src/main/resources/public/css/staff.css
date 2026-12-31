@@ -1662,3 +1662,33 @@
     -webkit-user-select: none;
     user-select: none;
 }
+
+/* The public chat for staff */
+.chat-log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.chat-log li {
+    display: grid;
+    grid-template-columns: 110px 100px 140px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+    padding: var(--space-3);
+    border-top: 1px solid var(--hair);
+}
+
+.chat-log-text {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .chat-log li {
+        grid-template-columns: auto auto 1fr;
+    }
+
+    .chat-log-text {
+        grid-column: 1 / -1;
+    }
+}

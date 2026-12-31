@@ -1525,3 +1525,61 @@ a.clan-tag:hover {
     -webkit-user-select: none;
     user-select: none;
 }
+
+/* A multiplayer match */
+.match-game-head,
+.match-teams {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-4);
+}
+
+.match-game-head h2 {
+    margin: 0;
+    font-size: var(--size-4);
+}
+
+.match-teams {
+    justify-content: flex-start;
+}
+
+.match-red {
+    color: #e8596a;
+}
+
+.match-blue {
+    color: #4c9be8;
+}
+
+.match-team {
+    margin-right: var(--space-2);
+    font-size: var(--size-1);
+    vertical-align: middle;
+}
+
+.match-scores {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.match-scores th,
+.match-scores td {
+    padding: var(--space-3);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.match-scores tr + tr td {
+    border-top: 1px solid var(--hair);
+}
+
+.match-failed td {
+    color: var(--muted);
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
