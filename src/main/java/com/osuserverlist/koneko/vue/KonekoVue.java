@@ -133,6 +133,7 @@ public final class KonekoVue {
 
     private static volatile String cachedLayout;
     private static volatile String cachedPublicShared;
+    private static volatile SharedScript cachedSharedScript;
     private static volatile String cachedAdminShared;
     private static volatile String cachedAdminViews;
     private static final Map<String, String> cachedViews = new ConcurrentHashMap<>();
@@ -155,6 +156,7 @@ public final class KonekoVue {
         devMode = dev;
         cachedLayout = null;
         cachedPublicShared = null;
+        cachedSharedScript = null;
         cachedAdminShared = null;
         cachedAdminViews = null;
         cachedViews.clear();
@@ -204,8 +206,8 @@ public final class KonekoVue {
             return;
         }
 
-        String componentsContent = components(ctx, component);
-        String html = replace(layout(), COMPONENT_MARKER, componentsContent + fromPlugin(pluginComponents));
+        String shared = "<script src=\"" + SHARED_PATH + crc(sharedScript()) + ".js\"></script>\n";
+        String html = replace(layout(), COMPONENT_MARKER, shared + pageComponents(ctx, component) + fromPlugin(pluginComponents));
         // The root component decides which page is on screen, which is what lets turbo.js change it without a load.
         html = replace(html, ROUTE_MARKER, "<component :is=\"view\" :key=\"navKey\"></component>");
         html = html.replace("@routeName", component);
@@ -244,7 +246,7 @@ public final class KonekoVue {
      * staff, nothing more than a page load would have carried).
      */
     private static void renderTurbo(Context ctx, String component, int status) throws IOException {
-        String html = turboComponents(ctx, component);
+        String html = pageComponents(ctx, component);
         html = versionAssets(html);
         html = HTML_COMMENT.matcher(html).replaceAll("");
         html = MULTI_NEWLINES.matcher(html).replaceAll("\n\n");
@@ -266,12 +268,49 @@ public final class KonekoVue {
         ctx.json(body);
     }
 
-    /** {@link #components} without the shared part that every page already carries. */
-    private static String turboComponents(Context ctx, String component) throws IOException {
-        String all = components(ctx, component);
-        String shared = publicSharedComponents();
+    /** Where the browser gets the shared components from, followed by their version. */
+    public static final String SHARED_PATH = "/app/shared-";
 
-        return all.startsWith(shared) ? all.substring(shared.length()) : all;
+    private static final Pattern SCRIPT_BLOCK = Pattern.compile("(?is)<script>(.*?)</script>");
+
+    /**
+     * The shared components as one script, so that a browser keeps them instead of getting them again with every page.
+     * They are most of a page. The markup goes into the document first, because the components look for it by id.
+     */
+    private static String sharedScript() throws IOException {
+        boolean local = App.site.getFrontend().isLocalFiles();
+        SharedScript cached = cachedSharedScript;
+        if (!devMode && cached != null && cached.local() == local) {
+            return cached.source();
+        }
+
+        String components = versionAssets(publicSharedComponents());
+        if (local) {
+            components = CdnRoutes.local(components);
+        }
+
+        StringBuilder scripts = new StringBuilder();
+        Matcher blocks = SCRIPT_BLOCK.matcher(components);
+        while (blocks.find()) {
+            scripts.append(blocks.group(1).strip()).append("\n;\n");
+        }
+        String source = "document.body.insertAdjacentHTML(\"beforeend\", "
+                + new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(blocks.replaceAll("")) + ");\n" + scripts;
+        cachedSharedScript = new SharedScript(local, source);
+        return source;
+    }
+
+    private record SharedScript(boolean local, String source) {
+    }
+
+    /** Answers {@link #SHARED_PATH}. */
+    public static void serveShared(Context ctx) throws IOException {
+        String source = sharedScript();
+        // Right after an update a page of the version before may still ask for its script. It gets the new one, but does not keep it.
+        boolean current = ctx.path().equals(SHARED_PATH + crc(source) + ".js");
+        ctx.header("Cache-Control", current ? "public, max-age=31536000, immutable" : "no-store");
+        ctx.contentType("text/javascript; charset=utf-8");
+        ctx.result(source);
     }
 
     /**
@@ -313,13 +352,20 @@ public final class KonekoVue {
                 return "0";
             }
 
-            java.util.zip.CRC32 crc = new java.util.zip.CRC32();
-            crc.update(bytes);
-
-            return Long.toHexString(crc.getValue());
+            return crc(bytes);
         } catch (IOException e) {
             return "0";
         }
+    }
+
+    private static String crc(String text) {
+        return crc(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private static String crc(byte[] bytes) {
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(bytes);
+        return Long.toHexString(crc.getValue());
     }
 
     /** A plugin contribution, or an empty string when there is none. */
@@ -388,16 +434,14 @@ public final class KonekoVue {
                 + " Write it as \\u003c/script> instead.", file, line);
     }
 
-    private static String components(Context ctx, String component) throws IOException {
+    /** What a page needs beside the shared components. */
+    private static String pageComponents(Context ctx, String component) throws IOException {
         UserSession session = Auth.current(ctx);
         boolean isStaff = AdminRoutes.isStaff(session);
 
         StringBuilder builder = new StringBuilder();
 
-        // 1. Shared UI components (site-nav, site-footer, mapset-card, etc.)
-        builder.append(publicSharedComponents());
-
-        // 2. Staff components & views:
+        // Staff components & views:
         // Admin components (admin-shell, admin-action-dialog) and admin subviews are
         // served ONLY to authenticated staff accounts on admin routes.
         if (isStaff && component != null && component.startsWith("admin-")) {

@@ -174,6 +174,7 @@ public final class ViewRoutes {
 
         // Unknown pages render inside the same shell instead of a bare Jetty
         // error page.
+        config.routes.get(KonekoVue.SHARED_PATH + "{version}", KonekoVue::serveShared);
         config.routes.error(404, "html", KonekoVue.component("not-found-view", 404));
     }
 
