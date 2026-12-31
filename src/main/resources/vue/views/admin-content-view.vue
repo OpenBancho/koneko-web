@@ -86,6 +86,12 @@
                     <select class="filter-select" v-model="form.type">
                         <option v-for="(label, id) in packTypes" :key="id" :value="id">{{ label }}</option>
                     </select></label>
+                <template v-if="form.type === 'chart'">
+                    <label>First day<input v-model="form.starts_at" type="date" required></label>
+                    <label>Last day<input v-model="form.ends_at" type="date" required :min="form.starts_at"></label>
+                    <p class="muted small form-wide">Players are ranked by what they play on these maps from the first to the last day. The game
+                        shows it under Rankings, Spotlights.</p>
+                </template>
                 <label>Download address (optional)<input v-model.trim="form.url" type="url" maxlength="300"></label>
                 <label class="form-wide">Beatmap set numbers, separated by spaces
                     <textarea v-model="form.sets" rows="3" required placeholder="1 41823 39804"></textarea></label>
@@ -233,6 +239,7 @@
 
                 return {
                     tag: item.tag || "", name: item.name || "", type: item.type || "standard", url: item.url || "",
+                    starts_at: item.starts_at || "", ends_at: item.ends_at || "",
                     author: item.author || "", sets: (item.beatmapset_ids || []).join(" "),
                     // Not in the form, but a save replaces the whole pack.
                     ruleset_id: item.ruleset_id ?? null, no_diff_reduction: !!item.no_diff_reduction

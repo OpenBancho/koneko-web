@@ -58,6 +58,10 @@ public final class ContentRoutes {
         config.routes.get("/data/lazer/wiki", ctx -> forward(ctx, "/api/v2/wiki/" + LOCALE));
         config.routes.get("/data/lazer/wiki/<id>", ctx -> document(ctx, "wiki", ctx.pathParam("id"), "markdown"));
         config.routes.get("/data/lazer/packs", ctx -> forward(ctx, "/api/v2/beatmaps/packs", "type"));
+        config.routes.get("/data/lazer/charts/{mode}", ctx -> {
+            String mode = ctx.pathParam("mode").matches("osu|taiko|fruits|mania") ? ctx.pathParam("mode") : "osu";
+            forward(ctx, "/api/v2/rankings/" + mode + "/charts", "spotlight");
+        });
         config.routes.get("/data/lazer/packs/{id}", ctx -> forward(ctx, itemPath("packs", ctx.pathParam("id"))));
         config.routes.get("/data/lazer/daily", ctx -> forward(ctx, "/api/v2/daily-challenge/days", "limit"));
         config.routes.get("/data/lazer/daily/{date}", ContentRoutes::daily);
@@ -68,6 +72,8 @@ public final class ContentRoutes {
         config.routes.delete("/data/lazer/comments/{id}", ctx -> comment(ctx, "DELETE", "/{id}"));
         config.routes.post("/data/lazer/comments/{id}/vote", ctx -> comment(ctx, "POST", "/{id}/vote"));
         config.routes.delete("/data/lazer/comments/{id}/vote", ctx -> comment(ctx, "DELETE", "/{id}/vote"));
+        config.routes.post("/data/lazer/comments/{id}/pin", ctx -> comment(ctx, "POST", "/{id}/pin"));
+        config.routes.delete("/data/lazer/comments/{id}/pin", ctx -> comment(ctx, "DELETE", "/{id}/pin"));
 
         config.routes.post("/admin/api/content/preview", ContentRoutes::preview);
         config.routes.get("/admin/api/content/{kind}/item", ContentRoutes::item);

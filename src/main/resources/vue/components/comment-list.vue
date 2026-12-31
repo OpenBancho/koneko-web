@@ -28,6 +28,7 @@
                         <a v-if="users[entry.user_id]" :href="'/u/' + entry.user_id">{{ users[entry.user_id].username }}</a>
                         <span v-else>Unknown player</span>
                         <span class="muted">{{ fmtRelative(entry.created_at) }}{{ entry.edited_at ? ", edited" : "" }}</span>
+                        <span class="muted" v-if="entry.pinned"><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned</span>
                     </p>
 
                     <form v-if="editing === entry.id" class="comment-form" @submit.prevent="edit(entry)">
@@ -50,6 +51,8 @@
                             @click="editing = entry.id; editDraft = entry.message">Edit</button>
                         <button type="button" class="link-button" v-if="user && (entry.user_id === user.id || isModerator)"
                             @click="remove(entry)">Delete</button>
+                        <button type="button" class="link-button" v-if="isModerator && !entry.parent_id" :disabled="busy"
+                            @click="pin(entry)">{{ entry.pinned ? "Unpin" : "Pin" }}</button>
                         <button type="button" class="link-button" v-if="!entry.parent_id && entry.replies_count && !replies[entry.id]"
                             @click="loadReplies(entry)">Show {{ entry.replies_count }} {{ entry.replies_count === 1 ? "reply" : "replies" }}</button>
                     </p>
@@ -111,7 +114,9 @@
 
                     this.votes = [];
                     this.replies = {};
-                    this.comments = this.take(body);
+                    const pinned = body.pinned_comments || [];
+
+                    this.comments = pinned.concat(this.take(body).filter(entry => !entry.pinned));
                     this.total = Number(body.total || this.comments.length);
                     this.available = true;
                     this.page = 1;
@@ -128,7 +133,7 @@
 
                     this.page++;
                     this.more = !!body.has_more;
-                    this.comments = this.comments.concat(this.take(body));
+                    this.comments = this.comments.concat(this.take(body).filter(entry => !entry.pinned));
                 });
             },
             // shortcut: the first 50 replies, add paging here when a comment ever gets more.
@@ -183,6 +188,12 @@
                 return this.run(async () => {
                     await this.session("DELETE", "/data/lazer/comments/" + entry.id);
                     entry.deleted_at = new Date().toISOString();
+                });
+            },
+            pin(entry) {
+                return this.run(async () => {
+                    await this.session(entry.pinned ? "DELETE" : "POST", "/data/lazer/comments/" + entry.id + "/pin");
+                    await this.load();
                 });
             },
             vote(entry) {

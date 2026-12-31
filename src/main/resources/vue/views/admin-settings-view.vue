@@ -208,6 +208,12 @@
                             </select>
                         </label>
                         <p class="muted small">Takes effect after a restart of lazer.jar.</p>
+                        <label class="field">
+                            <span class="field-label">Oldest version</span>
+                            <input class="filter-input" type="text" v-model.trim="game.lazer.oldestVersion" maxlength="9" pattern="20\d\d\.\d{3,4}"
+                                placeholder="Every version" title="Like 2026.818">
+                        </label>
+                        <p class="muted small">Like 2026.818. Whoever has an older osu!(lazer) reads at login that they have to update.</p>
                         <p class="form-note is-warning" v-if="game.lazer.clientMode === 'strict'">Needs the anticheat plugin. Without it
                             nobody can log in with osu!(lazer).</p>
                     </section>
