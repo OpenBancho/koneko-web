@@ -80,9 +80,12 @@ public final class AdminRoutes {
             Map.entry("groups", "/api/v1/admin/groups"),
             Map.entry("group-members", "/api/v1/admin/groups/members"),
             Map.entry("pools", "/api/v1/admin/pools"),
-            // The public address: with the session of a tournament manager it shows secret pools too.
+            // The public addresses: with the session of a tournament manager they show secret pools and drafts too.
             Map.entry("pool", "/api/v1/tournaments/pool"),
-            Map.entry("removed-scores", "/api/v1/admin/removed-scores"));
+            Map.entry("tournaments", "/api/v1/tournaments"),
+            Map.entry("tournament", "/api/v1/tournaments/tournament"),
+            Map.entry("removed-scores", "/api/v1/admin/removed-scores"),
+            Map.entry("replay-check", "/api/v1/admin/replay-check"));
 
     /**
      * What the panel may do, and where it goes.
@@ -117,6 +120,7 @@ public final class AdminRoutes {
             Map.entry("groups", "/api/v1/admin/groups"),
             Map.entry("group-members", "/api/v1/admin/groups/members"),
             Map.entry("pools", "/api/v1/admin/pools"),
+            Map.entry("tournaments", "/api/v1/admin/tournaments"),
             Map.entry("clans", "/api/v1/admin/clans"));
 
     private AdminRoutes() {

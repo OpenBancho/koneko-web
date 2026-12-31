@@ -206,7 +206,7 @@
                     { id: "beatmaps", label: "Beatmaps", href: "/beatmaps", order: 20, items: [
                         { id: "beatmaps.listing", label: "Beatmap listing", href: "/beatmaps" },
                         { id: "beatmaps.packs", label: "Beatmap packs", href: lazer && "/packs" },
-                        { id: "beatmaps.pools", label: "Map pools", href: "/tournaments" }
+                        { id: "beatmaps.pools", label: "Tournaments", href: "/tournaments" }
                     ] },
                     { id: "social", label: "Community", href: "/players", order: 30, items: [
                         { id: "social.players", label: "All players", href: "/players" },

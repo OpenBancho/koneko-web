@@ -124,6 +124,10 @@
                                         :disabled="deleteBusy" @click="deleteScore">
                                         {{ deleteBusy ? "Deleting..." : "Delete score" }}
                                     </button>
+                                    <button class="button button-ghost" type="button" v-if="canCheck"
+                                        :disabled="checkBusy" @click="checkReplay">
+                                        {{ checkBusy ? "Checking..." : "Check replay" }}
+                                    </button>
                                     <a class="button" v-if="score.replay_available"
                                         :href="'/api/v1/get_replay?id=' + score.id">Download replay</a>
                                 </div>
@@ -201,6 +205,26 @@
                 </div>
             </section>
 
+            <section class="card" v-if="check || checkError" aria-live="polite">
+                <h3>Replay check</h3>
+                <p class="error" v-if="checkError">{{ checkError }}</p>
+
+                <template v-else>
+                    <div class="table-scroll">
+                        <table class="match-scores">
+                            <thead><tr><th></th><th v-for="(value, name) in check.claimed" :key="name">{{ name }}</th></tr></thead>
+                            <tbody>
+                                <tr><td>Score</td><td v-for="(value, name) in check.claimed" :key="name">{{ value }}</td></tr>
+                                <tr><td>Replay</td><td v-for="(value, name) in check.found" :key="name">{{ value }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p v-if="check.unstable_rate !== null">Unstable rate {{ fmtDecimal(check.unstable_rate, 1) }}, on average {{ fmtDecimal(Math.abs(check.error), 1) }} ms
+                        {{ check.error < 0 ? "early" : "late" }}.</p>
+                    <p class="muted small">A few judgements differ in honest plays too. Watch the replay in the game before you decide anything.</p>
+                </template>
+            </section>
+
             <section class="card" v-if="map">
                 <h3>Beatmap</h3>
 
@@ -251,6 +275,9 @@
             pinned: false,
             pinBusy: false,
             deleteBusy: false,
+            check: null,
+            checkBusy: false,
+            checkError: "",
             // Highest first, the way the column is read.
             ladder: ["SS", "S", "A", "B", "C", "D"]
         }),
@@ -279,6 +306,10 @@
                 const user = this.$koneko.user;
                 const mask = (1 << 12) | (1 << 13) | (1 << 14);
                 return !!(user && ((user.priv || 0) & mask) !== 0 && this.score && this.score.id);
+            },
+            /** The check knows the rules of taiko, catch and mania. */
+            canCheck() {
+                return this.canModerate && this.score.replay_available && [1, 2, 3].includes(Number(this.score.mode));
             },
             coverStyle() {
                 const setId = this.map && this.map.set_id;
@@ -370,6 +401,17 @@
                     window.alert((e && e.message) || "Could not update pinned state.");
                 } finally {
                     this.pinBusy = false;
+                }
+            },
+            async checkReplay() {
+                this.checkBusy = true;
+                this.checkError = "";
+                try {
+                    this.check = await this.session("GET", "/admin/api/replay-check?id=" + encodeURIComponent(this.score.id));
+                } catch (e) {
+                    this.checkError = (e && e.message) || "The replay could not be checked.";
+                } finally {
+                    this.checkBusy = false;
                 }
             },
             async deleteScore() {

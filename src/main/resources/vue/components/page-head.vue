@@ -44,7 +44,7 @@
 
                 const lazer = this.$koneko.lazerEnabled;
                 const pages = {
-                    beatmaps: [["Listing", "/beatmaps"], ["Packs", lazer && "/packs"], ["Map pools", "/tournaments"]],
+                    beatmaps: [["Listing", "/beatmaps"], ["Packs", lazer && "/packs"], ["Tournaments", "/tournaments"]],
                     community: [["Players", "/players"], ["Matches", "/matches"], ["News", lazer && "/news"]],
                     help: [["How to connect", "/connect"], ["Wiki", lazer && "/wiki"], ["Changelog", lazer && "/changelog"],
                         ["Account restrictions", "/restrictions"]]

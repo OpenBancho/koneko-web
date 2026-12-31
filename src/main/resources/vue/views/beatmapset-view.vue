@@ -169,6 +169,7 @@
                 <map-scores :beatmap="selected"></map-scores>
             </template>
 
+            <discussion-list :set="set" :difficulties="difficulties" :selected="selected"></discussion-list>
             <comment-list type="beatmapset" :target="set.set_id"></comment-list>
         </template>
 

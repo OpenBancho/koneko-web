@@ -66,14 +66,22 @@ public final class ContentRoutes {
         config.routes.get("/data/lazer/daily", ctx -> forward(ctx, "/api/v2/daily-challenge/days", "limit"));
         config.routes.get("/data/lazer/daily/{date}", ContentRoutes::daily);
 
+        config.routes.get("/data/lazer/discussions", ctx -> {
+            if (!commentsOff(ctx)) forward(ctx, "/api/v2/beatmapsets/discussions", "beatmapset_id");
+        });
+        config.routes.post("/data/lazer/discussions", ctx -> write(ctx, "POST", DISCUSSIONS, ""));
+        config.routes.put("/data/lazer/discussions/{id}", ctx -> write(ctx, "PUT", DISCUSSIONS, "/{id}"));
+        config.routes.delete("/data/lazer/discussions/{id}", ctx -> write(ctx, "DELETE", DISCUSSIONS, "/{id}"));
+        config.routes.post("/data/lazer/discussions/{id}/kudosu", ctx -> write(ctx, "POST", DISCUSSIONS, "/{id}/kudosu"));
+        config.routes.delete("/data/lazer/discussions/{id}/kudosu", ctx -> write(ctx, "DELETE", DISCUSSIONS, "/{id}/kudosu"));
         config.routes.get("/data/lazer/comments", ContentRoutes::comments);
-        config.routes.post("/data/lazer/comments", ctx -> comment(ctx, "POST", ""));
-        config.routes.put("/data/lazer/comments/{id}", ctx -> comment(ctx, "PUT", "/{id}"));
-        config.routes.delete("/data/lazer/comments/{id}", ctx -> comment(ctx, "DELETE", "/{id}"));
-        config.routes.post("/data/lazer/comments/{id}/vote", ctx -> comment(ctx, "POST", "/{id}/vote"));
-        config.routes.delete("/data/lazer/comments/{id}/vote", ctx -> comment(ctx, "DELETE", "/{id}/vote"));
-        config.routes.post("/data/lazer/comments/{id}/pin", ctx -> comment(ctx, "POST", "/{id}/pin"));
-        config.routes.delete("/data/lazer/comments/{id}/pin", ctx -> comment(ctx, "DELETE", "/{id}/pin"));
+        config.routes.post("/data/lazer/comments", ctx -> write(ctx, "POST", COMMENTS, ""));
+        config.routes.put("/data/lazer/comments/{id}", ctx -> write(ctx, "PUT", COMMENTS, "/{id}"));
+        config.routes.delete("/data/lazer/comments/{id}", ctx -> write(ctx, "DELETE", COMMENTS, "/{id}"));
+        config.routes.post("/data/lazer/comments/{id}/vote", ctx -> write(ctx, "POST", COMMENTS, "/{id}/vote"));
+        config.routes.delete("/data/lazer/comments/{id}/vote", ctx -> write(ctx, "DELETE", COMMENTS, "/{id}/vote"));
+        config.routes.post("/data/lazer/comments/{id}/pin", ctx -> write(ctx, "POST", COMMENTS, "/{id}/pin"));
+        config.routes.delete("/data/lazer/comments/{id}/pin", ctx -> write(ctx, "DELETE", COMMENTS, "/{id}/pin"));
 
         config.routes.post("/admin/api/content/preview", ContentRoutes::preview);
         config.routes.get("/admin/api/content/{kind}/item", ContentRoutes::item);
@@ -182,6 +190,9 @@ public final class ContentRoutes {
     }
 
     /** Writes, edits, deletes or votes as the player of this session. What they may do is lazer.jar's decision. */
+    private static final String COMMENTS = "/api/v2/comments";
+    private static final String DISCUSSIONS = "/api/v2/beatmapsets/discussions";
+
     /** The card on the page hides itself when this answers. */
     private static boolean commentsOff(Context ctx) {
         if (App.site.getFrontend().isComments()) {
@@ -191,7 +202,7 @@ public final class ContentRoutes {
         return true;
     }
 
-    private static void comment(Context ctx, String method, String suffix) {
+    private static void write(Context ctx, String method, String path, String suffix) {
         if (commentsOff(ctx)) {
             return;
         }
@@ -199,7 +210,7 @@ public final class ContentRoutes {
         UserSession session = Auth.current(ctx);
 
         if (session == null) {
-            ctx.status(401).json(Map.of("status", "Log in to write comments."));
+            ctx.status(401).json(Map.of("status", "Log in to write."));
             return;
         }
 
@@ -212,13 +223,11 @@ public final class ContentRoutes {
             return;
         }
 
-        String path = "/api/v2/comments";
-
         if (!suffix.isEmpty()) {
             String id = ctx.pathParam("id");
 
             if (!id.matches("\\d{1,18}")) {
-                ctx.status(404).json(Map.of("status", "This comment does not exist."));
+                ctx.status(404).json(Map.of("status", "This does not exist."));
                 return;
             }
 

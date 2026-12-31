@@ -447,6 +447,10 @@
     cursor: default;
 }
 
+.comment.is-resolved .comment-text {
+    color: var(--muted);
+}
+
 .comment .comment-form {
     margin: var(--space-3) 0 0;
 }

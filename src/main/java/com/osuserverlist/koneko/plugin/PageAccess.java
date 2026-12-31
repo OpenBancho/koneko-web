@@ -25,7 +25,7 @@ public final class PageAccess {
     private static final List<Page> CORE = List.of(
             new Page("/leaderboard", "Rankings"),
             new Page("/beatmaps", "Beatmaps"),
-            new Page("/tournaments", "Map pools"),
+            new Page("/tournaments", "Tournaments and map pools"),
             new Page("/matches", "Multiplayer matches"),
             new Page("/players", "All players"),
             new Page("/u", "Player profiles and scores"),

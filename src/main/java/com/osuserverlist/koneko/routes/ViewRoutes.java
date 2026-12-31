@@ -65,6 +65,8 @@ public final class ViewRoutes {
         config.routes.get("/groups/{id}", page("group-view"));
         config.routes.get("/tournaments", page("tournaments-view"));
         config.routes.get("/tournaments/{id}", page("tournament-view"));
+        config.routes.get("/tournaments/cup/{id}", page("cup-view"));
+        config.routes.get("/tournaments/overlay/{id}", page("cup-overlay-view"));
         config.routes.get("/matches", page("matches-view"));
         config.routes.get("/matches/{id}", page("match-view"));
 
@@ -164,6 +166,7 @@ public final class ViewRoutes {
                 ctx.redirect("/admin/players/" + ctx.pathParam("userId").replaceAll("\\D", "")));
         config.routes.get("/admin/groups", panel);
         config.routes.get("/admin/pools", panel);
+        config.routes.get("/admin/tournaments", panel);
         config.routes.get("/admin/logs", panel);
         config.routes.get("/admin/chat", panel);
         config.routes.get("/admin/performance", panel);

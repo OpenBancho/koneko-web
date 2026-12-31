@@ -1162,3 +1162,161 @@
     -webkit-user-select: none;
     user-select: none;
 }
+
+/* ---- tournaments ---- */
+
+.bracket {
+    display: flex;
+    gap: var(--space-6);
+    overflow-x: auto;
+    padding-bottom: var(--space-3);
+}
+
+.bracket-round {
+    display: flex;
+    flex: 1 0 220px;
+    flex-direction: column;
+    max-width: 320px;
+}
+
+.bracket-round h3 {
+    margin: 0 0 var(--space-4);
+    font-size: var(--size-4);
+}
+
+/* Each match sits between the two it follows. */
+.bracket-matches {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: var(--space-4);
+}
+
+.bracket-match {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-sm);
+    background: var(--inset);
+}
+
+.bracket-match.is-live {
+    border-color: var(--accent);
+}
+
+.bracket-match p {
+    margin: 0;
+}
+
+.bracket-team {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-1) 0;
+}
+
+.bracket-team span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bracket-team.is-winner {
+    font-weight: 700;
+}
+
+.bracket-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    font-size: var(--size-2);
+}
+
+.cup-teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: var(--space-3) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cup-teams li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+}
+
+/* The page for streams has nothing but the match on it. */
+.is-overlay,
+.is-overlay body {
+    background: none;
+}
+
+.is-overlay body::before,
+.is-overlay body::after,
+.is-overlay .skip-link {
+    display: none;
+}
+
+.overlay {
+    padding: var(--space-8);
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.overlay-title,
+.overlay-map {
+    margin: 0;
+    font-size: var(--size-6);
+}
+
+.overlay-board {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-10);
+    margin: var(--space-4) 0;
+}
+
+.overlay-side {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-6);
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-sm);
+    background: rgba(170, 40, 60, 0.85);
+    text-align: left;
+}
+
+.overlay-side.is-blue {
+    background: rgba(40, 90, 180, 0.85);
+}
+
+.overlay-name {
+    overflow: hidden;
+    font-size: var(--size-8);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.overlay-points {
+    font-size: var(--size-9);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.overlay-value {
+    grid-column: 1 / -1;
+    font-size: var(--size-7);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+}
+
+.overlay-side.is-ahead .overlay-value {
+    font-weight: 700;
+    opacity: 1;
+}

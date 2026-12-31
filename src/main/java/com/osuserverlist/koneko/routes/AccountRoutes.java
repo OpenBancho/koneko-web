@@ -71,7 +71,9 @@ public final class AccountRoutes {
             // Beatmap rank request submission; body: {map_id}.
             Map.entry("request-rank", "/api/v1/me/request_rank"),
             // Everything about the own clan, from founding to leaving; the body names the step.
-            Map.entry("clan", "/api/v1/me/clan"));
+            Map.entry("clan", "/api/v1/me/clan"),
+            // Signing up for a tournament, or off; body: {id, action: "join"|"leave"}.
+            Map.entry("tournament", "/api/v1/me/tournament"));
 
     private AccountRoutes() {
     }

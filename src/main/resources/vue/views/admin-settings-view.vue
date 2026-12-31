@@ -53,7 +53,7 @@
                         <h2>On the whole website</h2>
                         <switch-row v-model="site.server.registration" label="Sign up on the website"
                             hint="Off hides the form and every link to it. The form in the game is under Both servers."></switch-row>
-                        <switch-row v-if="$koneko.lazerEnabled" v-model="site.frontend.comments" label="Comments"
+                        <switch-row v-if="$koneko.lazerEnabled" v-model="site.frontend.comments" label="Comments and discussions"
                             hint="Under beatmaps and news. osu!(lazer) keeps its own comments."></switch-row>
                         <switch-row v-model="site.frontend.special_modes" label="Relax and Autopilot"
                             hint="Off hides the two from rankings, profiles and score lists. Scores are still kept."></switch-row>
