@@ -152,6 +152,7 @@ public final class ViewRoutes {
         config.routes.get("/admin/settings", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/themes", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/marketplace", limitedPage(AdminRoutes::mayManagePlugins));
+        config.routes.get("/admin/backups", limitedPage(AdminRoutes::mayManagePlugins));
         // Same audience as the themes: the daily challenge is chosen for every player at once.
         config.routes.get("/admin/daily", limitedPage(AdminRoutes::mayManageThemes));
         config.routes.get("/admin/content", limitedPage(AdminRoutes::mayManageThemes));

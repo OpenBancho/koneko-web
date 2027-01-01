@@ -144,6 +144,7 @@ public final class App {
             // The settings and the marketplace go first: /admin/api/{action} would take their addresses.
             com.osuserverlist.koneko.routes.SiteSettingsRoutes.register(config);
             com.osuserverlist.koneko.routes.ServiceRoutes.register(config);
+            com.osuserverlist.koneko.routes.BackupRoutes.register(config);
             MarketplaceRoutes.register(config, new Marketplace(java.nio.file.Path.of(env.getPluginsDir()),
                     java.nio.file.Path.of(Env.CONFIG_DIR, "marketplace.json"),
                     com.osuserverlist.koneko.theme.ThemeService.installed(), env.getMarketplaceUrl(), env.getMarketplacePublicKey(), Marketplace.http()));

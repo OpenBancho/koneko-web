@@ -97,6 +97,7 @@
                         { id: "settings", label: "Settings", href: "/admin/settings", icon: "fas fa-sliders-h" },
                         { id: "performance", label: "Performance", href: "/admin/performance", icon: "icon-letters", letters: "PP" },
                         { id: "server", label: "Server", href: "/admin/server", icon: "fas fa-server" },
+                        { id: "backups", label: "Backups", href: "/admin/backups", icon: "fas fa-database" },
                         { id: "marketplace", label: "Marketplace", href: "/admin/marketplace", icon: "fas fa-store" }
                     ] }
                 ];
@@ -106,10 +107,10 @@
                 // Themes is the one entry the API does not describe, because the theme
                 // engine belongs to the website rather than to bancho.jar. It follows the
                 // roles the API does report, so the rule still comes from one place, and
-                // /admin/api/themes checks the privileges again regardless. The marketplace is
-                // the same, for developers only.
+                // /admin/api/themes checks the privileges again regardless. The marketplace and
+                // the backups are the same, for developers only.
                 const mayOpen = item => item.id === "overview"
-                    || (item.id === "marketplace" && this.hasRole("developer"))
+                    || (["marketplace", "backups"].includes(item.id) && this.hasRole("developer"))
                     || (["site", "settings", "themes", "daily", "content"].includes(item.id) && this.mayManageThemes)
                     || sections.indexOf(item.needs || item.id) !== -1;
 
