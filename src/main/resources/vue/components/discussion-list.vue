@@ -12,13 +12,13 @@
         <form class="comment-form" v-if="user" @submit.prevent="post(null)">
             <textarea v-model="draft" rows="2" maxlength="5000" aria-label="What to say about the beatmap"
                 placeholder="What could be better? Copy a place from the editor to point at it: 00:12:345 (1,2) -"></textarea>
-            <select class="filter-select" v-model="kind" aria-label="Kind">
+            <select-box><select v-model="kind" aria-label="Kind">
                 <option v-for="(entry, id) in kinds" :key="id" :value="id">{{ entry.label }}</option>
-            </select>
-            <select class="filter-select" v-model.number="target" aria-label="About" v-if="difficulties.length > 1">
+            </select></select-box>
+            <select-box><select v-model.number="target" aria-label="About" v-if="difficulties.length > 1">
                 <option :value="0">All difficulties</option>
                 <option v-for="map in difficulties" :key="map.id" :value="map.id">{{ map.version }}</option>
-            </select>
+            </select></select-box>
             <button class="button button-small" type="submit" :disabled="busy || !draft.trim()">Post</button>
         </form>
         <p class="muted" v-else><a href="/login">Log in</a> to help the mapper.</p>
@@ -163,8 +163,8 @@
             kudosu(entry) {
                 return this.send(entry.kudosu ? "DELETE" : "POST", "/" + entry.id + "/kudosu");
             },
-            remove(entry) {
-                if (window.confirm("Delete this post?")) return this.send("DELETE", "/" + entry.id);
+            async remove(entry) {
+                if (await this.ask({ title: "Delete this post?", confirm: "Delete", danger: true })) return this.send("DELETE", "/" + entry.id);
             }
         },
         created() {

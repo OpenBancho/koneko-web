@@ -23,21 +23,21 @@
             <div class="filters">
                 <label class="field" v-if="countries.length || country">
                     <span class="field-label">Country</span>
-                    <select v-model="country" @change="reset">
+                    <select-box><select v-model="country" @change="reset">
                         <option value="">All countries</option>
-                        <option v-for="entry in countryOptions" :key="entry.country" :value="entry.country">{{
+                        <option v-for="entry in countryOptions" :key="entry.country" :value="entry.country" :data-flag="flagClass(entry.country)">{{
                             entry.name }}{{ entry.players ? " (" + fmtNumber(entry.players) + ")" : "" }}</option>
-                    </select>
+                    </select></select-box>
                 </label>
 
                 <label class="field">
                     <span class="field-label">Sort by</span>
-                    <select v-model="sort" @change="reset">
+                    <select-box><select v-model="sort" @change="reset">
                         <option value="pp">Performance</option>
                         <option value="score">Ranked score</option>
                         <option value="acc">Accuracy</option>
                         <option value="plays">Play count</option>
-                    </select>
+                    </select></select-box>
                 </label>
 
                 <button class="button button-ghost" type="button" v-if="country || sort !== 'pp'" @click="clear">
@@ -50,7 +50,9 @@
                     : 'Nobody has set a score in this mode yet'"
                 text="Set a score on a ranked beatmap and you are the first one here."></load-state>
 
-            <table class="table rank-table" v-if="!loading && !failed && rows.length">
+            <rank-podium v-if="!loading && !failed && podium.length" :entries="podium"></rank-podium>
+
+            <table class="table rank-table" v-if="!loading && !failed && rows.length > podium.length">
                 <thead>
                     <tr>
                         <th class="rank-cell">Rank</th>
@@ -63,8 +65,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="row-link" v-for="(row, index) in rows" :key="row.id || index">
-                        <td class="rank-cell">#{{ fmtNumber(row.rank || offset + index + 1) }}</td>
+                    <tr class="row-link" v-for="(row, index) in rows.slice(podium.length)" :key="row.id || index">
+                        <td class="rank-cell">#{{ fmtNumber(row.rank || offset + podium.length + index + 1) }}</td>
                         <td>
                             <span class="rank-name">
                                 <a class="rank-flag" :href="'/leaderboard?country=' + row.country + (mode ? '&mode=' + mode : '')"
@@ -106,6 +108,19 @@
             mode: 0, country: "", sort: "pp"
         }),
         computed: {
+            podium() {
+                return this.podiumOf(this.rows, this.offset).map(row => {
+                    const [value, unit] = {
+                        score: [this.fmtShort(row.rscore), ""], plays: [this.fmtNumber(row.plays), " plays"],
+                        acc: [this.fmtAccuracy(row.acc), ""]
+                    }[this.sort] || [this.fmtNumber(row.pp), "pp"];
+
+                    return {
+                        href: "/u/" + row.id + (this.mode ? "?mode=" + this.mode : ""), name: row.name, avatar: this.avatarOf(row.id),
+                        country: row.country, clan: row.clan, text: this.sort === "acc" ? "" : this.fmtAccuracy(row.acc), value, unit
+                    };
+                });
+            },
             // By name, with the picked one in it even when nobody from there is ranked in this mode.
             countryOptions() {
                 const list = this.countries.slice();

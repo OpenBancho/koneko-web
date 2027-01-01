@@ -18,7 +18,7 @@
 
                 <label class="field">
                     <span class="field-label">Status</span>
-                    <select class="filter-input" v-model.number="direct.status">
+                    <select-box><select v-model.number="direct.status">
                         <option :value="-2">Graveyard</option>
                         <option :value="-1">WIP</option>
                         <option :value="0">Pending</option>
@@ -26,7 +26,7 @@
                         <option :value="2">Approved</option>
                         <option :value="3">Qualified</option>
                         <option :value="4">Loved</option>
-                    </select>
+                    </select></select-box>
                 </label>
 
                 <label class="admin-check">
@@ -101,12 +101,12 @@
                         </a>
 
                         <div class="admin-request-actions" v-if="can('rank')">
-                            <select class="filter-input" :value="statusOf(request)"
+                            <select-box><select :value="statusOf(request)"
                                 @change="setStatus(request, $event.target.value)" aria-label="Status">
                                 <option :value="1">Ranked</option>
                                 <option :value="2">Approved</option>
                                 <option :value="4">Loved</option>
-                            </select>
+                            </select></select-box>
 
                             <button class="button button-small" :disabled="busy === request.map_id"
                                 @click="resolve(request, 'accept')">Accept</button>
@@ -239,10 +239,10 @@
                     : "Reject this request?";
 
                 const scope = this.wholeSet && request.set_id
-                    ? "\n\nThis applies to every difficulty of the set."
+                    ? "This applies to every difficulty of the set."
                     : "";
 
-                if (!window.confirm(what + scope)) return;
+                if (!await this.ask({ title: what, text: scope, confirm: "Yes" })) return;
 
                 this.busy = request.map_id;
 
@@ -260,7 +260,7 @@
 
                     if (this.count !== null) this.count = Math.max(0, Number(this.count) - 1);
                 } catch (e) {
-                    window.alert(e.message || "That could not be done.");
+                    this.toast(e.message || "That could not be done.", "error");
                 } finally {
                     this.busy = 0;
                 }

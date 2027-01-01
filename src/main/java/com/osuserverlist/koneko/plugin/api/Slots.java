@@ -95,6 +95,12 @@ public final class Slots {
      */
     public static final String ADMIN_MENU = "admin.menu";
 
+    /** Staff panel, the buttons at the top of the themes page. */
+    public static final String ADMIN_THEMES = "admin.themes";
+
+    /** Staff panel, the buttons of one installed theme. The context carries {@code theme}; {@code theme.own} was made on this server. */
+    public static final String ADMIN_THEME = "admin.theme";
+
     /** Footer, among the links. */
     public static final String FOOTER_LINKS = "footer.links";
 

@@ -2,10 +2,11 @@
     <div class="admin-page">
         <header class="admin-head">
             <h1>Themes</h1>
-            <p class="muted">
-                Choose how the website looks for everyone. It changes right away.
-                <a href="/admin/marketplace#themes" v-if="state && state.marketplace">Get more themes</a>
-            </p>
+            <p class="muted">Choose how the website looks for everyone. It changes right away.</p>
+            <div class="form-actions" v-if="state">
+                <koneko-slot name="admin.themes"></koneko-slot>
+                <a class="button button-ghost" href="/admin/marketplace#themes" v-if="state.marketplace">Get more themes</a>
+            </div>
         </header>
 
         <section class="card" v-if="error || (state && state.error)">
@@ -33,7 +34,8 @@
 
                 <div class="market-body">
                     <h3 class="market-name">{{ theme.name }}</h3>
-                    <p class="muted small" v-if="theme.author">By {{ theme.author }}</p>
+                    <p class="muted small" v-if="theme.own">Made here by {{ theme.author }}</p>
+                    <p class="muted small" v-else-if="theme.author">By {{ theme.author }}</p>
                 </div>
 
                 <div class="market-foot">
@@ -41,6 +43,9 @@
                     <button class="button button-small" type="button" v-else :disabled="!!busy" @click="apply(theme)">
                         {{ busy === theme.name ? "Applying\u2026" : "Apply" }}
                     </button>
+                    <koneko-slot name="admin.theme" v-if="theme.id" :context="{ theme }"></koneko-slot>
+                    <button class="button button-small button-ghost is-danger" type="button" v-if="theme.own" :disabled="!!busy"
+                        :aria-label="'Delete ' + theme.name" @click="remove(theme)"><i class="fas fa-trash" aria-hidden="true"></i></button>
                 </div>
             </li>
         </ul>
@@ -93,6 +98,21 @@
                     this.loading = false;
                 }
             },
+            async remove(theme) {
+                if (!await this.ask({ title: "Delete " + theme.name + "?", text: this.selected(theme)
+                    ? "It is in use. The site goes back to the default look." : "This cannot be undone.", confirm: "Delete", danger: true })) return;
+
+                try {
+                    await this.session("POST", "/admin/api/themes/delete", { id: theme.id });
+                    if (this.selected(theme)) this.reload(); else await this.load();
+                } catch (e) {
+                    this.toast(e.message || "The theme could not be deleted.", "error");
+                }
+            },
+            // The page is styled when it is loaded, so a new look needs a new page.
+            reload() {
+                window.location.reload();
+            },
             apply(theme) {
                 this.error = "";
 
@@ -108,8 +128,7 @@
 
                 try {
                     await this.session("POST", "/admin/api/themes/" + (theme.id ? "select" : "reset"), { id: theme.id, jsConsent });
-                    // The page is styled when it is loaded, so the new look needs a new page.
-                    window.location.reload();
+                    this.reload();
                 } catch (e) {
                     this.error = e.message || "This theme could not be applied.";
                     this.busy = "";

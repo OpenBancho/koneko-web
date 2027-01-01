@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -120,6 +121,8 @@ public final class ThemeService {
         boolean jsLive = App.env.isThemeCustomJsAllowed() && state.jsApproved();
 
         Map<String, Object> theme = new LinkedHashMap<>(state.activeTheme());
+        // Already in the page, see head().
+        theme.keySet().removeAll(List.of("custom_css", "css", "css_variables", "previews"));
 
         if (!jsLive) {
             theme.remove("custom_js");
@@ -129,6 +132,115 @@ public final class ThemeService {
         bootstrap.put("jsEnabled", jsLive && theme.get("custom_js") != null);
 
         return bootstrap;
+    }
+
+    /**
+     * Pages a theme's stylesheet stays away from: it can restyle and move anything, which is no cosmetic risk next to a
+     * password field. The pages for themes are among them so that a stylesheet gone wrong can still be taken back. Colours and the
+     * layout are chosen from a fixed set and apply everywhere. {@code theme-runtime.vue} has the same list.
+     */
+    static boolean stylesheetAllowed(String path) {
+        return !path.toLowerCase(Locale.ROOT).matches("/(login|register|settings|reset|verify|admin/verify|admin/theme).*");
+    }
+
+    /** The attributes of {@code <html>} for the active theme, so that the page has its layout before any script runs. */
+    public static String htmlAttributes() {
+        State state = STATE.get();
+        return state.activeTheme() == null ? "" : ThemeLayout.attributes(state.activeTheme().get("layout"));
+    }
+
+    /** The active theme's colours and stylesheet for the head of a page. */
+    public static String head(String path) {
+        State state = STATE.get();
+        return state.activeTheme() == null ? "" : head(state.activeTheme(), stylesheetAllowed(path));
+    }
+
+    static String head(Map<String, Object> theme, boolean stylesheet) {
+        StringBuilder css = new StringBuilder();
+        if (theme.get("css_variables") instanceof Map<?, ?> variables && !variables.isEmpty()) {
+            // Twice the same, so it wins against the colours of a section in tokens.css.
+            css.append(":root:root {");
+            variables.forEach((name, value) -> css.append(name).append(':').append(value).append(';'));
+            css.append("}\n");
+        }
+        if (stylesheet) {
+            for (String part : List.of("custom_css", "css")) {
+                if (theme.get(part) instanceof String text) {
+                    css.append(text).append('\n');
+                }
+            }
+        }
+        // The only thing that ends a style element. In CSS the escaped slash means the same.
+        return css.isEmpty() ? "" : "<style id=\"koneko-theme-css\">" + css.toString().replace("</", "<\\/") + "</style>";
+    }
+
+    /** The id of a theme made on this server. The marketplace has no such ids. */
+    private static final String OWN = "own-";
+
+    static boolean isOwn(Object id) {
+        return String.valueOf(id).startsWith(OWN);
+    }
+
+    /** One installed theme as it is. */
+    public static Map<String, Object> get(String id) throws IOException {
+        return INSTALLED.get(id);
+    }
+
+    /**
+     * Saves a theme made on this server. An active one changes on the site right away.
+     *
+     * @param sent       what a plugin sent; only what an own theme can have is taken from it
+     * @param stylesheet whether this person may write CSS, otherwise the theme keeps what it or the one it was copied from has
+     * @return the theme's id
+     */
+    public static String saveOwn(Map<String, Object> sent, boolean stylesheet, String staffName) throws IOException {
+        String name = String.valueOf(sent.getOrDefault("name", "")).strip();
+        if (name.isEmpty() || name.length() > 60) {
+            throw new IllegalArgumentException("The theme needs a name of at most 60 characters.");
+        }
+
+        synchronized (WRITE_LOCK) {
+            String id = String.valueOf(sent.getOrDefault("id", ""));
+            Map<String, Object> before = id.isEmpty() ? null : INSTALLED.get(id);
+            boolean own = isOwn(id) && before != null;
+            if (!own) {
+                id = OWN + Long.toString(System.currentTimeMillis(), 36);
+                if (INSTALLED.list().stream().filter(theme -> isOwn(theme.get("id"))).count() >= 50) {
+                    throw new IllegalArgumentException("There are 50 own themes already. Delete one first.");
+                }
+            }
+
+            Map<String, Object> theme = new LinkedHashMap<>();
+            theme.put("id", id);
+            theme.put("name", name);
+            theme.put("version", "1.0.0");
+            theme.put("author", staffName);
+            for (String key : List.of("description", "css_variables", "layout", "pages", "particles")) {
+                if (sent.get(key) != null) {
+                    theme.put(key, sent.get(key));
+                }
+            }
+            Object css = stylesheet ? sent.get("custom_css") : before == null ? null : before.get("custom_css");
+            if (css instanceof String text && !text.isBlank()) {
+                theme.put("custom_css", text);
+            }
+
+            theme = sanitise(theme);
+            INSTALLED.save(theme, null, null);
+            if (id.equals(STATE.get().activeThemeId())) {
+                activateTheme(id, false, staffName);
+            }
+            logger.info("Staff <{}> saved the theme <{}> ({})", staffName, name, id);
+            return id;
+        }
+    }
+
+    /** Deletes a theme made on this server. */
+    public static void removeOwn(String id, String staffName) throws IOException {
+        if (!isOwn(id)) {
+            throw new IllegalArgumentException("Themes of the marketplace are removed in the marketplace.");
+        }
+        remove(id, staffName);
     }
 
     /** The installed themes, for {@code Marketplace}. */
@@ -161,6 +273,8 @@ public final class ThemeService {
         }
 
         String id = String.valueOf(theme.get("id"));
+        summary.put("own", isOwn(id));
+        summary.put("layout", ThemeLayout.layout(theme.get("layout")));
         summary.put("image", INSTALLED.image(id) != null ? "/admin/api/themes/image/" + id : theme.get("preview_image"));
         // Only worth a question when the answer changes something.
         summary.put("scripts", theme.get("custom_js") != null && App.env.isThemeCustomJsAllowed());
@@ -277,6 +391,15 @@ public final class ThemeService {
             });
 
             clean.put("css_variables", variables);
+        }
+
+        clean.put("layout", ThemeLayout.layout(clean.get("layout")));
+        clean.put("pages", ThemeLayout.pages(clean.get("pages")));
+        // Nothing of an older theme changes here, so its script stays approved.
+        for (String part : List.of("layout", "pages")) {
+            if (((Map<?, ?>) clean.get(part)).isEmpty()) {
+                clean.remove(part);
+            }
         }
 
         if (clean.get("particles") instanceof Map<?, ?> raw) {

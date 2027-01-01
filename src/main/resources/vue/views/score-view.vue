@@ -34,9 +34,7 @@
                     <h2 class="score-map-title" v-else>Score #{{ score.id }}</h2>
 
                     <p class="score-map-sub" v-if="map">
-                        <span class="score-mode-orb" :title="modeName(score.mode)">
-                            {{ modeInitial }}
-                        </span>
+                        <mode-icon :mode="score.mode"></mode-icon>
 
                         <span class="star-pill" v-if="map.diff > 0"
                             :style="{ background: starColor(map.diff) }">
@@ -66,9 +64,7 @@
                         </div>
 
                         <div class="score-banner-main">
-                            <div class="score-mod-chips" v-if="mods.length">
-                                <span class="mod-chip" v-for="mod in mods" :key="mod">{{ mod }}</span>
-                            </div>
+                            <mod-list :mods="mods"></mod-list>
 
                             <div class="score-banner-row">
                                 <div class="score-grade-huge" :class="'grade-' + gradeClass">
@@ -344,9 +340,6 @@
 
                 return grade;
             },
-            modeInitial() {
-                return ["o", "t", "c", "m"][Number((this.score && this.score.mode) || 0) % 4] || "o";
-            },
             scoreId() {
                 const parts = window.location.pathname.split("/").filter(Boolean);
 
@@ -398,7 +391,7 @@
                         "/data/lazer/score-pins/" + encodeURIComponent(this.score.id));
                     this.pinned = !this.pinned;
                 } catch (e) {
-                    window.alert((e && e.message) || "Could not update pinned state.");
+                    this.toast((e && e.message) || "Could not update pinned state.", "error");
                 } finally {
                     this.pinBusy = false;
                 }
@@ -416,8 +409,9 @@
             },
             async deleteScore() {
                 if (this.deleteBusy || !this.canModerate) return;
-                const reason = window.prompt("Delete score #" + this.score.id + " — enter a reason:");
-                if (reason === null || !reason.trim()) return;
+                const reason = await this.ask({ title: "Delete this score?", text: "It disappears from every ranking.", input: "Reason",
+                    confirm: "Delete score", danger: true });
+                if (!reason) return;
                 this.deleteBusy = true;
                 try {
                     await this.session("POST", "/admin/api/score/delete", {
@@ -427,7 +421,7 @@
                     });
                     window.location.href = this.map ? "/beatmapsets/" + this.map.set_id : "/";
                 } catch (e) {
-                    window.alert((e && e.message) || "Could not delete score.");
+                    this.toast((e && e.message) || "Could not delete score.", "error");
                 } finally {
                     this.deleteBusy = false;
                 }

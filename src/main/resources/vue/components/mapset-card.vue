@@ -126,25 +126,7 @@
                     </div>
                     <div class="beatmapset-panel__extra-item beatmapset-panel__extra-item--dots">
                         <div class="beatmapset-panel__beatmap-icon" :title="modeName(set.mode)">
-                            <span class="mode-icon-glyph" :class="'mode-' + modeKey(set.mode)">
-                                <svg v-if="Number(set.mode) === 1" viewBox="0 0 24 24" fill="currentColor">
-                                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
-                                    <path d="M12 6a6 6 0 1 0 0 12V6z"/>
-                                </svg>
-                                <svg v-else-if="Number(set.mode) === 2" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C8 2 6 5 6 9c0 6 6 13 6 13s6-7 6-13c0-4-2-7-6-7zm-1 3h2v2h-2V5z"/>
-                                </svg>
-                                <svg v-else-if="Number(set.mode) === 3" viewBox="0 0 24 24" fill="currentColor">
-                                    <rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-                                    <line x1="8" y1="4" x2="8" y2="20" stroke="currentColor" stroke-width="2"/>
-                                    <line x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2"/>
-                                    <line x1="16" y1="4" x2="16" y2="20" stroke="currentColor" stroke-width="2"/>
-                                </svg>
-                                <svg v-else viewBox="0 0 24 24" fill="currentColor">
-                                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/>
-                                    <circle cx="12" cy="12" r="4" fill="currentColor"/>
-                                </svg>
-                            </span>
+                            <mode-icon :mode="set.mode"></mode-icon>
                         </div>
                         <div class="beatmapset-panel__beatmap-dot"
                              v-for="(dot, index) in dots"
@@ -185,25 +167,7 @@
                        :href="'/beatmapsets/' + set.set_id + '#' + (diff.id || slug(diff.version))">
                         <div class="beatmap-list-item">
                             <div class="beatmap-list-item__col--icon">
-                                <span class="mode-icon-glyph mode-icon-small" :class="'mode-' + modeKey(diff.mode !== undefined ? diff.mode : set.mode)">
-                                    <svg v-if="Number(diff.mode !== undefined ? diff.mode : set.mode) === 1" viewBox="0 0 24 24" fill="currentColor">
-                                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
-                                        <path d="M12 6a6 6 0 1 0 0 12V6z"/>
-                                    </svg>
-                                    <svg v-else-if="Number(diff.mode !== undefined ? diff.mode : set.mode) === 2" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M12 2C8 2 6 5 6 9c0 6 6 13 6 13s6-7 6-13c0-4-2-7-6-7zm-1 3h2v2h-2V5z"/>
-                                    </svg>
-                                    <svg v-else-if="Number(diff.mode !== undefined ? diff.mode : set.mode) === 3" viewBox="0 0 24 24" fill="currentColor">
-                                        <rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-                                        <line x1="8" y1="4" x2="8" y2="20" stroke="currentColor" stroke-width="2"/>
-                                        <line x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2"/>
-                                        <line x1="16" y1="4" x2="16" y2="20" stroke="currentColor" stroke-width="2"/>
-                                    </svg>
-                                    <svg v-else viewBox="0 0 24 24" fill="currentColor">
-                                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/>
-                                        <circle cx="12" cy="12" r="4" fill="currentColor"/>
-                                    </svg>
-                                </span>
+                                <mode-icon :mode="diff.mode !== undefined ? diff.mode : set.mode"></mode-icon>
                             </div>
                             <div class="difficulty-badge" :style="{ background: starColor(diff.diff) }">
                                 <span class="difficulty-badge__icon">&#9733;</span>
@@ -426,10 +390,6 @@
                     .toLowerCase()
                     .replace(/[^a-z0-9]+/g, "-")
                     .replace(/^-|-$/g, "");
-            },
-            modeKey(mode) {
-                const map = { "0": "osu", "1": "taiko", "2": "fruits", "3": "mania" };
-                return map[String(mode)] || "osu";
             },
             fmtCompact(value) {
                 const n = Number(value || 0);

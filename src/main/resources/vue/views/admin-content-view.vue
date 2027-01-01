@@ -67,9 +67,9 @@
                 <fieldset class="form-wide entry-editor">
                     <legend>Changes</legend>
                     <div class="entry-row" v-for="(entry, index) in form.entries" :key="index">
-                        <select class="filter-select" v-model="entry.type" aria-label="Kind of change">
+                        <select-box><select v-model="entry.type" aria-label="Kind of change">
                             <option value="add">New</option><option value="fix">Fixed</option><option value="misc">Changed</option>
-                        </select>
+                        </select></select-box>
                         <input v-model.trim="entry.category" placeholder="Category" aria-label="Category" maxlength="60">
                         <input v-model.trim="entry.title" placeholder="What changed" aria-label="What changed" required maxlength="300">
                         <label class="form-check"><input type="checkbox" v-model="entry.major"> Important</label>
@@ -83,9 +83,9 @@
                 <label>Name<input v-model.trim="form.name" required maxlength="200"></label>
                 <label>Tag<input v-model.trim="form.tag" required maxlength="60" :readonly="!!existing" placeholder="S1"></label>
                 <label>Kind
-                    <select class="filter-select" v-model="form.type">
+                    <select-box><select v-model="form.type">
                         <option v-for="(label, id) in packTypes" :key="id" :value="id">{{ label }}</option>
-                    </select></label>
+                    </select></select-box></label>
                 <template v-if="form.type === 'chart'">
                     <label>First day<input v-model="form.starts_at" type="date" required></label>
                     <label>Last day<input v-model="form.ends_at" type="date" required :min="form.starts_at"></label>
@@ -309,8 +309,8 @@
                     await this.load();
                 });
             },
-            remove(row) {
-                if (!window.confirm("Delete \"" + row.title + "\"? This cannot be undone.")) return;
+            async remove(row) {
+                if (!await this.ask({ title: "Delete \"" + row.title + "\"?", text: "This cannot be undone.", confirm: "Delete", danger: true })) return;
 
                 return this.run(async () => {
                     await this.session("POST", "/admin/api/content/" + this.kind + "/remove", { id: row.id });

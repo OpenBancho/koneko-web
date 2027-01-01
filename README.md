@@ -67,9 +67,12 @@ database and no Redis of its own: every piece of data comes from
   before anything is served, and the API checks again on every call. The
   profile-reading endpoints go through a server-side allowlist rather than a
   blanket proxy.
-- **One theme, not eleven.** Three corner radii, one accent colour, neutral
-  surfaces, `prefers-reduced-motion` respected, skeletons instead of spinners,
-  and a layout that folds to one column on a phone.
+- **Themes that change the layout.** A theme picks the navigation (bar, floating,
+  centred or a column on the left), the page frame, width, cards, corners,
+  spacing, buttons, tabs, font, podium, tables and beatmap cards, and orders the
+  blocks of the front page and the profile. All of it works without a line of
+  CSS. `prefers-reduced-motion` is respected and everything folds to one column
+  on a phone.
 - **FastLoad.** A page paints from the last answer it cached and replaces it when
   the fresh one arrives, so moving between profiles does not flash empty cards.
 - **No build step for the frontend.** No npm, no bundler, no lockfile. Vue is

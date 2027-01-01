@@ -18,12 +18,12 @@
 
                 <label class="field">
                     <span class="field-label">Sort by</span>
-                    <select v-model="sort" @change="reset">
+                    <select-box><select v-model="sort" @change="reset">
                         <option value="pp">Performance</option>
                         <option value="score">Ranked score</option>
                         <option value="members">Members</option>
                         <option value="plays">Play count</option>
-                    </select>
+                    </select></select-box>
                 </label>
 
                 <a class="button button-ghost" href="/clan">{{ $koneko.user ? "My clan" : "Found a clan" }}</a>
@@ -34,7 +34,9 @@
                 :text="query ? 'Try a shorter part of the name, or the tag.'
                     : 'Every player can found one. A clan is ranked by the performance of its members.'"></load-state>
 
-            <table class="table rank-table" v-if="!loading && !failed && rows.length">
+            <rank-podium v-if="!loading && !failed && podium.length" :entries="podium"></rank-podium>
+
+            <table class="table rank-table" v-if="!loading && !failed && rows.length > podium.length">
                 <thead>
                     <tr>
                         <th class="rank-cell">Rank</th>
@@ -47,7 +49,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="row-link" v-for="row in rows" :key="row.id">
+                    <tr class="row-link" v-for="row in rows.slice(podium.length)" :key="row.id">
                         <td class="rank-cell">{{ fmtRank(row.rank) }}</td>
                         <td>
                             <a class="rank-name row-main" :href="'/clans/' + row.id + (mode ? '?mode=' + mode : '')">
@@ -79,6 +81,19 @@
         data: () => ({
             loading: true, failed: "", rows: [], total: 0, offset: 0, limit: 50, mode: 0, sort: "pp", query: ""
         }),
+        computed: {
+            podium() {
+                return this.podiumOf(this.rows, this.offset).map(row => {
+                    const [value, unit] = {
+                        score: [this.fmtShort(row.rscore), ""], plays: [this.fmtNumber(row.plays), " plays"],
+                        members: [this.fmtNumber(row.members), " members"]
+                    }[this.sort] || [this.fmtNumber(row.pp), "pp"];
+
+                    return { href: "/clans/" + row.id + (this.mode ? "?mode=" + this.mode : ""), name: row.name, tag: row.tag,
+                        text: this.fmtNumber(row.members) + (row.members === 1 ? " member" : " members"), value, unit };
+                });
+            }
+        },
         methods: {
             onQuery() {
                 clearTimeout(this.typing);

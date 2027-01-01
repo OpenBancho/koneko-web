@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"@themeAttributes>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -51,7 +51,10 @@
     <link rel="stylesheet" href="/css/spectate.css?v=1">
     <link rel="stylesheet" href="/css/staff.css?v=1">
     <link rel="stylesheet" href="/css/daily.css?v=1">
+    <link rel="stylesheet" href="/css/theme.css?v=1">
     <link rel="stylesheet" href="/css/touch.css?v=1">
+
+@themeStyle
 
 @pluginHead
 </head>
@@ -61,6 +64,7 @@
 
 <main id="koneko-app" tabindex="-1" v-cloak>
     <theme-runtime></theme-runtime>
+    <site-dialogs></site-dialogs>
     @routeComponent
 </main>
 
@@ -124,6 +128,9 @@
         }
     });
 
+    // The theme editor shows its changes in a frame of the site, so the theme may change while a page is open.
+    koneko.theme = Vue.reactive(koneko.theme || { active: null });
+
     app.config.globalProperties.$koneko = koneko;
 
     app.mixin({
@@ -133,6 +140,33 @@
             centreTab(row, active) {
                 if (row && active) row.scrollLeft += active.getBoundingClientRect().left - row.getBoundingClientRect().left
                     - (row.clientWidth - active.offsetWidth) / 2;
+            },
+
+            /** The parts of a page in the order of the theme, without the ones it hides. known is the default order. */
+            pageBlocks(page, known) {
+                const wanted = ((this.$koneko.theme.active || {}).pages || {})[page] || {};
+                const order = (wanted.order || []).filter(id => known.includes(id));
+
+                return order.concat(known.filter(id => !order.includes(id))).filter(id => !(wanted.hidden || []).includes(id));
+            },
+
+            /** Asks before something is done, see site-dialogs.vue. Resolves to true or the typed text, or to null. */
+            ask(question) {
+                return koneko.dialogs.ask(question);
+            },
+
+            toast(text, kind) {
+                koneko.dialogs.toast(text, kind);
+            },
+
+            /** The first three of a ranking for <rank-podium>, or nothing: on a later page, in a short list, or in a theme without. */
+            podiumOf(rows, offset) {
+                return offset || rows.length < 3 || this.themeLayout("podium") === "none" ? [] : rows.slice(0, 3);
+            },
+
+            /** What the theme chose for one option of ThemeLayout.java, or an empty text for the default. */
+            themeLayout(option) {
+                return ((this.$koneko.theme.active || {}).layout || {})[option] || "";
             },
 
             fastKey(key) {

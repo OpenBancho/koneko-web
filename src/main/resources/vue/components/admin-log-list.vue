@@ -3,10 +3,10 @@
         <form class="admin-search" role="search" @submit.prevent="go(0)">
             <input class="filter-input" type="search" v-model="search" v-if="!userId" aria-label="Name"
                 placeholder="Name of a player or staff member">
-            <select class="filter-input" v-model="action" aria-label="Kind" @change="go(0)">
+            <select-box><select v-model="action" aria-label="Kind" @change="go(0)">
                 <option value="">Everything</option>
                 <option v-for="(label, id) in labels" :key="id" :value="id">{{ label }}</option>
-            </select>
+            </select></select-box>
             <button class="button" type="submit" v-if="!userId">Search</button>
         </form>
 

@@ -29,9 +29,7 @@
                             :class="{ active: selected && selected.id === diff.id }"
                             :title="diff.version + ' - ' + fmtDecimal(diff.diff) + ' stars'"
                             @click="select(diff)">
-                            <span class="diff-orb" :style="{ borderColor: starColor(diff.diff) }">
-                                <span class="diff-orb-core" :style="{ background: starColor(diff.diff) }"></span>
-                            </span>
+                            <mode-icon :mode="diff.mode" :style="{ color: starColor(diff.diff) }"></mode-icon>
                         </button>
                     </nav>
 
@@ -54,8 +52,8 @@
                             </div>
 
                             <div class="beatmap-hero-counts" v-if="selected">
-                                <span>&#9654; {{ fmtNumber(selected.plays) }}</span>
-                                <span>&#9829; {{ fmtNumber(set.favourites || 0) }}</span>
+                                <span title="Plays"><i class="fas fa-play" aria-hidden="true"></i>{{ fmtNumber(selected.plays) }}</span>
+                                <span title="Favourites"><i class="fas fa-heart" aria-hidden="true"></i>{{ fmtNumber(set.favourites || 0) }}</span>
                             </div>
 
                             <h2 class="beatmap-title">{{ set.title }}</h2>
@@ -95,7 +93,7 @@
                                 </button>
                                 <span class="muted small" v-if="rankReqNote">{{ rankReqNote }}</span>
                                 <template v-if="set.hosted">
-                                    <a class="button" :href="downloadUrl">Download</a>
+                                    <a class="button" :href="downloadUrl"><i class="fas fa-download" aria-hidden="true"></i>Download</a>
                                     <a class="button button-ghost" v-if="set.has_video"
                                        :href="downloadUrl + '?novideo=1'">Without video</a>
                                     <a class="button button-ghost" :href="'osu://dl/' + set.set_id">osu!direct</a>
@@ -111,10 +109,10 @@
                             </span>
 
                             <div class="beatmap-counters">
-                                <div><span class="muted">Length</span><b>{{ fmtLength(selected.total_length) }}</b></div>
-                                <div><span class="muted">BPM</span><b>{{ fmtDecimal(selected.bpm, 0) }}</b></div>
-                                <div><span class="muted">Max combo</span><b>{{ fmtNumber(selected.max_combo) }}x</b></div>
-                                <div><span class="muted">Mode</span><b>{{ modeName(selected.mode) }}</b></div>
+                                <div title="Length"><i class="fas fa-clock" aria-hidden="true"></i><span class="muted">Length</span><b>{{ fmtLength(selected.total_length) }}</b></div>
+                                <div title="Beats per minute"><i class="fas fa-music" aria-hidden="true"></i><span class="muted">BPM</span><b>{{ fmtDecimal(selected.bpm, 0) }}</b></div>
+                                <div title="Max combo"><i class="fas fa-link" aria-hidden="true"></i><span class="muted">Combo</span><b>{{ fmtNumber(selected.max_combo) }}x</b></div>
+                                <div title="Mode"><mode-icon :mode="selected.mode"></mode-icon><span class="muted">Mode</span><b>{{ modeName(selected.mode) }}</b></div>
                             </div>
 
                             <div class="diff-attrs">

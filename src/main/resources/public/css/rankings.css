@@ -40,12 +40,6 @@
     background: var(--inset-deep) center / cover;
 }
 
-.play-grade {
-    flex: 0 0 28px;
-    font-weight: 800;
-    text-align: center;
-}
-
 .play-main {
     flex: 1;
     min-width: 0;
@@ -105,9 +99,7 @@
 }
 
 .play-mods {
-    color: var(--muted);
-    font-size: var(--size-3);
-    font-weight: 600;
+    flex: none;
 }
 
 .play-acc {
@@ -249,4 +241,8 @@
     .play-row .play-cover {
         display: none;
     }
+}
+
+.play-row .grade-badge {
+    margin: 0 var(--space-1);
 }

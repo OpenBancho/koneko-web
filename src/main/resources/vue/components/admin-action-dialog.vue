@@ -22,11 +22,11 @@
                     <!-- Anything with a fixed set of answers is picked, never
                          typed: a misspelled privilege name used to come back as
                          an API error after the fact. -->
-                    <select class="filter-input" v-if="field.type === 'select'"
+                    <select-box v-if="field.type === 'select'"><select
                         v-model="values[field.key]">
                         <option v-for="option in field.options" :key="String(option.value)"
                             :value="option.value">{{ option.label }}</option>
-                    </select>
+                    </select></select-box>
 
                     <div class="admin-dialog-checks" v-else-if="field.type === 'checks'">
                         <label class="admin-dialog-check" v-for="option in field.options"

@@ -66,11 +66,11 @@
                     <form class="stack" @submit.prevent="save('update', profile, 'Profile saved.')">
                         <label class="field">
                             <span class="field-label">Default mode</span>
-                            <select class="filter-input" v-model.number="profile.preferred_mode">
+                            <select-box><select v-model.number="profile.preferred_mode">
                                 <option v-for="mode in modes" :key="mode" :value="mode">
                                     {{ modeName(mode) }}
                                 </option>
-                            </select>
+                            </select></select-box>
                         </label>
 
                         <label class="field">

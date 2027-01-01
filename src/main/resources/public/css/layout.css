@@ -9,7 +9,7 @@
     --sheet: color-mix(in srgb, var(--panel) 45%, var(--page-bg));
     --band: color-mix(in oklab, var(--accent-dark) 62%, #0d0b12);
     /* From the edge of the column to the edge of the window. */
-    --bleed: calc(50% - 50vw);
+    --bleed: calc(50% - var(--view) / 2);
     position: relative;
     isolation: isolate;
     display: flex;
@@ -31,12 +31,11 @@
     content: "";
     position: absolute;
     top: 0;
-    left: calc(50% - 50vw);
+    left: calc(50% - var(--view) / 2);
     z-index: -1;
-    width: 100vw;
+    width: var(--view);
     height: 340px;
-    background: linear-gradient(180deg, transparent 40%, var(--page-bg) 98%), url("/css/band.svg") center top / auto 277px,
-        var(--band);
+    background: linear-gradient(180deg, transparent 40%, var(--page-bg) 98%), var(--pattern), var(--band);
 }
 
 .page-head::before,
@@ -84,11 +83,6 @@
     display: none;
 }
 
-/* Columns and lists of cards space their cards themselves. */
-:is(.admin-page, .admin-main, .home-grid, .home-row, .home-side, .wiki, .daily-left, .daily-right) > .card {
-    margin: 0;
-}
-
 /* ---------------------------------------------------------------- the header */
 .page > .page-head {
     position: relative;
@@ -108,11 +102,11 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 2px solid var(--accent);
-    border-radius: 50%;
-    color: var(--accent);
+    width: 52px;
+    height: 48px;
+    background: linear-gradient(160deg, var(--accent-soft), var(--accent-dark));
+    clip-path: var(--hexagon);
+    color: var(--accent-ink);
     font-size: var(--size-6);
 }
 
@@ -215,7 +209,7 @@
     margin: auto var(--bleed) 0;
     /* The room above it. As a margin it would be lost, auto already is one. */
     border-top: calc(var(--page-end) - var(--gap-section)) solid transparent;
-    padding: var(--space-9) max(var(--gutter), calc(50vw - var(--page-width) / 2 + var(--gutter)))
+    padding: var(--space-9) max(var(--gutter), calc(var(--view) / 2 - var(--page-width) / 2 + var(--gutter)))
         calc(var(--space-7) + env(safe-area-inset-bottom));
     background: var(--inset-deep) padding-box;
     color: var(--muted);
@@ -350,8 +344,8 @@
     }
 
     .page-head-icon {
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 37px;
         font-size: var(--size-4);
     }
 
@@ -390,4 +384,28 @@
 .page-filters {
     -webkit-user-select: none;
     user-select: none;
+}
+
+/* Dark in every theme, because a picture or the band of the section is behind it. A light theme's text would disappear here. */
+:is(.beatmap-hero, .score-banner, .mapset-card, .hero-band) {
+    --text: #fff;
+    --text-soft: rgba(255, 255, 255, 0.88);
+    --muted: rgba(255, 255, 255, 0.7);
+    --hair: rgba(255, 255, 255, 0.08);
+    --hair-strong: rgba(255, 255, 255, 0.16);
+    --raise: rgba(255, 255, 255, 0.08);
+    --raise-strong: rgba(255, 255, 255, 0.14);
+    color: var(--text);
+}
+
+/* The accent of a light theme is a dark colour. On a picture it gets bright enough to be seen; a bright one stays as it is. */
+@supports (color: oklch(from red l c h)) {
+    :root {
+        --accent-on-cover: oklch(from var(--accent) max(l, 0.74) c h);
+    }
+
+    :is(.beatmap-hero, .score-banner) {
+        --accent: var(--accent-on-cover);
+        --accent-ink: #14101a;
+    }
 }

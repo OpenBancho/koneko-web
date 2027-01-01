@@ -36,7 +36,7 @@ public final class ThemeSecurity {
      * keylogger, one request per character.
      */
     private static final Pattern REMOTE_URL = Pattern.compile(
-            "url\\s*\\(\\s*['\"]?\\s*(?:https?:)?//", Pattern.CASE_INSENSITIVE);
+            "(?:url\\s*\\(|(?:src|image|image-set)\\s*\\((?:[^)]*,)?)\\s*['\"]?\\s*(?:[a-z]+:)?[/\\\\]{2}", Pattern.CASE_INSENSITIVE);
 
     /** Legacy IE construct that executes script from a stylesheet. Cheap to refuse. */
     private static final Pattern CSS_EXPRESSION =
@@ -113,22 +113,41 @@ public final class ThemeSecurity {
             throw new IllegalArgumentException("Theme CSS is larger than 200 KB.");
         }
 
-        if (FORBIDDEN_AT_RULES.matcher(css).find()) {
-            throw new IllegalArgumentException(
-                    "Theme CSS may not use @import, @namespace or @document.");
-        }
+        // Once as it is, and once without comments and escapes: u\\72l( and @im/**/port are spellings of the same thing. Both,
+        // because a comment inside of a text is none.
+        for (String spelling : new String[] { css, plain(css) }) {
+            if (FORBIDDEN_AT_RULES.matcher(spelling).find()) {
+                throw new IllegalArgumentException(
+                        "Theme CSS may not use @import, @namespace or @document.");
+            }
 
-        if (REMOTE_URL.matcher(css).find()) {
-            throw new IllegalArgumentException(
-                    "Theme CSS may not reference remote URLs. Inline images as data: URIs.");
-        }
+            if (REMOTE_URL.matcher(spelling).find()) {
+                throw new IllegalArgumentException(
+                        "Theme CSS may not reference remote URLs. Inline images as data: URIs.");
+            }
 
-        if (CSS_EXPRESSION.matcher(css).find()) {
-            throw new IllegalArgumentException(
-                    "Theme CSS may not use expression(), behavior or -moz-binding.");
+            if (CSS_EXPRESSION.matcher(spelling).find()) {
+                throw new IllegalArgumentException(
+                        "Theme CSS may not use expression(), behavior or -moz-binding.");
+            }
         }
 
         return css;
+    }
+
+    private static final Pattern COMMENT = Pattern.compile("/\\*.*?(?:\\*/|$)", Pattern.DOTALL);
+    private static final Pattern ESCAPE = Pattern.compile("\\\\(?:([0-9a-fA-F]{1,6})\\s?|(.))", Pattern.DOTALL);
+
+    /** The stylesheet without comments, and with every escaped character written out. */
+    private static String plain(String css) {
+        return ESCAPE.matcher(COMMENT.matcher(css).replaceAll("")).replaceAll(match -> {
+            String character = match.group(2);
+            if (character == null) {
+                int code = Integer.parseInt(match.group(1), 16);
+                character = Character.isValidCodePoint(code) ? Character.toString(code) : "";
+            }
+            return Matcher.quoteReplacement(character);
+        });
     }
 
     /** Whether a custom property name is one a theme may set. */

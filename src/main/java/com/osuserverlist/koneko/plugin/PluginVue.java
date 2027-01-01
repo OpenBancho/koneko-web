@@ -14,32 +14,49 @@ import java.util.List;
 public final class PluginVue {
 
     private static volatile String cachedComponents;
+    private static volatile String cachedStaffComponents;
     private static volatile String cachedHead;
     private static volatile String cachedBody;
 
     private PluginVue() {
     }
 
-    /** Every plugin component, as one block of html. */
+    /** The plugin components every page needs, as one block of html. */
     public static String components() {
         String cached = cachedComponents;
 
-        if (cached != null) {
-            return cached;
+        if (cached == null) {
+            cached = components(false);
+            cachedComponents = cached;
         }
 
+        return cached;
+    }
+
+    /** The ones named {@code admin-...}: pages of the staff panel, which only staff are sent, like the site's own. */
+    public static String staffComponents() {
+        String cached = cachedStaffComponents;
+
+        if (cached == null) {
+            cached = components(true);
+            cachedStaffComponents = cached;
+        }
+
+        return cached;
+    }
+
+    private static String components(boolean staff) {
         StringBuilder builder = new StringBuilder();
 
         for (Contributions.Component component : PluginService.contributions().components) {
-            builder.append("<!-- plugin ").append(component.pluginId())
-                    .append(": ").append(component.name()).append(" -->\n");
-            builder.append(component.source()).append('\n');
+            if (component.name().startsWith("admin-") == staff) {
+                builder.append("<!-- plugin ").append(component.pluginId())
+                        .append(": ").append(component.name()).append(" -->\n");
+                builder.append(component.source()).append('\n');
+            }
         }
 
-        String components = builder.toString();
-        cachedComponents = components;
-
-        return components;
+        return builder.toString();
     }
 
     /** Everything plugins asked to put in the head. */

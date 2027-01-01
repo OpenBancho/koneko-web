@@ -44,11 +44,11 @@
                     <template v-if="form.enabled">
                         <label class="field">
                             <span class="field-label">Kind</span>
-                            <select class="filter-input" v-model="form.kind">
+                            <select-box><select v-model="form.kind">
                                 <option value="s3">S3 storage: Cloudflare R2, Backblaze B2, AWS and others</option>
                                 <option value="sftp">Another server or a storage box, with SFTP</option>
                                 <option value="rest">A REST server of restic</option>
-                            </select>
+                            </select></select-box>
                         </label>
 
                         <template v-if="form.kind === 's3'">
@@ -171,16 +171,16 @@
                     <div class="settings-pair">
                         <label class="field">
                             <span class="field-label">How often</span>
-                            <select class="filter-input" v-model.number="form.every">
+                            <select-box><select v-model.number="form.every">
                                 <option v-for="hours in [1, 2, 3, 4, 6, 8, 12, 24]" :key="hours" :value="hours">{{ hours === 24 ? "Once a day"
                                     : hours === 1 ? "Every hour" : "Every " + hours + " hours" }}</option>
-                            </select>
+                            </select></select-box>
                         </label>
                         <label class="field" v-if="form.every > 1">
                             <span class="field-label">{{ form.every === 24 ? "At" : "Starting from" }} (your time)</span>
-                            <select class="filter-input" v-model.number="form.at">
+                            <select-box><select v-model.number="form.at">
                                 <option v-for="hour in hours" :key="hour.utc" :value="hour.utc">{{ hour.label }}</option>
-                            </select>
+                            </select></select-box>
                         </label>
                     </div>
                     <label class="field">

@@ -19,7 +19,7 @@
 
                     <span class="play-cover" :style="cover(score)" aria-hidden="true"></span>
 
-                    <span class="play-grade" :class="'grade-' + gradeOf(score)">{{ score.grade }}</span>
+                    <grade-badge :grade="score.grade || 'F'"></grade-badge>
 
                     <span class="play-main">
                         <a class="play-title row-main" :href="'/scores/' + score.id">
@@ -38,7 +38,7 @@
                         </span>
                     </span>
 
-                    <span class="play-mods">{{ fmtMods(score.mods, score.lazer_score).join(" ") }}</span>
+                    <span class="play-mods"><mod-list :mods="fmtMods(score.mods, score.lazer_score)"></mod-list></span>
                     <span class="play-acc">{{ fmtAccuracy(score.acc) }}</span>
                     <span class="play-pp">{{ fmtNumber(Math.round(score.pp)) }}<span class="unit">pp</span></span>
                 </li>
@@ -62,9 +62,6 @@
                 const set = score.beatmap && score.beatmap.set_id;
 
                 return set ? { backgroundImage: 'url("' + this.coverUrl(set, "list") + '")' } : null;
-            },
-            gradeOf(score) {
-                return String(score.grade || "f").toLowerCase().replace("+", "plus");
             },
             pickMode(mode) {
                 this.mode = mode;

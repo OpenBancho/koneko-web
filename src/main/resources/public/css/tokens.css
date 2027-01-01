@@ -62,6 +62,8 @@
     --gap-section: var(--space-7);
     --pad-card: var(--space-7);
     --page-end: 56px;
+    /* The height of a row in a ranking. */
+    --row: 44px;
 
     /* ---- text sizes: 1 tags, 2 fine print, 3 labels, 4 controls and tables, 5 text, 6 headings, 7-9 titles */
     --size-1: 0.6875rem;
@@ -74,7 +76,25 @@
     --size-8: 1.75rem;
     --size-9: 2.25rem;
 
+    /* Torus (the face of the game) leads; M PLUS Rounded 1c covers whatever Torus lacks (Cyrillic, Japanese). */
+    --font: "Torus", "M PLUS Rounded 1c", "Yu Gothic UI", "Hiragino Sans", Meiryo, "Segoe UI", sans-serif;
+
+    /* A navigation at the side takes this much of the window, and --view is what is left for the page. */
+    --side: 0px;
+    --view: calc(100vw - var(--side));
+
+    /* The pattern of the coloured band, as one or more layers of a background. */
+    --pattern: url("/css/band.svg") center top / auto 277px;
+
+    /* ---- what a mod does to a play */
+    --mod-easier: #b3f075;
+    --mod-harder: #ff8080;
+    --mod-automatic: #7fd4ff;
+    --mod-changed: #b8a3ff;
+    --mod-system: #ffd666;
+
     /* ---- corners, layers, motion */
+    --hexagon: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
     --radius-sm: 6px;
     --radius-md: 9px;
     --radius-lg: 14px;

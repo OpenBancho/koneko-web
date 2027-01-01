@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +20,10 @@ import com.osuserverlist.koneko.plugin.api.EventBus;
 import com.osuserverlist.koneko.plugin.api.KonekoContext;
 import com.osuserverlist.koneko.plugin.api.PluginCache;
 import com.osuserverlist.koneko.plugin.api.PluginSettings;
+import com.osuserverlist.koneko.plugin.api.PluginThemes;
 import com.osuserverlist.koneko.plugin.api.PluginUser;
+import com.osuserverlist.koneko.theme.ThemeLayout;
+import com.osuserverlist.koneko.theme.ThemeService;
 
 import io.javalin.http.Context;
 
@@ -27,6 +31,23 @@ import io.javalin.http.Context;
 final class PluginContextImpl implements KonekoContext {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private static final PluginThemes THEMES = new PluginThemes() {
+        @Override
+        public Map<String, Object> options() {
+            return ThemeLayout.definitions();
+        }
+
+        @Override
+        public Map<String, Object> get(String id) throws IOException {
+            return ThemeService.get(id);
+        }
+
+        @Override
+        public String save(Map<String, Object> theme, boolean stylesheet, String staffName) throws IOException {
+            return ThemeService.saveOwn(theme, stylesheet, staffName);
+        }
+    };
 
     private final String pluginId;
     private final String pluginVersion;
@@ -138,6 +159,11 @@ final class PluginContextImpl implements KonekoContext {
     @Override
     public String actionUrl(String path) {
         return "/plugins/" + pluginId + PluginResources.normalise(path);
+    }
+
+    @Override
+    public PluginThemes themes() {
+        return THEMES;
     }
 
     @Override

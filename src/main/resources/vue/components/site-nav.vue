@@ -41,27 +41,20 @@
                         <div class="nav-group-menu" v-if="item.items">
                             <a v-for="entry in item.items" :key="entry.id" :href="entry.href"
                                 :target="entry.external ? '_blank' : null" :rel="entry.external ? 'noopener' : null"
-                                @click="closeAll">{{ entry.label }}</a>
+                                :aria-current="entry.href === path ? 'page' : null" @click="closeAll"><i
+                                class="fa-fw nav-group-icon" :class="entry.icon || 'fas fa-angle-right'" aria-hidden="true"></i>{{ entry.label }}</a>
                         </div>
                     </div>
 
                     <koneko-slot name="nav.links"></koneko-slot>
                 </nav>
 
-                <!-- A player search in the bar itself: looking someone up is the thing people come here to do most
-                     often, and it should not need a page of its own to start. -->
-                <form class="nav-search" role="search" v-if="!linkHidden('/players')" @submit.prevent="searchPlayers">
-                    <input class="nav-search-input" type="search" v-model="query" @input="suggest"
-                        placeholder="Find a player" aria-label="Find a player" autocomplete="off">
-
-                    <div class="nav-search-results" v-if="found.length">
-                        <a v-for="player in found" :key="player.id" :href="'/u/' + player.id" @click="closeAll">
-                            <img :src="avatarOf(player.id)" alt="" width="24" height="24">
-                            <span>{{ player.name }}</span>
-                            <country-flag :code="player.country"></country-flag>
-                        </a>
-                    </div>
-                </form>
+                <!-- Looks like a field, opens the search of the whole site. Ctrl+K and / do the same from everywhere. -->
+                <button class="nav-search" type="button" @click="openSearch" aria-label="Search" aria-haspopup="dialog">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <span class="nav-search-text">Search</span>
+                    <kbd class="nav-search-key" aria-hidden="true">{{ isMac ? "&#8984;" : "Ctrl" }} K</kbd>
+                </button>
             </div>
 
             <div class="nav-actions">
@@ -103,23 +96,27 @@
                         <i class="fas fa-chevron-down nav-menu-caret" aria-hidden="true"></i>
                     </button>
 
-                    <div class="nav-menu-panel" v-if="menuOpen">
-                        <a class="nav-menu-item" :href="'/u/' + user.id">Profile</a>
-                        <a class="nav-menu-item" href="/clan">My clan</a>
-                        <a class="nav-menu-item" href="/followers">Followers</a>
-                        <a class="nav-menu-item" href="/settings">Settings</a>
+                    <div class="nav-menu-panel nav-account" v-if="menuOpen">
+                        <a class="nav-account-card" :href="'/u/' + user.id">
+                            <img :src="avatar" alt="" width="52" height="52">
+                            <span><strong>{{ user.name }}</strong><span class="muted small">View profile</span></span>
+                        </a>
 
-                        <!-- Staff only, and set apart: it leaves the site proper for
-                             the panel, which is a different kind of place. -->
+                        <a class="nav-menu-item" href="/clan"><i class="fas fa-fw fa-shield-alt" aria-hidden="true"></i>My clan</a>
+                        <a class="nav-menu-item" href="/followers"><i class="fas fa-fw fa-user-friends" aria-hidden="true"></i>Followers</a>
+                        <a class="nav-menu-item" href="/settings"><i class="fas fa-fw fa-cog" aria-hidden="true"></i>Settings</a>
+
+                        <!-- Staff only, and set apart: it leaves the site proper for the panel, which is a different kind
+                             of place. -->
                         <template v-if="isStaff">
                             <span class="nav-menu-line"></span>
-                            <a class="nav-menu-item" href="/admin">Staff panel</a>
+                            <a class="nav-menu-item" href="/admin"><i class="fas fa-fw fa-wrench" aria-hidden="true"></i>Staff panel</a>
                         </template>
 
                         <span class="nav-menu-line"></span>
 
                         <button class="nav-menu-item is-danger" type="button"
-                            @click="logout">Log out</button>
+                            @click="logout"><i class="fas fa-fw fa-sign-out-alt" aria-hidden="true"></i>Log out</button>
                     </div>
                 </div>
 
@@ -141,6 +138,7 @@
         </div>
 
         <restriction-banner></restriction-banner>
+        <site-search ref="search" :sections="navLinks"></site-search>
     </header>
 </template>
 
@@ -148,8 +146,6 @@
     app.component("site-nav", {
         template: "#site-nav",
         data: () => ({
-            query: "",
-            found: [],
             menuOpen: false,
             notifOpen: false,
             notifications: [],
@@ -197,29 +193,29 @@
 
                 return [
                     { id: "leaderboard", label: "Rankings", href: "/leaderboard", order: 10, items: [
-                        { id: "leaderboard.players", label: "Players", href: "/leaderboard" },
-                        { id: "leaderboard.countries", label: "Countries", href: "/leaderboard/countries" },
-                        { id: "leaderboard.clans", label: "Clans", href: "/leaderboard/clans" },
-                        { id: "leaderboard.top-plays", label: "Top plays", href: "/leaderboard/top-plays" },
-                        { id: "leaderboard.daily", label: "Daily challenge", href: lazer && "/leaderboard/daily" }
+                        { id: "leaderboard.players", icon: "fas fa-trophy", label: "Players", href: "/leaderboard" },
+                        { id: "leaderboard.countries", icon: "fas fa-globe", label: "Countries", href: "/leaderboard/countries" },
+                        { id: "leaderboard.clans", icon: "fas fa-shield-alt", label: "Clans", href: "/leaderboard/clans" },
+                        { id: "leaderboard.top-plays", icon: "fas fa-medal", label: "Top plays", href: "/leaderboard/top-plays" },
+                        { id: "leaderboard.daily", icon: "fas fa-calendar-day", label: "Daily challenge", href: lazer && "/leaderboard/daily" }
                     ] },
                     { id: "beatmaps", label: "Beatmaps", href: "/beatmaps", order: 20, items: [
-                        { id: "beatmaps.listing", label: "Beatmap listing", href: "/beatmaps" },
-                        { id: "beatmaps.packs", label: "Beatmap packs", href: lazer && "/packs" },
-                        { id: "beatmaps.pools", label: "Tournaments", href: "/tournaments" }
+                        { id: "beatmaps.listing", icon: "fas fa-music", label: "Beatmap listing", href: "/beatmaps" },
+                        { id: "beatmaps.packs", icon: "fas fa-layer-group", label: "Beatmap packs", href: lazer && "/packs" },
+                        { id: "beatmaps.pools", icon: "fas fa-sitemap", label: "Tournaments", href: "/tournaments" }
                     ] },
                     { id: "social", label: "Community", href: "/players", order: 30, items: [
-                        { id: "social.players", label: "All players", href: "/players" },
-                        { id: "social.matches", label: "Matches", href: "/matches" },
-                        { id: "social.news", label: "News", href: lazer && "/news" },
-                        { id: "community", label: "Discord", href: this.links.discord, external: true }
+                        { id: "social.players", icon: "fas fa-users", label: "All players", href: "/players" },
+                        { id: "social.matches", icon: "fas fa-gamepad", label: "Matches", href: "/matches" },
+                        { id: "social.news", icon: "fas fa-newspaper", label: "News", href: lazer && "/news" },
+                        { id: "community", icon: "fab fa-discord", label: "Discord", href: this.links.discord, external: true }
                     ] },
                     { id: "help", label: "Help", href: "/connect", order: 40, items: [
-                        { id: "connect", label: "How to connect", href: "/connect" },
-                        { id: "help.wiki", label: "Wiki", href: lazer && "/wiki" },
-                        { id: "help.changelog", label: "Changelog", href: lazer && "/changelog" },
-                        { id: "help.restrictions", label: "Account restrictions", href: "/restrictions" },
-                        { id: "api", label: "API", href: this.links.apiDocs, external: true }
+                        { id: "connect", icon: "fas fa-plug", label: "How to connect", href: "/connect" },
+                        { id: "help.wiki", icon: "fas fa-book", label: "Wiki", href: lazer && "/wiki" },
+                        { id: "help.changelog", icon: "fas fa-code-branch", label: "Changelog", href: lazer && "/changelog" },
+                        { id: "help.restrictions", icon: "fas fa-gavel", label: "Account restrictions", href: "/restrictions" },
+                        { id: "api", icon: "fas fa-code", label: "API", href: this.links.apiDocs, external: true }
                     ] }
                 ];
             },
@@ -239,6 +235,12 @@
             // privileges is never sent to a browser that may not see it.
             navLinks() {
                 return this.mergeNav(this.coreLinks, this.pluginNav("nav"));
+            },
+            path() {
+                return window.location.pathname;
+            },
+            isMac() {
+                return /Mac|iPhone|iPad/.test(window.navigator.platform || "");
             },
             avatar() {
                 return this.avatarOf(this.user.id);
@@ -310,7 +312,6 @@
                 this.notifOpen = false;
                 this.panelOpen = false;
                 this.openGroup = "";
-                this.found = [];
             },
             async loadNotifications() {
                 if (!this.user || !this.$koneko.lazerEnabled) return;
@@ -346,31 +347,9 @@
                     // ignore
                 }
             },
-            // A few names while typing. Enter still opens the full search page.
-            suggest() {
-                const query = this.query.trim();
-
-                clearTimeout(this.typing);
-
-                if (query.length < 2) {
-                    this.found = [];
-                    return;
-                }
-
-                this.typing = setTimeout(async () => {
-                    const body = await this.apiQuietly("search_players", { q: query, limit: 6 });
-
-                    if (query === this.query.trim()) this.found = (body && body.results) || [];
-                }, 200);
-            },
-            // An empty box still goes to the directory: that page lists
-            // everyone, so it is a useful place to end up either way.
-            searchPlayers() {
-                const query = this.query.trim();
-
-                window.location.href = query
-                    ? "/players?q=" + encodeURIComponent(query)
-                    : "/players";
+            openSearch() {
+                this.closeAll();
+                this.$refs.search.show();
             },
             async logout() {
                 await fetch("/auth/logout", { method: "POST" });
@@ -399,7 +378,6 @@
             document.addEventListener("keydown", this.onKey);
         },
         unmounted() {
-            clearTimeout(this.typing);
             document.removeEventListener("click", this.onDocumentClick);
             document.removeEventListener("keydown", this.onKey);
         }

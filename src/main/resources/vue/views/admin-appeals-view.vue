@@ -72,10 +72,9 @@
                 }
             },
             async resolve(appeal, action) {
-                const note = window.prompt(
-                    (action === "approve" ? "Approve appeal" : "Reject appeal") + " — optional note for the player:",
-                    ""
-                );
+                const note = await this.ask({ title: action === "approve" ? "Approve this appeal?" : "Reject this appeal?",
+                    input: "Note for the player", optional: true, confirm: action === "approve" ? "Approve" : "Reject",
+                    danger: action !== "approve" });
                 if (note === null) return;
                 this.busy = appeal.id;
                 try {
@@ -86,7 +85,7 @@
                     });
                     this.appeals = this.appeals.filter(row => row.id !== appeal.id);
                 } catch (e) {
-                    window.alert(e.message || "Could not resolve appeal.");
+                    this.toast(e.message || "Could not resolve appeal.", "error");
                 } finally {
                     this.busy = 0;
                 }

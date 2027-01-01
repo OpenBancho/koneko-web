@@ -1,11 +1,137 @@
-/*
- * The page of a score, and the score list of a beatmap.
- */
-.score-grade {
-    width: 40px;
-    text-align: center;
-    font-weight: 700;
+
+
+/* One play in a list: the grade, the map, the mods, the figures, and the pp on a tab of their own at the end. The cover of
+   the map shines through behind the figures. */
+.score-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 58px;
+    margin-bottom: var(--space-1);
+    padding-left: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--raise);
+    overflow: hidden;
+    transition: background-color 0.12s ease-out;
+}
+
+.score-row:hover {
+    background: var(--raise-strong);
+}
+
+.score-cover {
+    position: absolute;
+    inset: 0 0 0 40%;
+    background-position: center;
+    background-size: cover;
+    opacity: 0.28;
+    mask-image: linear-gradient(to right, transparent, #000 70%);
+    transition: opacity 0.18s ease;
+    pointer-events: none;
+}
+
+.score-row:hover .score-cover {
+    opacity: 0.45;
+}
+
+.score-meta {
+    display: flex;
+    gap: var(--space-4);
+    min-width: 0;
+    color: var(--muted);
+    font-size: var(--size-3);
+    white-space: nowrap;
+}
+
+.score-meta > * {
+    flex: none;
+}
+
+.score-meta > .score-version {
+    flex: 0 1 auto;
+    overflow: hidden;
+    color: var(--text-soft);
+    text-overflow: ellipsis;
+}
+
+.score-figures {
+    display: grid;
+    flex: none;
+    grid-template-columns: auto auto;
+    gap: 0 var(--space-4);
+    min-width: 132px;
+    color: var(--muted);
+    font-size: var(--size-3);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.score-figures strong {
+    color: var(--text);
+    font-size: var(--size-4);
+}
+
+.score-figures > :last-child {
+    grid-column: 1 / -1;
+}
+
+.score-row .score-numbers {
+    align-self: stretch;
+    justify-content: center;
+    min-width: 108px;
+    padding: var(--space-2) var(--space-5) var(--space-2) var(--space-7);
+    background: color-mix(in srgb, var(--inset-deep) 88%, transparent);
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+    color: var(--text);
+}
+
+.score-row .score-numbers:hover {
+    text-decoration: none;
+}
+
+.score-row .score-pp {
+    color: var(--accent);
     font-size: var(--size-6);
+}
+
+.score-row .score-weight {
+    padding: 0;
+    background: none;
+    color: var(--muted);
+}
+
+@media (max-width: 760px) {
+    .score-row {
+        gap: var(--space-4);
+        padding-left: var(--space-4);
+    }
+
+    .score-row .score-numbers {
+        min-width: 78px;
+        padding-right: var(--space-4);
+    }
+
+    .score-row .score-weight,
+    .score-figures {
+        display: none;
+    }
+
+    .score-row .mod-list {
+        max-width: 72px;
+        justify-content: flex-end;
+    }
+}
+
+.score-result {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.score-map-sub > .mode-icon {
+    width: 24px;
+    height: 24px;
 }
 
 .score-map {
@@ -17,14 +143,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.score-meta {
-    display: flex;
-    gap: var(--space-4);
-    color: var(--muted);
-    font-size: var(--size-3);
-    flex-wrap: wrap;
 }
 
 .score-pp {
@@ -61,78 +179,10 @@
     color: var(--accent);
 }
 
-.score-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    padding: var(--space-4) var(--space-5);
-    /* The separator is drawn as a background so it does not sit on top of the
-       rounded corners of the banner. */
-    border-bottom: none;
-    box-shadow: inset 0 -1px 0 var(--hair);
-}
-
-.score-row:last-child {
-    border-bottom: none;
-    box-shadow: none;
-}
-
-.score-row:hover .score-cover {
-    opacity: 1;
-}
-
-.score-cover {
-    position: absolute;
-    inset: 0;
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    opacity: 0.85;
-    transition: opacity 0.15s ease;
-    pointer-events: none;
-    /* Transparent on the left, then a little denser at every step. */
-    -webkit-mask-image: linear-gradient( to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.08) 30%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0.42) 78%, rgba(0, 0, 0, 0.62) 100% );
-    mask-image: linear-gradient( to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.08) 30%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0.42) 78%, rgba(0, 0, 0, 0.62) 100% );
-}
-
 /* Everything except the banner is lifted above it. */
 .score-row > *:not(.score-cover) {
     position: relative;
     z-index: 1;
-}
-
-/* The scrim over the banner is what keeps these readable. A text shadow on
-   top of it would be decoration rather than legibility. */
-/* The pp stand where the picture is at its brightest, so they bring their own ground. */
-.score-row .score-cover ~ .score-numbers {
-    align-self: stretch;
-    justify-content: center;
-    box-sizing: border-box;
-    min-width: 104px;
-    margin: -10px -14px -10px 0;
-    padding: var(--space-2) var(--space-5);
-    background: rgba(0, 0, 0, 0.66);
-    color: #fff;
-}
-
-.score-row .score-numbers {
-    color: var(--text);
-}
-
-.score-row .score-numbers:hover {
-    text-decoration: none;
-}
-
-.score-row .score-cover ~ .score-numbers :is(.unit, .score-weight) {
-    color: rgba(255, 255, 255, 0.78);
-}
-
-.score-row .score-weight {
-    padding: 0;
-    background: none;
 }
 
 .score-row .score-numbers,
@@ -161,14 +211,6 @@
 .score-top-place {
     color: var(--muted);
     font-weight: 700;
-}
-
-.score-top-grade {
-    min-width: 34px;
-    font-size: var(--size-8);
-    font-weight: 800;
-    line-height: 1;
-    text-align: center;
 }
 
 .score-top-avatar {
@@ -284,22 +326,6 @@
     font-size: var(--size-4);
 }
 
-/* The mode, as the small lettered disc the client puts in front of a
-   difficulty name. */
-.score-mode-orb {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    border: 2px solid var(--muted);
-    font-size: var(--size-1);
-    font-weight: 700;
-    text-transform: lowercase;
-    color: var(--text);
-}
-
 .score-version {
     font-weight: 600;
 }
@@ -344,12 +370,6 @@
     gap: var(--space-5);
 }
 
-.score-mod-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
 .score-banner-row {
     display: flex;
     align-items: center;
@@ -384,7 +404,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin: 0;
+    margin: 0 0 0 var(--space-7);
     font-size: var(--size-4);
 }
 
@@ -494,11 +514,6 @@
 .map-scores .score-place {
     width: 42px;
     color: var(--muted);
-}
-
-.map-scores .score-grade-cell {
-    font-weight: 700;
-    margin-right: var(--space-2);
 }
 
 .map-scores tr.score-mine td {
@@ -683,5 +698,37 @@
     .map-scores .table th {
         padding-right: var(--space-2);
         padding-left: var(--space-2);
+    }
+}
+
+/* On a phone the list says who, how well and how much; the rest is one tap away, and a name needs the room. */
+@media (max-width: 640px) {
+    .map-scores .rank-table :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5), :last-child) {
+        display: none;
+    }
+
+    .map-scores .rank-table {
+        table-layout: auto;
+    }
+
+    /* The name takes what the others leave. */
+    .map-scores .rank-table td:nth-child(2) {
+        width: 100%;
+    }
+
+    .map-scores .score-result > .mod-list {
+        flex-wrap: nowrap;
+    }
+
+    .map-scores .score-result > .grade-badge {
+        width: 34px;
+    }
+
+    .score-facts {
+        margin-left: 0;
+    }
+
+    .score-row > .mod-list {
+        display: none;
     }
 }

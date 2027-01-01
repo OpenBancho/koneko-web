@@ -85,14 +85,12 @@
                                 <button class="button button-ghost button-small" type="button" :disabled="busy" v-else
                                     @click="act({ action: 'demote', user_id: member.id }, member.name + ' is a member again.')">Remove as officer</button>
                                 <button class="button button-ghost button-small" type="button" :disabled="busy"
-                                    @click="sure('Make ' + member.name + ' the owner of this clan? You become an officer.')
-                                        && act({ action: 'transfer', user_id: member.id }, member.name + ' owns the clan now.')">Make owner</button>
+                                    @click="sure('Make ' + member.name + ' the owner of this clan? You become an officer.', { action: 'transfer', user_id: member.id }, member.name + ' owns the clan now.')">Make owner</button>
                             </template>
 
                             <button class="button button-ghost button-small is-danger" type="button" :disabled="busy"
                                 v-if="role === 'owner' || (role === 'officer' && member.role === 'member')"
-                                @click="sure('Remove ' + member.name + ' from the clan?')
-                                    && act({ action: 'kick', user_id: member.id }, member.name + ' was removed.')">Remove</button>
+                                @click="sure('Remove ' + member.name + ' from the clan?', { action: 'kick', user_id: member.id }, member.name + ' was removed.')">Remove</button>
                         </span>
                     </li>
                 </ul>
@@ -138,15 +136,14 @@
                     <p class="muted">Every member loses the tag, and the clan leaves the ranking. This cannot be undone.
                         To leave without disbanding, make somebody else the owner first.</p>
                     <button class="button button-danger" type="button" :disabled="busy"
-                        @click="sure('Disband ' + clan.name + '? This cannot be undone.')
-                            && act({ action: 'disband' }, 'The clan was disbanded.')">Disband clan</button>
+                        @click="sure('Disband ' + clan.name + '? This cannot be undone.', { action: 'disband' }, 'The clan was disbanded.')">Disband clan</button>
                 </template>
 
                 <template v-else>
                     <h2>Leave clan</h2>
                     <p class="muted">You can ask to join again later.</p>
                     <button class="button button-danger" type="button" :disabled="busy"
-                        @click="sure('Leave ' + clan.name + '?') && act({ action: 'leave' }, 'You left the clan.')">Leave clan</button>
+                        @click="sure('Leave ' + clan.name + '?', { action: 'leave' }, 'You left the clan.')">Leave clan</button>
                 </template>
             </section>
         </template>
@@ -164,8 +161,8 @@
             form: { name: "", tag: "", description: "", open: true }
         }),
         methods: {
-            sure(question) {
-                return window.confirm(question);
+            async sure(question, change, done) {
+                if (await this.ask({ title: question, confirm: "Yes", danger: true })) await this.act(change, done);
             },
             async load() {
                 this.failed = "";

@@ -2,9 +2,9 @@
     <div class="rich-editor">
         <div class="rich-toolbar" role="toolbar" :aria-label="label + ': tools'">
             <template v-if="!plain">
-                <select class="filter-input" :value="block" aria-label="Style" @change="setBlock($event.target.value)">
+                <select-box><select :value="block" aria-label="Style" @change="setBlock($event.target.value)">
                     <option v-for="(name, tag) in styles" :key="tag" :value="tag">{{ name }}</option>
-                </select>
+                </select></select-box>
 
                 <!-- mousedown is swallowed so the text keeps its selection while a button is pressed. -->
                 <button type="button" v-for="tool in tools" :key="tool.id" :title="tool.label" :aria-label="tool.label"

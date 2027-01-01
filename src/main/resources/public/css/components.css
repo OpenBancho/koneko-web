@@ -204,42 +204,10 @@
     max-width: 360px;
 }
 
-.level-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--inset-deep);
-    border: 1px solid var(--accent);
-    color: var(--text);
-    font-size: var(--size-4);
-}
-
-.level-bar {
-    position: relative;
-    flex: 1;
-    height: 6px;
-    border-radius: var(--radius-sm);
-    background: var(--inset-deep);
-    overflow: hidden;
-}
-
 .level-fill {
     position: absolute;
     inset: 0 auto 0 0;
     background: var(--accent);
-}
-
-.mods {
-    margin-left: var(--space-3);
-    padding: 1px var(--space-2);
-    border-radius: var(--radius-sm);
-    background: #43391a;
-    color: #f0c93c;
-    font-size: var(--size-1);
-    letter-spacing: 0.04em;
 }
 
 .table th.numeric,
@@ -355,7 +323,7 @@
 }
 
 .rank-table td {
-    height: 44px;
+    height: var(--row);
     background: var(--raise);
     color: var(--muted);
     transition: background-color 0.12s ease-out;
@@ -456,8 +424,8 @@ a.clan-tag:hover {
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    margin: 0 calc(50% - 50vw);
-    padding: 9px calc(50vw - 50%);
+    margin: 0 calc(50% - var(--view) / 2);
+    padding: 9px calc(var(--view) / 2 - 50%);
     background: var(--page-bg);
     border-bottom: 1px solid var(--hair);
     color: var(--muted);
@@ -558,16 +526,6 @@ a.clan-tag:hover {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-}
-
-.mod-chip {
-    padding: 3px var(--space-4);
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: var(--size-2);
-    font-weight: 700;
-    letter-spacing: 0.04em;
 }
 
 .metric-row {
@@ -1280,6 +1238,16 @@ a.clan-tag:hover {
     text-align: center;
 }
 
+.empty-state::before {
+    content: "";
+    display: block;
+    width: 72px;
+    height: 67px;
+    margin: 0 auto var(--space-5);
+    background: var(--pattern), var(--accent-tint);
+    clip-path: var(--hexagon);
+}
+
 .empty-state h2 {
     margin: 0 0 var(--space-2);
 }
@@ -1582,4 +1550,369 @@ a.clan-tag:hover {
 
 .table-scroll {
     overflow-x: auto;
+}
+
+/* ---------------------------------------------------------------- grades and mods */
+/* The colour is the one of the grade (.grade-s and so on), the letters stand on it. */
+.grade-badge {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 23px;
+    border-radius: 999px;
+    background: linear-gradient(100deg, color-mix(in srgb, currentColor 82%, #000), currentColor 45%,
+        color-mix(in srgb, currentColor 72%, #fff));
+    font-size: var(--size-4);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.grade-badge > span {
+    color: #17131c;
+}
+
+/* A light theme has dark grade colours for its texts. The badge keeps the hue and stays bright enough for its letter. */
+@supports (color: oklch(from red l c h)) {
+    .grade-badge {
+        --badge: oklch(from currentColor max(l, 0.76) c h);
+        background: linear-gradient(100deg, color-mix(in srgb, var(--badge) 82%, #000), var(--badge) 45%,
+            color-mix(in srgb, var(--badge) 72%, #fff));
+    }
+}
+
+.grade-badge.is-large {
+    width: 74px;
+    height: 37px;
+    font-size: var(--size-7);
+}
+
+.mod-list {
+    display: inline-flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.mod-chip {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 20px;
+    padding: 0 var(--space-3);
+    background: var(--mod, var(--mod-changed));
+    clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
+    color: #17131c;
+    font-size: var(--size-1);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.mod-chip.is-easier {
+    --mod: var(--mod-easier);
+}
+
+.mod-chip.is-harder {
+    --mod: var(--mod-harder);
+}
+
+.mod-chip.is-automatic {
+    --mod: var(--mod-automatic);
+}
+
+.mod-chip.is-system {
+    --mod: var(--mod-system);
+}
+
+.level-badge {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 58px;
+    height: 54px;
+    background: linear-gradient(160deg, var(--accent-soft), var(--accent-dark));
+    clip-path: var(--hexagon);
+    color: var(--accent-ink);
+    font-size: var(--size-6);
+    font-weight: 800;
+}
+
+.level-bar {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--inset-deep);
+    overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- the first three of a ranking */
+.podium {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    align-items: end;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+}
+
+.podium-place {
+    --place: #c9d3dd;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-6) var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--place) 20%, transparent), transparent 70%), var(--raise);
+    text-align: center;
+}
+
+.podium-place:hover {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--place) 30%, transparent), transparent 80%), var(--raise-strong);
+}
+
+.podium-place.is-1 {
+    --place: #ffd257;
+    order: 1;
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-7);
+}
+
+.podium-place.is-3 {
+    --place: #e09a62;
+    order: 2;
+}
+
+.podium-medal {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 31px;
+    background: var(--place);
+    clip-path: var(--hexagon);
+    color: #17131c;
+    font-size: var(--size-4);
+    font-weight: 800;
+}
+
+.podium-picture.podium-picture {
+    width: 76px;
+    height: 76px;
+    margin: 0 0 var(--space-3);
+    border-radius: var(--radius-lg);
+    background-color: var(--inset-deep);
+    box-shadow: 0 0 0 3px var(--place);
+    object-fit: cover;
+}
+
+.podium-picture.country-tag {
+    width: 92px;
+    height: 69px;
+    background-size: cover;
+}
+
+.is-1 > .podium-picture.podium-picture:not(.country-tag) {
+    width: 96px;
+    height: 96px;
+}
+
+.podium-picture.podium-tag {
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--size-5);
+    font-weight: 800;
+}
+
+.podium-name {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--size-6);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.podium-sub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    font-size: var(--size-3);
+}
+
+.podium-sub .country-tag {
+    margin: 0;
+}
+
+.podium-value {
+    font-size: var(--size-7);
+    font-variant-numeric: tabular-nums;
+}
+
+.podium-value .unit {
+    margin-left: 2px;
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+@media (max-width: 640px) {
+    .podium {
+        gap: var(--space-2);
+    }
+
+    .podium-place {
+        padding-inline: var(--space-2);
+    }
+
+    .podium-medal {
+        top: var(--space-2);
+        left: var(--space-2);
+        transform: scale(0.8);
+    }
+
+    .podium-picture.podium-picture,
+    .is-1 > .podium-picture.podium-picture:not(.country-tag) {
+        width: 56px;
+        height: 56px;
+    }
+
+    .podium-picture.podium-picture.country-tag {
+        width: 60px;
+        height: 45px;
+    }
+
+    .podium-name {
+        font-size: var(--size-4);
+    }
+
+    .podium-sub .clan-tag {
+        display: none;
+    }
+
+    .podium-value {
+        font-size: var(--size-5);
+    }
+}
+
+/* ---------------------------------------------------------------- questions and short messages, see site-dialogs.vue */
+.ask {
+    width: min(460px, calc(100vw - 24px));
+    padding: 0;
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.ask[open] {
+    animation: window-in 0.18s var(--ease);
+}
+
+.ask-box {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: var(--space-7);
+}
+
+.ask-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 44px;
+    background: var(--accent-tint);
+    clip-path: var(--hexagon);
+    color: var(--accent);
+    font-size: var(--size-6);
+}
+
+.ask-icon.is-danger {
+    background: color-mix(in srgb, var(--danger) 20%, transparent);
+    color: var(--danger);
+}
+
+.ask-text h2 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--size-6);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.ask-text p {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+}
+
+.ask-text label {
+    margin: var(--space-5) 0 0;
+}
+
+.ask-text .filter-input {
+    width: 100%;
+}
+
+.ask-actions {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    gap: var(--space-3);
+}
+
+.toasts {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 300;
+    display: grid;
+    gap: var(--space-3);
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--hair-strong);
+    border-left: 4px solid var(--good);
+    border-radius: var(--radius-md);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    animation: list-in 0.2s var(--ease);
+    pointer-events: auto;
+}
+
+.toast > .fas {
+    color: var(--good);
+}
+
+.toast.is-error {
+    border-left-color: var(--danger);
+}
+
+.toast.is-error > .fas {
+    color: var(--danger);
+}
+
+.toast > span {
+    flex: 1;
+}
+
+.toast button {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
 }

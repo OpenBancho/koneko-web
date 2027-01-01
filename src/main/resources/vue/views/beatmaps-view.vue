@@ -8,11 +8,12 @@
 
         <section class="search-panel">
             <div class="search-field">
+                <i class="fas fa-search" aria-hidden="true"></i>
                 <input class="search-field-input"
                        type="search"
                        v-model="query"
                        @input="debounced"
-                       placeholder="Search beatmaps" aria-label="Search beatmaps">
+                       placeholder="Title, artist, mapper or tag" aria-label="Search beatmaps">
             </div>
 
             <!-- Every row is one facet: a label on the left, the choices as
@@ -59,18 +60,19 @@
                 <!-- Two densities of the same list, kept in the browser so the
                      choice survives a reload. -->
                 <button class="layout-toggle" :class="{ active: layout === 'grid' }"
-                    title="Cards" @click="setLayout('grid')">&#9638;</button>
+                    type="button" title="Cards" aria-label="Cards" @click="setLayout('grid')"><i class="fas fa-th-large" aria-hidden="true"></i></button>
                 <button class="layout-toggle" :class="{ active: layout === 'list' }"
-                    title="Rows" @click="setLayout('list')">&#9776;</button>
+                    type="button" title="List" aria-label="List" @click="setLayout('list')"><i class="fas fa-list" aria-hidden="true"></i></button>
             </div>
         </div>
 
-        <p class="muted" v-if="loading">Searching the beatmaps...</p>
+        <div class="mapset-grid" v-if="loading" aria-busy="true" aria-label="Loading">
+            <div class="skeleton mapset-skeleton" v-for="n in 12" :key="n"></div>
+        </div>
 
         <section class="card" v-else-if="!sets.length">
-            <h2>No maps match that search</h2>
-            <p class="muted">Try another title, artist or mapper, or clear the filters to see
-                every set on the server.</p>
+            <load-state empty title="No beatmap matches this search"
+                text="Try another title, artist or mapper, or clear the filters to see every set on the server."></load-state>
         </section>
 
         <template v-else>
@@ -78,11 +80,7 @@
                 <mapset-card v-for="set in sets" :key="set.set_id" :set="set"></mapset-card>
             </div>
 
-            <div class="pager">
-                <button class="button button-ghost" :disabled="!hasPrev" @click="prev">Previous</button>
-                <span class="muted small">page {{ page }} of {{ pages }}</span>
-                <button class="button button-ghost" :disabled="!hasNext" @click="next">Next</button>
-            </div>
+            <page-pager :offset="offset" :limit="limit" :total="count" @go="go"></page-pager>
         </template>
 
                 <koneko-slot name="page.bottom"></koneko-slot>
@@ -139,20 +137,6 @@
                 { value: "plays", name: "Plays" }
             ]
         }),
-        computed: {
-            hasPrev() {
-                return this.offset > 0;
-            },
-            hasNext() {
-                return this.offset + this.limit < this.count;
-            },
-            page() {
-                return Math.floor(this.offset / this.limit) + 1;
-            },
-            pages() {
-                return Math.max(1, Math.ceil(this.count / this.limit));
-            }
-        },
         methods: {
             // One handler for every facet, since picking any of them means the
             // same thing: set the field, go back to the first page, search.
@@ -249,17 +233,9 @@
                 window.clearTimeout(this.timer);
                 this.timer = window.setTimeout(() => this.reload(), 300);
             },
-            prev() {
-                this.offset = Math.max(0, this.offset - this.limit);
+            go(offset) {
+                this.offset = offset;
                 this.load();
-                window.scrollTo({ top: 0 });
-            },
-            next() {
-                if (!this.hasNext) return;
-
-                this.offset = this.offset + this.limit;
-                this.load();
-                window.scrollTo({ top: 0 });
             }
         },
         created() {
@@ -275,9 +251,8 @@
             this.offset = Math.max(0, parseInt(params.get("offset") || "0", 10) || 0);
 
             try {
-                this.layout = window.localStorage.getItem("beatmaps:layout") === "list"
-                    ? "list"
-                    : "grid";
+// Until somebody picks one, the theme decides.
+                this.layout = window.localStorage.getItem("beatmaps:layout") || (this.themeLayout("beatmaps") === "list" ? "list" : "grid");
             } catch (e) {
                 this.layout = "grid";
             }

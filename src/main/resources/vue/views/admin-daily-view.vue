@@ -23,10 +23,10 @@
                             placeholder="Search by title, artist or mapper, or paste a link / ID"
                             autocomplete="off" spellcheck="false" aria-label="Search for a beatmap">
 
-                        <select class="filter-input daily-status" v-model="status" @change="refresh"
+                        <select-box class="daily-status"><select v-model="status" @change="refresh"
                             aria-label="Map status">
                             <option v-for="o in statusOptions" :key="o.value" :value="o.value">{{ o.name }}</option>
-                        </select>
+                        </select></select-box>
                     </div>
 
                     <div class="daily-segment" role="group" aria-label="Game mode">
@@ -125,9 +125,9 @@
 
                         <label class="daily-field" v-if="rulesetOptions.length > 1">
                             <span class="field-label">Ruleset</span>
-                            <select class="filter-input" v-model.number="rulesetId" @change="pruneMods">
+                            <select-box><select v-model.number="rulesetId" @change="pruneMods">
                                 <option v-for="r in rulesetOptions" :key="r" :value="r">{{ modeName(r) }}</option>
-                            </select>
+                            </select></select-box>
                         </label>
                     </div>
 

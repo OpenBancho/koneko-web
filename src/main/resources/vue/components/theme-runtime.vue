@@ -31,8 +31,8 @@
 
 <script>
     /**
-     * Applies the active theme: custom properties, a stylesheet, particles, and - when
-     * the deployment allows it and a staff member approved it - the theme's own JavaScript.
+     * What a theme adds to the page: particles, a ribbon, and - when the deployment allows it and a staff member approved
+     * it - its own JavaScript. Its colours, stylesheet and layout are part of the HTML already, see ThemeService.head.
      *
      * <p>The JavaScript is the reason this component is shaped the way it is. Themes come from
      * another server, so their code is confined to a sandboxed frame with an opaque origin
@@ -41,7 +41,7 @@
      * <p>The CSS cannot be confined the same way, because styling the real page is what it is
      * for. Two things limit it instead: the server refuses stylesheets carrying @import,
      * remote url() or expression(), and themes are not applied at all on the pages where
-     * somebody types a password.
+     * somebody types a password: there only its colours and its layout are, which are chosen from a fixed set.
      */
     app.component("theme-runtime", {
         template: "#theme-runtime",
@@ -66,13 +66,8 @@
              * these pages keep the stylesheet they shipped with.
              */
             onProtectedPage() {
-                const path = (window.location.pathname || "").toLowerCase();
-
-                return path === "/login"
-                    || path === "/register"
-                    || path.startsWith("/settings")
-                    || path.startsWith("/admin/verify")
-                    || path.startsWith("/reset");
+                // The same list as stylesheetAllowed in ThemeService.java.
+                return /^\/(login|register|settings|reset|verify|admin\/verify|admin\/theme)/.test(window.location.pathname.toLowerCase());
             },
 
             themeLive() {
@@ -193,8 +188,6 @@
                     return;
                 }
 
-                this.applyVariables(theme);
-                this.applyStylesheet(theme);
                 this.applyBodyClasses(theme);
 
                 if (this.hasParticles) {
@@ -206,42 +199,34 @@
                 }
             },
 
-            applyVariables(theme) {
-                const variables = theme.css_variables;
-
-                if (!variables) {
-                    return;
-                }
-
+            /**
+             * Shows a theme that is not saved. Only the theme editor calls it, on the frame next to its form, which is a page of
+             * this site with nobody else's theme in it. A visitor's page comes with the colours, the stylesheet and the layout in
+             * its HTML, see ThemeService.head, so nothing changes its look after it was painted.
+             */
+            preview(theme) {
                 const root = document.documentElement;
+                let style = document.getElementById("koneko-theme-css");
 
-                // Recorded as they are set, so removeThemeStyles can undo exactly this
-                // theme rather than a hardcoded list that drifts out of step with it.
-                this.appliedVariables = [];
-
-                Object.keys(variables).forEach(name => {
-                    if (!/^--[a-zA-Z0-9-]+$/.test(name)) {
-                        return;
-                    }
-
-                    root.style.setProperty(name, variables[name]);
-                    this.appliedVariables.push(name);
-                });
-            },
-
-            applyStylesheet(theme) {
-                const css = String(theme.custom_css || "") + String(theme.css || "");
-
-                let styleEl = document.getElementById("koneko-dynamic-theme-css");
-
-                if (!styleEl) {
-                    styleEl = document.createElement("style");
-                    styleEl.id = "koneko-dynamic-theme-css";
-                    document.head.appendChild(styleEl);
+                if (!style) {
+                    style = document.createElement("style");
+                    style.id = "koneko-theme-css";
+                    document.head.appendChild(style);
                 }
+
+                const colours = Object.entries(theme.css_variables || {})
+                    .filter(([name, value]) => /^--[a-zA-Z0-9-]+$/.test(name) && /^[#\w\s.,%()/-]{1,120}$/.test(value))
+                    .map(([name, value]) => name + ":" + value + ";").join("");
 
                 // textContent, never innerHTML: this is a stylesheet, and it stays one.
-                styleEl.textContent = css;
+                style.textContent = ":root:root {" + colours + "}\n" + (this.onProtectedPage ? "" : theme.custom_css || "");
+
+                (this.previewed || Object.keys((this.themeState.active || {}).layout || {})).forEach(option => delete root.dataset[option]);
+                this.previewed = Object.keys(theme.layout || {});
+                this.previewed.forEach(option => { root.dataset[option] = theme.layout[option]; });
+
+                this.themeState.enabled = true;
+                this.themeState.active = Object.assign({}, theme, { custom_js: null });
             },
 
             applyBodyClasses(theme) {
@@ -260,17 +245,6 @@
                         document.body.classList.remove(name);
                     }
                 });
-
-                const styleEl = document.getElementById("koneko-dynamic-theme-css");
-
-                if (styleEl) {
-                    styleEl.textContent = "";
-                }
-
-                const root = document.documentElement;
-
-                (this.appliedVariables || []).forEach(name => root.style.removeProperty(name));
-                this.appliedVariables = [];
             },
 
             /**
@@ -508,8 +482,11 @@
             }
         },
         mounted() {
-            this.appliedVariables = [];
             window.addEventListener("message", this.onFrameMessage);
+
+            if (window.parent !== window && window.name === "theme-preview") {
+                window.previewTheme = this.preview;
+            }
 
             if (this.themeLive) {
                 this.applyTheme(this.theme);

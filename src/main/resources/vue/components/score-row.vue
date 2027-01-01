@@ -8,25 +8,28 @@
              background. -->
         <div class="score-cover" v-if="coverStyle" :style="coverStyle"></div>
 
-        <div class="score-grade" :class="'grade-' + gradeClass">{{ score.grade }}</div>
+        <grade-badge :grade="score.grade || 'F'"></grade-badge>
 
         <div class="score-map">
             <div class="score-title">
                 <a v-if="score.beatmap" :href="'/beatmapsets/' + score.beatmap.set_id">
-                    {{ score.beatmap.artist }} - {{ score.beatmap.title }}
-                    <span class="muted" v-if="score.beatmap.version">[{{ score.beatmap.version }}]</span>
+                    {{ score.beatmap.title }} <span class="muted">by {{ score.beatmap.artist }}</span>
                 </a>
                 <span v-else>Unknown beatmap</span>
-
-                <span class="mods" v-if="mods.length">{{ mods.join(", ") }}</span>
             </div>
 
             <div class="score-meta">
-                <span>{{ fmtAccuracy(score.acc) }}</span>
-                <span>{{ fmtNumber(score.max_combo) }}x</span>
-                <span>{{ fmtNumber(score.score) }}</span>
+                <span class="score-version" v-if="score.beatmap && score.beatmap.version">{{ score.beatmap.version }}</span>
                 <span>{{ fmtRelative(score.play_time) }}</span>
             </div>
+        </div>
+
+        <mod-list :mods="mods"></mod-list>
+
+        <div class="score-figures">
+            <strong>{{ fmtAccuracy(score.acc) }}</strong>
+            <span>{{ fmtNumber(score.max_combo) }}x</span>
+            <span>{{ fmtNumber(score.score) }}</span>
         </div>
 
         <component class="score-numbers row-main" :is="score.id ? 'a' : 'div'" :href="score.id ? '/scores/' + score.id : null"
@@ -54,10 +57,6 @@
                 if (!setId) return null;
 
                 return { backgroundImage: 'url("' + this.coverUrl(setId, "cover") + '")' };
-            },
-            gradeClass() {
-                const grade = (this.score.grade || "f").toString().toLowerCase();
-                return grade.replace("+", "plus");
             },
             mods() {
                 return this.fmtMods(this.score.mods, this.score.lazer_score);

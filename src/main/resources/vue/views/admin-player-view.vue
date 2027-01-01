@@ -391,7 +391,8 @@
                 }
             },
             async recalculatePp() {
-                if (this.recalcBusy || !window.confirm("Recalculate PP for " + (this.player.name || "this player") + "?")) return;
+                if (this.recalcBusy || !await this.ask({ title: "Recalculate the pp of " + (this.player.name || "this player") + "?",
+                    confirm: "Recalculate" })) return;
                 this.recalcBusy = true;
                 this.recalcNotice = "";
                 try {

@@ -93,10 +93,10 @@
                     <label>Name<input v-model.trim="staff.name" maxlength="16" :placeholder="clan.name"></label>
                     <label>Tag<input v-model.trim="staff.tag" maxlength="6" :placeholder="clan.tag"></label>
                     <label>New owner
-                        <select class="filter-select" v-model="staff.owner">
+                        <select-box><select v-model="staff.owner">
                             <option :value="0">Keep the current owner</option>
                             <option v-for="member in heirs" :key="member.id" :value="member.id">{{ member.name }}</option>
-                        </select></label>
+                        </select></select-box></label>
                     <label class="form-wide">Reason<input v-model.trim="staff.reason" required maxlength="200"></label>
                     <div class="form-wide form-actions">
                         <button class="button button-small" type="submit" :disabled="busy">Save</button>
@@ -199,7 +199,8 @@
                     return;
                 }
 
-                if (action === "disband" && !window.confirm("Disband " + this.clan.name + "? This cannot be undone.")) {
+                if (action === "disband" && !await this.ask({ title: "Disband " + this.clan.name + "?", text: "This cannot be undone.",
+                    confirm: "Disband", danger: true })) {
                     return;
                 }
 

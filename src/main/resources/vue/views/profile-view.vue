@@ -18,23 +18,7 @@
     <!-- The shell is painted at once and every card below fills itself in
          when its own answer lands, so nothing waits for the slowest one. -->
     <template v-else>
-        <section class="mode-bar">
-            <div class="mode-tabs">
-                <button class="mode-tab" v-for="tab in modes" :key="tab.id"
-                    :class="{ active: base === tab.id }" @click="pickBase(tab.id)">
-                    {{ tab.label }}
-                </button>
-            </div>
-
-            <div class="mode-variants" v-if="$koneko.site.specialModes">
-                <button class="mode-variant" :class="{ active: !variant }"
-                    @click="pickVariant('')">Vanilla</button>
-                <button class="mode-variant" :class="{ active: variant === 'relax' }"
-                    :disabled="!relaxAllowed" @click="pickVariant('relax')">Relax</button>
-                <button class="mode-variant" :class="{ active: variant === 'autopilot' }"
-                    :disabled="!autopilotAllowed" @click="pickVariant('autopilot')">Autopilot</button>
-            </div>
-        </section>
+        <mode-picker :model-value="mode" @update:model-value="pickMode"></mode-picker>
 
         <section class="card profile-card">
             <div class="skeleton-profile" v-if="pending.header">
@@ -135,7 +119,7 @@
                             <span class="level-fill" :style="{ width: levelProgress + '%' }"></span>
                         </span>
                         <span class="muted small">{{ levelProgress }}%</span>
-                        <span class="level-badge">{{ stats.level || 1 }}</span>
+                        <span class="level-badge"><span>{{ stats.level || 1 }}</span></span>
                     </div>
                 </div>
 
@@ -144,13 +128,18 @@
 
                         <div class="profile-ranks">
                             <div class="profile-rank">
-                                <span class="profile-rank-label">World rank</span>
+                                <span class="profile-rank-label">Global ranking</span>
                                 <span class="profile-rank-value">{{ fmtRank(stats.rank) }}</span>
                             </div>
 
                             <div class="profile-rank">
-                                <span class="profile-rank-label">Country rank</span>
+                                <span class="profile-rank-label">Country ranking</span>
                                 <span class="profile-rank-value">{{ fmtRank(stats.country_rank) }}</span>
+                            </div>
+
+                            <div class="profile-rank">
+                                <span class="profile-rank-label">Performance</span>
+                                <span class="profile-rank-value">{{ fmtNumber(stats.pp) }}<span class="unit">pp</span></span>
                             </div>
                         </div>
 
@@ -169,11 +158,6 @@
                                 </div>
 
                                 <div class="profile-quick-item">
-                                    <span class="profile-quick-label">pp</span>
-                                    <span class="profile-quick-value">{{ fmtNumber(stats.pp) }}</span>
-                                </div>
-
-                                <div class="profile-quick-item">
                                     <span class="profile-quick-label">Played for</span>
                                     <span class="profile-quick-value">{{ fmtPlaytime(stats.playtime) }}</span>
                                 </div>
@@ -181,7 +165,7 @@
 
                             <div class="grade-counts">
                                 <div class="grade-count" v-for="grade in grades" :key="grade.cls" :title="grade.title">
-                                    <span class="grade-mark" :class="'grade-' + grade.cls">{{ grade.mark }}</span>
+                                    <grade-badge :grade="grade.cls"></grade-badge>
                                     <span class="grade-value">{{ fmtNumber(grade.value || 0) }}</span>
                                 </div>
                             </div>
@@ -226,226 +210,219 @@
             <a v-for="entry in sections" :key="entry.id" :href="'#' + entry.id">{{ entry.label }}</a>
         </nav>
 
-        <section class="card" id="me" v-if="userpageHtml">
-            <h2>About me</h2>
-            <div class="doc-body" v-html="userpageHtml"></div>
-        </section>
+        <!-- The theme decides which parts a profile has and in which order, see ThemeLayout.java. -->
+        <template v-for="block in blocks" :key="block">
+            <section class="card" id="me" v-if="block === 'me' && userpageHtml">
+                <h2>About me</h2>
+                <div class="doc-body" v-html="userpageHtml"></div>
+            </section>
 
-        <section class="card" id="activity" v-if="lazer.activity.length">
-            <h2>Recent activity</h2>
+            <section class="card" id="activity" v-else-if="block === 'activity' && lazer.activity.length">
+                <h2>Recent activity</h2>
 
-            <div class="played" v-for="event in lazer.activity" :key="event.type + event.id">
-                <span>
-                    <template v-if="event.type === 'achievement'">unlocked the medal </template>
-                    <template v-else-if="event.type === 'rankLost'">lost first place on </template>
-                    <template v-else-if="event.type === 'rank' || event.grade">
-                        <span class="grade-mark" v-if="event.grade" :class="'grade-' + lazerGrade(event.grade)">{{ event.grade }}</span>
-                        achieved rank #{{ fmtNumber(event.position) }} on
-                    </template>
-                    <template v-else-if="event.type === 'beatmapsetUpload'">uploaded </template>
-                    <template v-else-if="event.type === 'beatmapsetUpdate'">updated </template>
-                    <template v-else-if="event.type === 'beatmapsetRevive'">revived </template>
-                    <template v-else-if="event.type === 'beatmapsetApprove'">ranked </template>
-                    <template v-else>{{ event.type || "activity" }} </template>
-                    <a v-if="event.beatmap_url" :href="safeActivityUrl(event.beatmap_url)">
-                        <strong>{{ event.title }}</strong>
-                    </a>
-                    <strong v-else>{{ event.title }}</strong>
-                    <span class="muted" v-if="event.mode">&nbsp;({{ event.mode }})</span>
-                </span>
-
-                <span class="played-count">{{ fmtRelative(event.created_at) }}</span>
-            </div>
-        </section>
-
-        <section class="card" v-if="lazer.pinned.length">
-            <h2>Pinned scores <span class="muted">({{ lazer.pinned.length }})</span></h2>
-
-            <div class="score-row score-clickable" v-for="score in lazer.pinned" :key="score.id"
-                @click="openLazerScore(score)">
-                <div class="score-grade" :class="'grade-' + lazerGrade(score.rank)">{{ score.rank }}</div>
-
-                <div class="score-map">
-                    <div class="score-title">
-                        <a :href="'/beatmapsets/' + score.set_id" @click.stop>
-                            {{ score.artist }} - {{ score.title }}
-                            <span class="muted" v-if="score.version">[{{ score.version }}]</span>
+                <div class="played" v-for="event in lazer.activity" :key="event.type + event.id">
+                    <span>
+                        <template v-if="event.type === 'achievement'">unlocked the medal </template>
+                        <template v-else-if="event.type === 'rankLost'">lost first place on </template>
+                        <template v-else-if="event.type === 'rank' || event.grade">
+                            <grade-badge v-if="event.grade" :grade="event.grade"></grade-badge>
+                            achieved rank #{{ fmtNumber(event.position) }} on
+                        </template>
+                        <template v-else-if="event.type === 'beatmapsetUpload'">uploaded </template>
+                        <template v-else-if="event.type === 'beatmapsetUpdate'">updated </template>
+                        <template v-else-if="event.type === 'beatmapsetRevive'">revived </template>
+                        <template v-else-if="event.type === 'beatmapsetApprove'">ranked </template>
+                        <template v-else>{{ event.type || "activity" }} </template>
+                        <a v-if="event.beatmap_url" :href="safeActivityUrl(event.beatmap_url)">
+                            <strong>{{ event.title }}</strong>
                         </a>
-                        <span class="mods" v-if="score.mods.length">{{ score.mods.join(", ") }}</span>
+                        <strong v-else>{{ event.title }}</strong>
+                        <span class="muted" v-if="event.mode">&nbsp;({{ event.mode }})</span>
+                    </span>
+
+                    <span class="played-count">{{ fmtRelative(event.created_at) }}</span>
+                </div>
+            </section>
+
+            <section class="card" v-else-if="block === 'pinned' && lazer.pinned.length">
+                <h2>Pinned scores <span class="muted">({{ lazer.pinned.length }})</span></h2>
+
+                <div class="score-row score-clickable" v-for="score in lazer.pinned" :key="score.id"
+                    @click="openLazerScore(score)">
+                    <grade-badge :grade="score.rank"></grade-badge>
+
+                    <div class="score-map">
+                        <div class="score-title">
+                            <a :href="'/beatmapsets/' + score.set_id" @click.stop>
+                                {{ score.artist }} - {{ score.title }}
+                                <span class="muted" v-if="score.version">[{{ score.version }}]</span>
+                            </a>
+                            <mod-list :mods="score.mods"></mod-list>
+                        </div>
+
+                        <div class="score-meta">
+                            <span>{{ fmtAccuracy(score.accuracy) }}</span>
+                            <span>{{ fmtNumber(score.max_combo) }}x</span>
+                            <span>{{ fmtNumber(score.total_score) }}</span>
+                            <span>{{ fmtRelative(score.ended_at) }}</span>
+                        </div>
                     </div>
 
-                    <div class="score-meta">
-                        <span>{{ fmtAccuracy(score.accuracy) }}</span>
-                        <span>{{ fmtNumber(score.max_combo) }}x</span>
-                        <span>{{ fmtNumber(score.total_score) }}</span>
-                        <span>{{ fmtRelative(score.ended_at) }}</span>
+                    <div class="score-numbers">
+                        <div class="score-pp">{{ fmtDecimal(score.pp, 0) }}<span class="unit">pp</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" id="ranks" v-else-if="block === 'ranks'">
+                <div class="map-scores-head">
+                    <h2>Best scores</h2>
+                    <div class="variant-picker">
+                        <button class="variant-chip" v-for="option in scoreFilters" :key="option.id"
+                            :class="{ active: scoreFilter === option.id }"
+                            :title="option.title"
+                            @click="pickScoreFilter(option.id)">{{ option.name }}</button>
                     </div>
                 </div>
 
-                <div class="score-numbers">
-                    <div class="score-pp">{{ fmtDecimal(score.pp, 0) }}<span class="unit">pp</span></div>
+                <div class="skeleton-rows" v-if="pending.best">
+                    <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
                 </div>
-            </div>
-        </section>
 
-        <section class="card" id="ranks">
-            <div class="map-scores-head">
-                <h2>Best scores</h2>
-                <div class="variant-picker">
-                    <button class="variant-chip" v-for="option in scoreFilters" :key="option.id"
-                        :class="{ active: scoreFilter === option.id }"
-                        :title="option.title"
-                        @click="pickScoreFilter(option.id)">{{ option.name }}</button>
+                <template v-else>
+                    <p class="muted" v-if="!best.length">
+                        {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
+                    </p>
+
+                    <score-row v-for="(score, i) in best" :key="score.id"
+                        :score="score" :index="scoreFilter === 'all' ? i : null"></score-row>
+
+                    <button class="load-more" v-if="canLoad('best')" :disabled="busy.best"
+                        @click="loadMore('best')">Load more</button>
+                </template>
+            </section>
+
+            <section class="card" v-else-if="block === 'firsts'">
+                <h2>First places <span class="muted" v-if="counts.first">({{ fmtNumber(counts.first) }})</span></h2>
+
+                <div class="skeleton-rows" v-if="pending.first">
+                    <div class="skeleton skeleton-row" v-for="n in 3" :key="n"></div>
                 </div>
-            </div>
 
-            <div class="skeleton-rows" v-if="pending.best">
-                <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
-            </div>
+                <template v-else>
+                    <p class="muted" v-if="!firstPlaces.length">No number one scores yet.</p>
 
-            <template v-else>
-                <p class="muted" v-if="!best.length">
-                    {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
+                    <score-row v-for="score in firstPlaces" :key="score.id" :score="score"></score-row>
+
+                    <button class="load-more" v-if="canLoad('first')" :disabled="busy.first"
+                        @click="loadMore('first')">Load more</button>
+                </template>
+            </section>
+
+            <section class="card" id="medals" v-else-if="block === 'medals' && (pending.medals || achievements.length)">
+                <div class="map-scores-head">
+                    <h2>
+                        Medals
+                        <span class="muted" v-if="!pending.medals">({{ medals.length }} / {{ medalTotal }})</span>
+                    </h2>
+                    <button class="button button-ghost button-small" type="button" v-if="!pending.medals && achievements.length > medals.length"
+                        @click="showLockedMedals = !showLockedMedals">
+                        {{ showLockedMedals ? "Hide locked" : "Show locked" }}
+                    </button>
+                </div>
+
+                <div class="skeleton-medals" v-if="pending.medals">
+                    <div class="skeleton skeleton-medal" v-for="n in 12" :key="n"></div>
+                </div>
+
+                <p class="muted" v-else-if="!displayedMedals.length">No medals yet.</p>
+
+                <div class="medals" v-else>
+                    <div class="medal" v-for="medal in displayedMedals" :key="medal.id"
+                        :class="{ 'is-locked': !medal.unlocked }">
+                        <img class="medal-icon" :src="medalIcon(medal.file)"
+                            :alt="medal.name" loading="lazy">
+
+                        <div class="medal-tip">
+                            <span class="medal-name">{{ medal.name }}</span>
+                            <span class="medal-desc">{{ medal.description }}</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" id="historical" v-else-if="block === 'playcount'">
+                <h2>Playcount graph</h2>
+
+                <div class="skeleton skeleton-graph" v-if="pending.playcounts"></div>
+                <playcount-graph v-else :months="playcounts"></playcount-graph>
+            </section>
+
+            <section class="card" v-else-if="block === 'most-played'">
+                <h2>Most played</h2>
+
+                <div class="skeleton-rows" v-if="pending.mostPlayed">
+                    <div class="skeleton skeleton-row" v-for="n in 3" :key="n"></div>
+                </div>
+
+                <p class="muted" v-else-if="!mostPlayed.length">
+                    No plays in this mode yet.
                 </p>
 
-                <score-row v-for="(score, i) in best" :key="score.id"
-                    :score="score" :index="scoreFilter === 'all' ? i : null"></score-row>
-
-                <button class="load-more" v-if="canLoad('best')" :disabled="busy.best"
-                    @click="loadMore('best')">Load more</button>
-            </template>
-        </section>
-
-        <section class="card">
-            <h2>First places <span class="muted" v-if="counts.first">({{ fmtNumber(counts.first) }})</span></h2>
-
-            <div class="skeleton-rows" v-if="pending.first">
-                <div class="skeleton skeleton-row" v-for="n in 3" :key="n"></div>
-            </div>
-
-            <template v-else>
-                <p class="muted" v-if="!firstPlaces.length">No number one scores yet.</p>
-
-                <score-row v-for="score in firstPlaces" :key="score.id" :score="score"></score-row>
-
-                <button class="load-more" v-if="canLoad('first')" :disabled="busy.first"
-                    @click="loadMore('first')">Load more</button>
-            </template>
-        </section>
-
-        <section class="card" id="medals" v-if="pending.medals || achievements.length">
-            <div class="map-scores-head">
-                <h2>
-                    Medals
-                    <span class="muted" v-if="!pending.medals">({{ medals.length }} / {{ medalTotal }})</span>
-                </h2>
-                <button class="button button-ghost button-small" type="button" v-if="!pending.medals && achievements.length > medals.length"
-                    @click="showLockedMedals = !showLockedMedals">
-                    {{ showLockedMedals ? "Hide locked" : "Show locked" }}
-                </button>
-            </div>
-
-            <div class="skeleton-medals" v-if="pending.medals">
-                <div class="skeleton skeleton-medal" v-for="n in 12" :key="n"></div>
-            </div>
-
-            <p class="muted" v-else-if="!displayedMedals.length">No medals yet.</p>
-
-            <div class="medals" v-else>
-                <div class="medal" v-for="medal in displayedMedals" :key="medal.id"
-                    :class="{ 'is-locked': !medal.unlocked }">
-                    <img class="medal-icon" :src="medalIcon(medal.file)"
-                        :alt="medal.name" loading="lazy">
-
-                    <div class="medal-tip">
-                        <span class="medal-name">{{ medal.name }}</span>
-                        <span class="medal-desc">{{ medal.description }}</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="card" id="historical">
-            <h2>Playcount graph</h2>
-
-            <div class="skeleton skeleton-graph" v-if="pending.playcounts"></div>
-            <playcount-graph v-else :months="playcounts"></playcount-graph>
-        </section>
-
-        <section class="card">
-            <h2>Most played</h2>
-
-            <div class="skeleton-rows" v-if="pending.mostPlayed">
-                <div class="skeleton skeleton-row" v-for="n in 3" :key="n"></div>
-            </div>
-
-            <p class="muted" v-else-if="!mostPlayed.length">
-                No plays in this mode yet.
-            </p>
-
-            <div class="played" v-for="map in mostPlayed" :key="map.map_id" v-else>
-                <a class="played-title" :href="'/beatmapsets/' + map.set_id">
-                    {{ map.artist }} - {{ map.title }}
-                    <span class="muted">[{{ map.version }}]</span>
+                <a class="played-map" v-for="map in mostPlayed" :key="map.map_id" :href="'/beatmapsets/' + map.set_id" v-else>
+                    <span class="played-map-cover" :style="{ backgroundImage: 'url(' + coverUrl(map.set_id, 'list') + ')' }"></span>
+                    <span class="played-map-text">
+                        <strong>{{ map.title }} <span class="muted">by {{ map.artist }}</span></strong>
+                        <span class="muted small">{{ map.version }}</span>
+                    </span>
+                    <span class="played-map-count" :title="'Played ' + fmtNumber(map.playcount) + ' times'"><i class="fas fa-play" aria-hidden="true"></i>{{ fmtNumber(map.playcount) }}</span>
                 </a>
+            </section>
 
-                <span class="played-count">{{ fmtNumber(map.playcount) }}x</span>
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="map-scores-head">
-                <h2>Last scores</h2>
-                <div class="variant-picker">
-                    <button class="variant-chip" v-for="option in scoreFilters" :key="option.id"
-                        :class="{ active: scoreFilter === option.id }"
-                        :title="option.title"
-                        @click="pickScoreFilter(option.id)">{{ option.name }}</button>
+            <section class="card" v-else-if="block === 'recent'">
+                <div class="map-scores-head">
+                    <h2>Last scores</h2>
+                    <div class="variant-picker">
+                        <button class="variant-chip" v-for="option in scoreFilters" :key="option.id"
+                            :class="{ active: scoreFilter === option.id }"
+                            :title="option.title"
+                            @click="pickScoreFilter(option.id)">{{ option.name }}</button>
+                    </div>
                 </div>
-            </div>
 
-            <div class="skeleton-rows" v-if="pending.recent">
-                <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
-            </div>
+                <div class="skeleton-rows" v-if="pending.recent">
+                    <div class="skeleton skeleton-row" v-for="n in 5" :key="n"></div>
+                </div>
 
-            <template v-else>
-                <p class="muted" v-if="!recent.length">
-                    {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
+                <template v-else>
+                    <p class="muted" v-if="!recent.length">
+                        {{ scoreFilter === 'all' ? 'No scores yet.' : 'No matching scores.' }}
+                    </p>
+
+                    <score-row v-for="score in recent" :key="score.id" :score="score"></score-row>
+
+                    <button class="load-more" v-if="canLoad('recent')" :disabled="busy.recent"
+                        @click="loadMore('recent')">Load more</button>
+                </template>
+            </section>
+
+            <section class="card" id="beatmaps" v-else-if="block === 'beatmaps'">
+                <h2>Submitted beatmaps</h2>
+
+                <div class="skeleton-rows" v-if="pending.beatmapsets">
+                    <div class="skeleton skeleton-row" v-for="n in 2" :key="n"></div>
+                </div>
+
+                <p class="muted" v-else-if="!beatmapsets.length">
+                    This player has not submitted any beatmaps yet.
                 </p>
 
-                <score-row v-for="score in recent" :key="score.id" :score="score"></score-row>
-
-                <button class="load-more" v-if="canLoad('recent')" :disabled="busy.recent"
-                    @click="loadMore('recent')">Load more</button>
-            </template>
-        </section>
-
-        <section class="card" id="beatmaps">
-            <h2>Submitted beatmaps</h2>
-
-            <div class="skeleton-rows" v-if="pending.beatmapsets">
-                <div class="skeleton skeleton-row" v-for="n in 2" :key="n"></div>
-            </div>
-
-            <p class="muted" v-else-if="!beatmapsets.length">
-                This player has not submitted any beatmaps yet.
-            </p>
-
-            <div class="mapset" v-for="set in beatmapsets" :key="set.set_id">
-                <div class="mapset-head">
-                    <a class="mapset-title" :href="'/beatmapsets/' + set.set_id">
-                        {{ set.artist }} - {{ set.title }}
-                    </a>
-                    <span class="badge">{{ statusName(set.status) }}</span>
+                <div class="mapset-grid" v-else>
+                    <mapset-card v-for="set in beatmapsets" :key="set.set_id"
+                        :set="Object.assign({ creator: info.name, creator_id: info.id }, set)"></mapset-card>
                 </div>
-
-                <div class="mapset-meta">
-                    <span>set #{{ set.set_id }}</span>
-                    <span>{{ (set.difficulties || []).length }} difficulties</span>
-                    <span>updated {{ fmtDate(set.last_update) }}</span>
-                </div>
-            </div>
-        </section>
+            </section>
+        </template>
     </template>
 
     <section class="card card-narrow" v-if="report.open" role="dialog" aria-modal="true" aria-label="Report player">
@@ -543,13 +520,7 @@ app.component("profile-view", {
             { id: "lazer", name: "LZ", title: "osu!(lazer) scores" }
         ],
         report: { open: false, reason: "", busy: false, notice: "", error: "" },
-        showLockedMedals: false,
-        modes: [
-            { id: 0, label: "osu!" },
-            { id: 1, label: "osu!taiko" },
-            { id: 2, label: "osu!catch" },
-            { id: 3, label: "osu!mania" }
-        ]
+        showLockedMedals: false
     }),
     computed: {
         medals() {
@@ -594,13 +565,6 @@ app.component("profile-view", {
             if (this.variant === "relax") return this.base + 4;
 
             return this.base;
-        },
-        // Relax has no mania, autopilot is standard only.
-        relaxAllowed() {
-            return this.base !== 3;
-        },
-        autopilotAllowed() {
-            return this.base === 0;
         },
         info() {
             return (this.player && this.player.info) || {};
@@ -739,7 +703,7 @@ app.component("profile-view", {
         coverStyle() {
             // The pattern stays below, so a picture that is gone leaves no empty strip.
             return this.bannerUrl
-                ? { backgroundImage: "url(" + this.bannerUrl + "), url(/css/band.svg)" }
+                ? { background: "url(" + this.bannerUrl + ") center / cover, var(--pattern), var(--band)" }
                 : null;
         },
         // How often every grade was reached; the silver ones are with Hidden or Flashlight.
@@ -755,13 +719,18 @@ app.component("profile-view", {
         // The row under the player card, with only the parts that are on the page.
         sections() {
             return [
-                { id: "me", label: "About me", on: this.userpageHtml },
-                { id: "activity", label: "Activity", on: this.lazer.activity.length },
-                { id: "ranks", label: "Ranks", on: true },
-                { id: "medals", label: "Medals", on: this.pending.medals || this.achievements.length },
-                { id: "historical", label: "Historical", on: true },
-                { id: "beatmaps", label: "Beatmaps", on: true }
-            ].filter(entry => entry.on);
+                { id: "me", block: "me", label: "About me", on: this.userpageHtml },
+                { id: "activity", block: "activity", label: "Activity", on: this.lazer.activity.length },
+                { id: "ranks", block: "ranks", label: "Ranks", on: true },
+                { id: "medals", block: "medals", label: "Medals", on: this.pending.medals || this.achievements.length },
+                { id: "historical", block: "playcount", label: "Historical", on: true },
+                { id: "beatmaps", block: "beatmaps", label: "Beatmaps", on: true }
+            ].filter(entry => entry.on && this.blocks.includes(entry.block))
+                .sort((left, right) => this.blocks.indexOf(left.block) - this.blocks.indexOf(right.block));
+        },
+        blocks() {
+            return this.pageBlocks("profile", ["me", "activity", "pinned", "ranks", "firsts", "medals", "playcount", "most-played",
+                "recent", "beatmaps"]);
         },
         // The groups the API sent with the profile, shown as badges.
         groups() {
@@ -836,19 +805,9 @@ app.component("profile-view", {
             return "https://assets." + this.$koneko.domain
                 + "/medals/client/" + file + "@2x.png";
         },
-        pickBase(id) {
-            if (this.base === id) return;
-
-            this.base = id;
-
-            // Keep the variant only where it exists for the new mode.
-            if (this.variant === "relax" && !this.relaxAllowed) this.variant = "";
-            if (this.variant === "autopilot" && !this.autopilotAllowed) this.variant = "";
-
-            this.reload();
-        },
-        pickVariant(name) {
-            this.variant = this.variant === name ? "" : name;
+        pickMode(mode) {
+            this.base = mode === 8 ? 0 : mode % 4;
+            this.variant = mode === 8 ? "autopilot" : mode >= 4 ? "relax" : "";
             this.reload();
         },
         listOf(kind) {
@@ -1182,7 +1141,7 @@ app.component("profile-view", {
         async toggleBlock() {
             if (this.friendship.busy || !this.friendship.loaded || !this.info.id) return;
             const action = this.friendship.blocked ? "unblock" : "block";
-            if (action === "block" && !window.confirm("Block " + this.info.name + "?")) return;
+            if (action === "block" && !await this.ask({ title: "Block " + this.info.name + "?", confirm: "Block", danger: true })) return;
             this.friendship.busy = true;
             this.friendship.error = "";
             try {
@@ -1219,9 +1178,6 @@ app.component("profile-view", {
         safeActivityUrl(url) {
             const value = String(url || "").trim();
             return value.startsWith("/") ? value : "#";
-        },
-        lazerGrade(grade) {
-            return String(grade || "f").toLowerCase().replace("+", "plus");
         },
         openLazerScore(score) {
             if (score && score.id) window.location.href = "/scores/" + score.id;

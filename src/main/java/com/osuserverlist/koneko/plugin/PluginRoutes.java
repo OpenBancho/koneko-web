@@ -64,7 +64,7 @@ public final class PluginRoutes {
 
         // The page shell needs the plugin components, the head and the body
         // injections; the hook lets plugins see every render.
-        KonekoVue.setPluginSources(PluginVue::components, PluginVue::head, PluginVue::bodyEnd);
+        KonekoVue.setPluginSources(PluginVue::components, PluginVue::staffComponents, PluginVue::head, PluginVue::bodyEnd);
         KonekoVue.setRenderHook((ctx, component) -> PluginService.events()
                 .publish(new com.osuserverlist.koneko.plugin.api.Events.PageRender(ctx, component)));
     }
@@ -90,6 +90,11 @@ public final class PluginRoutes {
 
                 if (!PluginGuard.allowPage(ctx, entry.page().requiresLogin(),
                         entry.page().minPrivileges())) {
+                    return;
+                }
+
+                // A page of the staff panel, and its component only goes to staff.
+                if (entry.page().component().startsWith("admin-") && !AdminRoutes.allowsPage(ctx)) {
                     return;
                 }
 

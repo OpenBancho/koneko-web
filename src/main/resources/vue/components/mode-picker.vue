@@ -3,7 +3,7 @@
         <div class="mode-tabs" role="group" aria-label="Game mode">
             <button class="mode-tab" type="button" v-for="(label, id) in modes" :key="id"
                 :class="{ active: base === id }" :aria-pressed="base === id ? 'true' : 'false'"
-                @click="pickBase(id)">{{ label }}</button>
+                @click="pickBase(id)"><mode-icon :mode="id"></mode-icon><span>{{ label }}</span></button>
         </div>
 
         <div class="mode-variants" role="group" aria-label="Variant" v-if="$koneko.site.specialModes">

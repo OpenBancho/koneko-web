@@ -31,7 +31,6 @@ form input {
 
 form input:disabled,
 .filter-input:disabled,
-.filter-select:disabled,
 .field select:disabled,
 textarea:disabled {
     opacity: 0.6;
@@ -40,7 +39,6 @@ textarea:disabled {
 
 form input,
 .filter-input,
-.filter-select,
 .field select,
 .field input,
 .search-field-input {
@@ -58,7 +56,6 @@ form input,
 
 form input::placeholder,
 .filter-input::placeholder,
-.nav-search-input::placeholder,
 .search-field-input::placeholder,
 textarea::placeholder {
     color: var(--muted);
@@ -67,7 +64,6 @@ textarea::placeholder {
 
 form input:hover:not(:disabled),
 .filter-input:hover:not(:disabled),
-.filter-select:hover:not(:disabled),
 .field select:hover:not(:disabled),
 textarea:hover:not(:disabled) {
     border-color: var(--hair-strong);
@@ -76,10 +72,8 @@ textarea:hover:not(:disabled) {
 
 form input:focus,
 .filter-input:focus,
-.filter-select:focus,
 .field select:focus,
 .field input:focus,
-.nav-search-input:focus,
 .search-field-input:focus,
 textarea:focus {
     outline: none;
@@ -115,7 +109,6 @@ textarea:focus {
 }
 
 .filter-input,
-.filter-select,
 .field select {
     height: 38px;
 }
@@ -329,13 +322,6 @@ form .form-grid > .field {
 }
 
 .form-grid textarea {
-    display: block;
-    width: 100%;
-    margin-top: var(--space-2);
-    resize: vertical;
-}
-
-.form-grid .filter-select {
     display: block;
     width: 100%;
     margin-top: var(--space-2);
@@ -721,6 +707,18 @@ input.switch:focus-visible {
     margin-bottom: var(--space-6);
 }
 
+.search-field > .fas {
+    position: absolute;
+    top: 50%;
+    left: var(--space-5);
+    color: var(--accent);
+    transform: translateY(-50%);
+}
+
+.search-field > .fas + .search-field-input {
+    padding-left: calc(var(--space-5) * 2 + 1em);
+}
+
 .search-field-input {
     width: 100%;
 }
@@ -746,48 +744,42 @@ input.switch:focus-visible {
 .facet-options {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-1);
 }
 
-/* The options are text, not buttons with boxes: colour and weight carry the
-   state, the way the game's filter rows do it. */
 .facet-option,
 .sort-option {
+    min-height: 30px;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: 999px;
     background: none;
-    border: none;
-    padding: 0;
     color: var(--muted);
     font: inherit;
     font-size: var(--size-4);
+    font-weight: 600;
+    line-height: 30px;
     cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: color 0.12s ease-out;
+    transition: background-color 0.12s ease-out, color 0.12s ease-out;
 }
 
 .facet-option:hover,
 .sort-option:hover {
+    background: var(--raise);
     color: var(--text);
 }
 
 .facet-option.active,
 .sort-option.active {
+    background: var(--accent-tint);
     color: var(--accent);
-    font-weight: 600;
 }
 
 .sort-bar {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--space-6);
-    padding: var(--space-5) var(--space-1) var(--space-5);
-    border-bottom: 1px solid var(--hair);
-    margin-bottom: var(--space-6);
-}
-
-.sort-option.active {
-    border-bottom-color: var(--accent);
-    padding-bottom: 2px;
+    gap: var(--space-1);
 }
 
 .layout-toggle {
@@ -914,8 +906,7 @@ input.switch:focus-visible {
     cursor: default;
 }
 
-.entry-row > input,
-.form-grid .entry-row .filter-select {
+.entry-row > input{
     margin: 0;
 }
 
@@ -1002,8 +993,7 @@ input.switch:focus-visible {
 
 @media (max-width: 760px) {
     .filters > *,
-    .filter-input,
-    .filter-select {
+    .filter-input{
         flex: 1 1 100%;
         min-width: 0;
         width: 100%;
@@ -1147,4 +1137,192 @@ textarea,
 select {
     -webkit-user-select: text;
     user-select: text;
+}
+
+/* ---------------------------------------------------------------- the dropdown, see select-box.vue */
+.select-box {
+    display: block;
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.field .select-box {
+    flex: none;
+    margin-top: 0;
+    min-width: 190px;
+}
+
+form label > .select-box {
+    margin-top: var(--space-2);
+}
+
+form label.field > .select-box {
+    margin-top: 0;
+}
+
+.select-box-native {
+    display: none;
+}
+
+.select-box-button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 40px;
+    padding: 0 var(--space-4) 0 var(--space-5);
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-md);
+    background: var(--inset);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--size-4);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+.select-box-button:hover:not(:disabled) {
+    background: var(--inset-deep);
+}
+
+.select-box.is-open .select-box-button {
+    border-color: var(--accent);
+}
+
+.select-box-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.select-box-button > .fas {
+    color: var(--muted);
+    font-size: var(--size-1);
+    transition: transform 0.18s var(--ease);
+}
+
+.select-box.is-open .select-box-button > .fas {
+    transform: rotate(180deg);
+}
+
+.select-box-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.select-box-flag {
+    flex: none;
+}
+
+/* On top of everything, so no card cuts it off. select-box.vue sets where. */
+.select-box-list {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    flex-direction: column;
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    color: var(--text);
+    font-size: var(--size-4);
+    font-weight: 600;
+    letter-spacing: normal;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.select-box-list:popover-open {
+    display: flex;
+    animation: list-in 0.14s var(--ease);
+}
+
+.select-box-search.select-box-search {
+    flex: none;
+    width: 100%;
+    min-height: 38px;
+    margin: 0 0 var(--space-2);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--inset);
+    color: var(--text);
+    font: inherit;
+    box-shadow: none;
+}
+
+.select-box-options {
+    display: block;
+    overflow-y: auto;
+}
+
+.select-box-option,
+.select-box-group,
+.select-box-empty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 36px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+}
+
+.select-box-option {
+    cursor: pointer;
+}
+
+.select-box-option.is-active {
+    background: var(--accent-tint);
+}
+
+.select-box-option[aria-selected="true"],
+.select-box-option > .fas {
+    color: var(--accent);
+}
+
+.select-box-option.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.select-box-group,
+.select-box-empty {
+    color: var(--muted);
+    font-size: var(--size-2);
+}
+
+@keyframes list-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (pointer: coarse) {
+    .select-box-button,
+    .select-box-option {
+        min-height: 44px;
+    }
+}
+
+.mode-icon {
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+}
+
+.mode-tab {
+    gap: var(--space-3);
+}
+
+.variant-chip > .mode-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
 }

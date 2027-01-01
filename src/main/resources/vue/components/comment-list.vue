@@ -182,8 +182,8 @@
                     this.editing = 0;
                 });
             },
-            remove(entry) {
-                if (!window.confirm("Delete this comment?")) return;
+            async remove(entry) {
+                if (!await this.ask({ title: "Delete this comment?", confirm: "Delete", danger: true })) return;
 
                 return this.run(async () => {
                     await this.session("DELETE", "/data/lazer/comments/" + entry.id);

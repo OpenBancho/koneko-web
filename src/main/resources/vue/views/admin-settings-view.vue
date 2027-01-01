@@ -23,10 +23,10 @@
                         <p class="muted small">A hidden page also loses its links. The public API of bancho.jar keeps answering.</p>
                         <label class="page-access" v-for="page in pages" :key="page.path">
                             <span>{{ page.label }} <code>{{ page.path }}</code></span>
-                            <select class="filter-input" v-model="site.frontend.pages[page.path]">
+                            <select-box><select v-model="site.frontend.pages[page.path]">
                                 <option v-for="choice in audiences" :key="choice.id" :value="choice.id"
                                     :disabled="choice.id === 'nobody' && page.path === '/u'">{{ choice.label }}</option>
-                            </select>
+                            </select></select-box>
                         </label>
                     </section>
 
@@ -41,9 +41,9 @@
                                 </label>
                                 <label class="field" v-if="part.id === 'show_leaderboard'">
                                     <span class="field-label">Game mode</span>
-                                    <select class="filter-input" v-model.number="site.home.leaderboard_mode">
+                                    <select-box><select v-model.number="site.home.leaderboard_mode">
                                         <option v-for="mode in modes" :key="mode.id" :value="mode.id">{{ mode.label }}</option>
-                                    </select>
+                                    </select></select-box>
                                 </label>
                             </div>
                         </template>
@@ -162,9 +162,9 @@
                         <h2>What the bot is doing</h2>
                         <p class="muted small">One of these is shown on its user panel, another one each minute.</p>
                         <div class="settings-status" v-for="(status, index) in game.botStatuses" :key="index">
-                            <select class="filter-input" v-model="status.actionStatus" :aria-label="'Activity ' + (index + 1)">
+                            <select-box><select v-model="status.actionStatus" :aria-label="'Activity ' + (index + 1)">
                                 <option v-for="kind in activities" :key="kind.id" :value="kind.id">{{ kind.label }}</option>
-                            </select>
+                            </select></select-box>
                             <input class="filter-input" type="text" v-model="status.details" maxlength="80" required
                                 :aria-label="'Text ' + (index + 1)">
                             <button class="button button-ghost button-small" type="button" :aria-label="'Remove text ' + (index + 1)"
@@ -201,11 +201,11 @@
                         <h2>Who can log in</h2>
                         <label class="field">
                             <span class="field-label">Game client</span>
-                            <select class="filter-input" v-model="game.lazer.clientMode">
+                            <select-box><select v-model="game.lazer.clientMode">
                                 <option value="">As set in the .env of lazer.jar</option>
                                 <option value="nonstrict">Every client</option>
                                 <option value="strict">Only the client with the anticheat</option>
-                            </select>
+                            </select></select-box>
                         </label>
                         <p class="muted small">Takes effect after a restart of lazer.jar.</p>
                         <label class="field">

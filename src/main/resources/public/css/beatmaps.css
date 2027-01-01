@@ -1,33 +1,4 @@
-/*
- * The beatmap listing with its cards, and the page of a beatmap.
- */
-.mapset {
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--hair);
-}
 
-.mapset:last-child {
-    border-bottom: none;
-}
-
-.mapset-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-}
-
-.mapset-title {
-    font-weight: 600;
-}
-
-.mapset-meta {
-    display: flex;
-    gap: var(--space-4);
-    color: var(--muted);
-    font-size: var(--size-3);
-    flex-wrap: wrap;
-}
 
 .mapset-card:hover {
     border-color: var(--accent);
@@ -39,6 +10,11 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
     gap: var(--space-6);
+}
+
+.mapset-grid-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
 }
 
 .map-stats {
@@ -618,24 +594,6 @@
     transition: stroke-dasharray 0.1s linear;
 }
 
-.mode-icon-glyph {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 15px;
-    height: 15px;
-}
-
-.mode-icon-glyph svg {
-    width: 100%;
-    height: 100%;
-}
-
-.mode-icon-small {
-    width: 13px;
-    height: 13px;
-}
-
 .diff-dots-more {
     font-size: var(--size-1);
     font-weight: 600;
@@ -643,63 +601,42 @@
     margin-left: 2px;
 }
 
-/*
- * The difficulty bar: one orb per difficulty, the selected one ringed.
- *
- * A mapping pack can carry seventy of them, which as a plain wrapping row
- * takes over the whole screen before the title is even reached. The bar is
- * therefore capped at roughly three rows and scrolls past that, so the block
- * above the title stays a bar rather than becoming a wall.
- */
+/* One sign per difficulty in the colour of its stars, the picked one on a ground of its own. A pack can have seventy of
+   them, so the bar scrolls instead of taking the whole screen. */
 .diff-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    padding: var(--space-4) var(--space-4);
-    margin-bottom: var(--space-7);
+    gap: var(--space-1);
+    width: fit-content;
+    max-width: 100%;
     max-height: 132px;
+    margin-bottom: var(--space-6);
+    padding: var(--space-2);
+    border-radius: var(--radius-lg);
+    background: rgba(0, 0, 0, 0.5);
     overflow-y: auto;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid var(--hair);
-    border-radius: var(--radius-md);
 }
 
 .diff-orb-button {
-    background: none;
-    border: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
     cursor: pointer;
-    line-height: 0;
+    transition: background-color 0.12s ease-out;
 }
 
-.diff-orb {
-    color: #06121c;
-    font-size: var(--size-1);
-    font-weight: 700;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border: 2px solid transparent;
-    border-radius: 999px;
-    background: transparent;
+.diff-orb-button > .mode-icon {
+    width: 24px;
+    height: 24px;
 }
 
-.diff-orb-core {
-    display: block;
-    width: 12px;
-    height: 12px;
-    border-radius: 999px;
-}
-
-.diff-orb-button:hover .diff-orb-core {
-    transform: scale(1.15);
-}
-
-.diff-orb-button.active .diff-orb {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) inset;
+.diff-orb-button:hover {
+    background: rgba(255, 255, 255, 0.12);
 }
 
 /* The settings bars. Every one of them runs 0-10, which is why a single
@@ -1319,4 +1256,30 @@
 .overlay-side.is-ahead .overlay-value {
     font-weight: 700;
     opacity: 1;
+}
+
+.mapset-card .mode-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.mapset-skeleton {
+    height: 116px;
+}
+
+.beatmap-hero-counts .fas,
+.beatmap-counters .fas {
+    margin-right: var(--space-2);
+    color: var(--accent);
+}
+
+.beatmap-counters .fas,
+.beatmap-counters .mode-icon {
+    align-self: center;
+    width: 18px;
+    height: 18px;
+    margin: 0 0 var(--space-1);
+    color: var(--accent);
+    font-size: var(--size-5);
+    line-height: 18px;
 }

@@ -62,6 +62,11 @@ public interface KonekoContext {
     /** The public url of one of this plugin's relative actions. */
     String actionUrl(String path);
 
+    /** The themes of the site. */
+    default PluginThemes themes() {
+        throw new UnsupportedOperationException("This version of koneko-web has no themes for plugins.");
+    }
+
     /** Whether the site runs with {@code LEVEL=DEV}. */
     boolean dev();
 }

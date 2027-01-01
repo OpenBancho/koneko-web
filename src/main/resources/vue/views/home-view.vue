@@ -12,72 +12,70 @@
                target="_blank" rel="noopener">here!</a>
         </div>
 
-        <section class="hero-band" :class="{ 'has-video-bg': isHeroVideo }" :style="heroStyle">
+        <section class="hero-band" v-if="blocks.includes('hero')" :class="{ 'has-video-bg': isHeroVideo }" :style="heroStyle">
             <video v-if="isHeroVideo" class="hero-video-bg" autoplay loop muted playsinline>
                 <source :src="heroVideoSrc" type="video/mp4">
             </video>
+
             <div class="hero-inner">
-                <div class="hero-logo" :class="{ 'is-wide': home.logoImage && home.logoOnly }">
-                    <img v-if="home.logoImage" :src="home.logoImage" :alt="site.name">
-                    <span v-else>{{ initials }}</span>
+                <div class="hero-text">
+                    <div class="hero-logo" :class="{ 'is-wide': home.logoImage && home.logoOnly }">
+                        <img v-if="home.logoImage" :src="home.logoImage" :alt="site.name">
+                        <span v-else>{{ initials }}</span>
+                    </div>
+
+                    <h1 class="hero-title">Play osu! on {{ site.name }}</h1>
+                    <p class="hero-tagline">{{ site.tagline || "Your own ranking, your own beatmaps, your own scores." }}</p>
+
+                    <div class="hero-actions">
+                        <a class="button" v-if="!user" href="/login">Log in and play</a>
+                        <a class="button" v-else :href="'/u/' + user.id">My profile</a>
+
+                        <a class="button button-ghost" v-if="!linkHidden('/connect')" href="/connect">How to connect</a>
+                    </div>
                 </div>
 
-                <h1 class="hero-title">Play osu! on {{ site.name }}</h1>
-                <p class="hero-tagline" v-if="site.tagline">{{ site.tagline }}</p>
-                <p class="hero-tagline" v-else>Your own ranking, your own beatmaps, your own scores.</p>
-
-                <div class="hero-actions">
-                    <a class="button" v-if="!user" href="/login">Log in and play</a>
-                    <a class="button" v-else :href="'/u/' + user.id">My profile</a>
-
-                    <a class="button button-ghost" v-if="!linkHidden('/connect')" href="/connect">How to connect</a>
-                </div>
+                <!-- The figures of the server. How they stand next to the text is up to the theme. -->
+                <dl class="stat-strip" v-if="home.showStats">
+                    <div class="stat-strip-item is-online">
+                        <dt class="stat-strip-label">Online now</dt>
+                        <dd class="stat-strip-value">{{ fmtNumber(stat('online')) }}</dd>
+                    </div>
+                    <div class="stat-strip-item">
+                        <dt class="stat-strip-label">Players</dt>
+                        <dd class="stat-strip-value">{{ fmtNumber(stat('players')) }}</dd>
+                    </div>
+                    <div class="stat-strip-item">
+                        <dt class="stat-strip-label">Scores</dt>
+                        <dd class="stat-strip-value">{{ fmtNumber(stat('scores')) }}</dd>
+                    </div>
+                    <div class="stat-strip-item">
+                        <dt class="stat-strip-label">Beatmaps</dt>
+                        <dd class="stat-strip-value">{{ fmtNumber(stat('beatmaps')) }}</dd>
+                    </div>
+                </dl>
             </div>
         </section>
 
-        <section class="stat-strip" v-if="home.showStats">
-            <div class="stat-strip-item">
-                <span class="stat-strip-value">{{ fmtNumber(stat('players')) }}</span>
-                <span class="stat-strip-label">Registered players</span>
-            </div>
-            <div class="stat-strip-item">
-                <span class="stat-strip-value">{{ fmtNumber(stat('online')) }}</span>
-                <span class="stat-strip-label">Online now</span>
-            </div>
-            <div class="stat-strip-item">
-                <span class="stat-strip-value">{{ fmtNumber(stat('beatmaps')) }}</span>
-                <span class="stat-strip-label">Beatmaps</span>
-            </div>
-            <div class="stat-strip-item">
-                <span class="stat-strip-value">{{ fmtNumber(stat('scores')) }}</span>
-                <span class="stat-strip-label">Total scores</span>
-            </div>
-        </section>
-
-        <!-- One row under the other. The cards of a row are as tall as the tallest of them, so no column ends early,
-             however much or little a server has to show. -->
+        <!-- The parts of the page, in the order of the theme (ThemeLayout.java). Wide ones take two thirds of a row, the
+             others share the rest, and whatever is left in a row is filled. Each can be turned off in the site settings or
+             stays away while it has nothing to show, and each one fails on its own. -->
         <div class="home-grid">
-            <section v-if="news.length">
-                <div class="card-head">
-                    <h2>News</h2>
-                    <a class="card-more" href="/news">All news</a>
-                </div>
+            <template v-for="block in blocks" :key="block">
+                <section class="home-full" v-if="block === 'news' && news.length">
+                    <div class="card-head">
+                        <h2>News</h2>
+                        <a class="card-more" href="/news">All news</a>
+                    </div>
 
-                <div class="home-news">
-                    <news-card v-for="post in news" :key="post.id" :post="post"></news-card>
-                </div>
-            </section>
+                    <div class="home-news">
+                        <news-card v-for="post in news" :key="post.id" :post="post"></news-card>
+                    </div>
+                </section>
 
-            <!-- Wide cards take two thirds of a row, narrow ones share the rest, and whatever is left in a row is filled.
-                 Each panel can be turned off in config.yml or stays away while it has nothing to show, and each one
-                 fails on its own, so a missing list never takes the front page down with it. -->
-            <div class="home-row">
-                <!-- The best osu!standard score of the server, as a looping video rendered by bancho.jar.
-                     The bar on top names the play; the clip itself ends on the results screen. While
-                     bancho.jar is still drawing it the bar is shown over a placeholder, and without any
-                     score at all the panel is not shown. -->
-
-                <section class="card home-wide best-replay" v-if="home.showBestReplay && bestReplay && bestReplay.score">
+                <!-- The best osu!standard score of the server, as a looping video rendered by bancho.jar. While it is still
+                     being made, the cover of the map stands in for it. -->
+                <section class="card home-wide best-replay" v-else-if="block === 'replay' && home.showBestReplay && bestReplay && bestReplay.score">
                     <div class="best-replay-bar">
                         <span class="best-replay-label">Best play</span>
 
@@ -95,8 +93,8 @@
                         <span class="best-replay-chip" v-if="bestReplay.beatmap" title="Star rating">
                             &#9733; {{ fmtDecimal(bestReplay.beatmap.diff, 2) }}
                         </span>
-                        <span class="best-replay-chip" v-if="replayMods.length" title="Mods">
-                            {{ replayMods.join(", ") }}
+                        <span v-if="replayMods.length">
+                            <mod-list :mods="replayMods"></mod-list>
                         </span>
 
                         <a class="best-replay-pp" :href="'/scores/' + bestReplay.score.id">
@@ -122,90 +120,63 @@
                     </div>
                 </section>
 
-                <div class="home-side" v-if="daily || topPlayers.length">
-                    <a class="card home-daily" v-if="daily" href="/leaderboard/daily">
+                <section class="card" v-else-if="block === 'players' && topPlayers.length">
+                    <div class="card-head">
+                        <h2>Top players</h2>
+                        <a class="card-more" :href="'/leaderboard' + modeSuffix">Ranking</a>
+                    </div>
+
+                    <ol class="mini-ranking">
+                        <li class="row-link" v-for="player in topPlayers" :key="player.id">
+                            <span class="mini-rank">{{ player.rank }}</span>
+                                <img class="mini-avatar" :src="avatarOf(player.id)" alt="" width="28" height="28" loading="lazy">
+                            <country-flag :code="player.country"></country-flag>
+                            <a class="row-main" :href="'/u/' + player.id + modeSuffix">{{ player.name }}</a>
+                            <span class="mini-value">{{ fmtNumber(player.pp) }}<span class="unit">pp</span></span>
+                        </li>
+                    </ol>
+                </section>
+
+                <a class="card home-full home-daily" v-else-if="block === 'daily' && daily" href="/leaderboard/daily">
+                    <span class="home-daily-icon" aria-hidden="true"><i class="fas fa-calendar-day"></i></span>
+                    <span class="home-daily-text">
                         <span class="home-daily-title">Today's daily challenge</span>
                         <span class="muted">{{ fmtNumber(daily.players) }} {{ daily.players === 1 ? "player has" : "players have" }} set a score so far</span>
-                    </a>
+                    </span>
+                    <span class="button button-small">See the ranking</span>
+                </a>
 
-                    <section class="card" v-if="topPlayers.length">
-                        <div class="card-head">
-                            <h2>Top players</h2>
-                            <a class="card-more" :href="'/leaderboard' + modeSuffix">Ranking</a>
-                        </div>
-
-                        <ol class="mini-ranking">
-                            <li class="row-link" v-for="player in topPlayers" :key="player.id">
-                                <span class="mini-rank">{{ player.rank }}</span>
-                                <country-flag :code="player.country"></country-flag>
-                                <a class="row-main" :href="'/u/' + player.id + modeSuffix">{{ player.name }}</a>
-                                <span class="mini-value">{{ fmtNumber(player.pp) }}<span class="unit">pp</span></span>
-                            </li>
-                        </ol>
-                    </section>
-                </div>
-
-                <div class="card home-wide home-scores" v-if="home.showTopScores">
+                <section class="card home-wide home-scores" v-else-if="block === 'scores' && home.showTopScores">
                     <div class="card-head">
                         <h2>Best scores</h2>
                         <a class="card-more" href="/leaderboard/top-plays">All top plays</a>
                     </div>
 
-                    <p class="muted" v-if="loading && !topScores.length">Loading...</p>
-                    <p class="muted" v-else-if="!topScores.length">No score has been set yet.</p>
+                    <load-state :loading="loading && !topScores.length" :empty="!topScores.length" :rows="5"
+                        title="No score has been set yet"></load-state>
 
-                    <ul class="home-list" v-else>
-                        <li class="home-list-row row-link" v-for="(score, index) in topScores"
-                            :key="score.id || index">
-                            <span class="home-list-rank">{{ index + 1 }}</span>
+                    <div class="score-row row-link" v-for="score in topScores" :key="score.id">
+                        <div class="score-cover" v-if="score.beatmap" :style="{ backgroundImage: 'url(' + coverUrl(score.beatmap.set_id, 'cover') + ')' }"></div>
+                        <grade-badge :grade="score.grade || 'F'"></grade-badge>
 
-                            <div class="home-list-main">
-                                <a class="home-list-name row-main" v-if="score.beatmap"
-                                    :href="'/scores/' + score.id">
-                                    {{ score.beatmap.artist }} - {{ score.beatmap.title }}
-                                    <span class="muted" v-if="score.beatmap.version">[{{ score.beatmap.version }}]</span>
-                                </a>
-                                <a class="home-list-name row-main" v-else :href="'/scores/' + score.id">Unknown beatmap</a>
-
-                                <span class="home-list-sub">
-                                    <a v-if="score.player" :href="'/u/' + score.player.id">{{ score.player.name }}</a>
-                                    <span v-else>Unknown player</span>
-                                    &middot; {{ fmtAccuracy(score.acc) }}
-                                    <span v-if="scoreMods(score).length">&middot; {{ scoreMods(score).join(", ") }}</span>
-                                </span>
+                        <div class="score-map">
+                            <div class="score-title">
+                                <a class="row-main" :href="'/scores/' + score.id">{{ score.beatmap ? score.beatmap.title : "Unknown beatmap" }}
+                                    <span class="muted" v-if="score.beatmap">by {{ score.beatmap.artist }}</span></a>
                             </div>
+                            <div class="score-meta">
+                                <a v-if="score.player" :href="'/u/' + score.player.id">{{ score.player.name }}</a>
+                                <span>{{ fmtAccuracy(score.acc) }}</span>
+                                <span class="score-version" v-if="score.beatmap">{{ score.beatmap.version }}</span>
+                            </div>
+                        </div>
 
-                            <span class="home-list-pp">{{ fmtDecimal(score.pp, 0) }}<span class="unit">pp</span></span>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="card" v-if="home.showNewPlayers">
-                    <div class="card-head">
-                        <h2>New players</h2>
+                        <mod-list :mods="scoreMods(score)"></mod-list>
+                        <div class="score-numbers"><div class="score-pp">{{ fmtDecimal(score.pp, 0) }}<span class="unit">pp</span></div></div>
                     </div>
+                </section>
 
-                    <p class="muted" v-if="loading && !newPlayers.length">Loading...</p>
-                    <p class="muted" v-else-if="!newPlayers.length">Nobody has registered yet.</p>
-
-                    <ul class="home-list" v-else>
-                        <li class="home-list-row row-link" v-for="player in newPlayers" :key="player.id">
-                            <img class="home-list-avatar" :src="avatarUrl(player.id)" :alt="player.name">
-
-                            <div class="home-list-main">
-                                <a class="home-list-name row-main" :href="'/u/' + player.id">
-                                    <span class="country-tag" v-if="flagClass(player.country)"
-                                        :class="flagClass(player.country)"
-                                        :title="player.country.toUpperCase()"></span>
-                                    {{ player.name }}
-                                </a>
-                                <span class="home-list-sub">joined {{ fmtRelative(player.creation_time) }}</span>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-
-                <section class="card" v-if="topCountries.length">
+                <section class="card" v-else-if="block === 'countries' && topCountries.length">
                     <div class="card-head">
                         <h2>Top countries</h2>
                         <a class="card-more" :href="'/leaderboard/countries' + modeSuffix">Ranking</a>
@@ -221,7 +192,7 @@
                     </ol>
                 </section>
 
-                <section class="card" v-if="topClans.length">
+                <section class="card" v-else-if="block === 'clans' && topClans.length">
                     <div class="card-head">
                         <h2>Top clans</h2>
                         <a class="card-more" :href="'/leaderboard/clans' + modeSuffix">Ranking</a>
@@ -236,12 +207,37 @@
                         </li>
                     </ol>
                 </section>
-            </div>
 
-            <section class="card" v-if="site.description">
-                <h2>About {{ site.name }}</h2>
-                <p class="hero-description">{{ site.description }}</p>
-            </section>
+                <section class="card" v-else-if="block === 'new-players' && home.showNewPlayers">
+                    <div class="card-head">
+                        <h2>New players</h2>
+                    </div>
+
+                    <load-state :loading="loading && !newPlayers.length" :empty="!newPlayers.length" :rows="5"
+                        title="Nobody has registered yet"></load-state>
+
+                    <ul class="home-list" v-if="newPlayers.length">
+                        <li class="home-list-row row-link" v-for="player in newPlayers" :key="player.id">
+                            <img class="home-list-avatar" :src="avatarOf(player.id)" :alt="player.name">
+
+                            <div class="home-list-main">
+                                <a class="home-list-name row-main" :href="'/u/' + player.id">
+                                    <span class="country-tag" v-if="flagClass(player.country)"
+                                        :class="flagClass(player.country)"
+                                        :title="player.country.toUpperCase()"></span>
+                                    {{ player.name }}
+                                </a>
+                                <span class="home-list-sub">joined {{ fmtRelative(player.creation_time) }}</span>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="card home-full" v-else-if="block === 'about' && site.description">
+                    <h2>About {{ site.name }}</h2>
+                    <p class="hero-description">{{ site.description }}</p>
+                </section>
+            </template>
         </div>
 
         <koneko-slot name="page.bottom"></koneko-slot>
@@ -269,6 +265,10 @@
             replayTimer: null
         }),
         computed: {
+            blocks() {
+                return this.pageBlocks("home", ["hero", "news", "replay", "players", "daily", "scores", "countries", "clans",
+                    "new-players", "about"]);
+            },
             site() {
                 return this.$koneko.site || {};
             },
@@ -326,11 +326,6 @@
         methods: {
             stat(name) {
                 return this.stats ? this.stats[name] : null;
-            },
-            // Avatars come from the avatar host of this server, not from the
-            // site itself, so the domain of the deployment decides the address.
-            avatarUrl(id) {
-                return this.avatarOf(id);
             },
             scoreMods(score) {
                 return this.fmtMods(score.mods, score.lazer_score);

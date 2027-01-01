@@ -13,7 +13,7 @@
                         :class="{ active: base === option.id }"
                         :disabled="!option.allowed"
                         :title="option.title"
-                        @click="pickMode(option.id)">{{ option.name }}</button>
+                        :aria-label="option.title" @click="pickMode(option.id)"><mode-icon :mode="option.id"></mode-icon></button>
                 </div>
 
                 <div class="variant-picker" v-if="$koneko.site.specialModes">
@@ -56,7 +56,7 @@
         <div class="score-top score-clickable" v-for="entry in featured" :key="'top' + entry.score.id"
             :class="{ 'score-mine': isMine(entry.score) }" @click="open(entry.score, $event)">
             <span class="score-top-place">#{{ entry.place }}</span>
-            <span class="score-top-grade" :class="'grade-' + gradeClass(entry.score)">{{ entry.score.grade }}</span>
+            <grade-badge class="is-large" :grade="entry.score.grade || 'F'"></grade-badge>
             <img class="score-top-avatar" v-if="entry.score.player && entry.score.player.id"
                 :src="avatarOf(entry.score.player.id)" alt="" width="48" height="48" loading="lazy">
             <div class="score-top-player">
@@ -73,11 +73,11 @@
                 <div><dt>Max combo</dt><dd>{{ fmtNumber(entry.score.max_combo) }}x</dd></div>
                 <div><dt>pp</dt><dd>{{ fmtDecimal(entry.score.pp, 0) }}</dd></div>
                 <div v-if="fmtMods(entry.score.mods, entry.score.lazer_score).length"><dt>Mods</dt>
-                    <dd>{{ fmtMods(entry.score.mods, entry.score.lazer_score).join(", ") }}</dd></div>
+                    <dd><mod-list :mods="fmtMods(entry.score.mods, entry.score.lazer_score)"></mod-list></dd></div>
             </dl>
         </div>
 
-        <table class="table">
+        <table class="table rank-table">
             <thead>
                 <tr>
                     <th>#</th>
@@ -104,12 +104,14 @@
                     :class="{ 'score-mine': isMine(score), 'score-clickable row-link': score.id }">
                     <td class="score-place">{{ index + 1 }}</td>
                     <td>
-                        <span class="country-tag" v-if="flagClass(country(score))"
-                            :class="flagClass(country(score))"
-                            :title="country(score).toUpperCase()"></span>
-                        <a v-if="score.player && score.player.id"
-                            :href="'/u/' + score.player.id + (mode ? '?mode=' + mode : '')">{{ score.player.name }}</a>
-                        <span v-else class="muted">unknown</span>
+                        <span class="rank-name">
+                            <country-flag :code="country(score) || ''"></country-flag>
+                            <template v-if="score.player && score.player.id">
+                                <img class="rank-avatar" :src="avatarOf(score.player.id)" alt="" width="26" height="26" loading="lazy">
+                                <a :href="'/u/' + score.player.id + (mode ? '?mode=' + mode : '')">{{ score.player.name }}</a>
+                            </template>
+                            <span v-else class="muted">unknown</span>
+                        </span>
                     </td>
                     <td class="numeric">{{ fmtNumber(score.score) }}</td>
                     <td class="numeric">{{ fmtAccuracy(score.acc) }}</td>
@@ -118,8 +120,10 @@
                         <span class="muted" v-if="score.perfect">FC</span>
                     </td>
                     <td>
-                        <span class="score-grade-cell" :class="'grade-' + gradeClass(score)">{{ score.grade }}</span>
-                        <span class="mods" v-if="fmtMods(score.mods, score.lazer_score).length">{{ fmtMods(score.mods, score.lazer_score).join(", ") }}</span>
+                        <span class="score-result">
+                            <grade-badge :grade="score.grade || 'F'"></grade-badge>
+                            <mod-list :mods="fmtMods(score.mods, score.lazer_score)"></mod-list>
+                        </span>
                     </td>
                     <td class="numeric">{{ fmtDecimal(score.pp, 0) }}</td>
                     <td class="muted extra-only">{{ fmtRelative(score.play_time) }}</td>
@@ -275,9 +279,6 @@
         methods: {
             country(score) {
                 return (score.player && score.player.country) || "";
-            },
-            gradeClass(score) {
-                return String(score.grade || "f").toLowerCase().replace("+", "plus");
             },
             isMine(score) {
                 const user = this.$koneko.user;

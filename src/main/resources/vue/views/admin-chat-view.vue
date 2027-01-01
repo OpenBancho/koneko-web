@@ -9,10 +9,10 @@
             <form class="admin-search" role="search" @submit.prevent="go(0)">
                 <input class="filter-input" type="search" v-model="text" aria-label="Message" placeholder="Part of a message">
                 <input class="filter-input" type="search" v-model="name" aria-label="Player" placeholder="Player">
-                <select class="filter-input" v-model="channel" aria-label="Channel" @change="go(0)">
+                <select-box><select v-model="channel" aria-label="Channel" @change="go(0)">
                     <option value="">Every channel</option>
                     <option v-for="one in channels" :key="one" :value="one">{{ one }}</option>
-                </select>
+                </select></select-box>
                 <button class="button" type="submit">Search</button>
             </form>
 

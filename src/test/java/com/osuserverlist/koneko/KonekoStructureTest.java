@@ -22,7 +22,7 @@ class KonekoStructureTest {
     /** The order is the cascade: what a page needs of its own comes after the parts all pages share. */
     private static final List<String> SHEETS = List.of("tokens", "base", "layout", "controls", "components", "nav",
             "home", "rankings", "profile", "beatmaps", "scores", "content", "account", "spectate", "staff", "daily",
-            "touch");
+            "theme", "touch");
 
     private static final Path CSS = Path.of("src/main/resources/public/css");
 

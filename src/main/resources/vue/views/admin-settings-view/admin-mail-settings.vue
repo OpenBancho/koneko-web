@@ -38,12 +38,12 @@
                 </label>
                 <label class="field">
                     <span class="field-label">Encryption</span>
-                    <select class="filter-input" v-model="mail.security">
+                    <select-box><select v-model="mail.security">
                         <option value="">Automatic</option>
                         <option value="starttls">STARTTLS</option>
                         <option value="ssl">SSL/TLS</option>
                         <option value="none">None</option>
-                    </select>
+                    </select></select-box>
                 </label>
             </div>
             <p class="form-note is-warning" v-if="mail.security === 'none'">The password and every mail travel unprotected. Only use this

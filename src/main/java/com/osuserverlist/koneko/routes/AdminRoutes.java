@@ -132,6 +132,7 @@ public final class AdminRoutes {
         config.routes.get("/admin/api/themes", AdminRoutes::getThemes);
         config.routes.get("/admin/api/themes/image/{id}", AdminRoutes::getThemeImage);
         config.routes.post("/admin/api/themes/select", AdminRoutes::selectTheme);
+        config.routes.post("/admin/api/themes/delete", AdminRoutes::deleteTheme);
         config.routes.post("/admin/api/themes/reset", AdminRoutes::resetTheme);
 
         // The daily challenge lives in lazer.jar; the panel reaches it through here, with the website's own key.
@@ -192,6 +193,31 @@ public final class AdminRoutes {
         }
 
         return session;
+    }
+
+    /** The same gate for a page: false when the visitor has been sent somewhere else. */
+    public static boolean allowsPage(Context ctx) throws IOException {
+        UserSession session = Auth.current(ctx);
+
+        if (session == null) {
+            ctx.redirect("/login");
+            return false;
+        }
+
+        // Checked before the staff bits, because an unverified account has no business
+        // reaching the panel even if someone handed it a moderator bit early.
+        if (Verification.blocksPage(ctx)) {
+            return false;
+        }
+
+        if (!isStaff(session)) {
+            ctx.redirect("/");
+            return false;
+        }
+
+        // The staff bits say who this account is; the code says it is really them at this
+        // browser. The panel wants both.
+        return !StaffTwoFactor.blocksPage(ctx, session);
     }
 
     static boolean isNumericId(String value, int maxLen) {
@@ -476,6 +502,31 @@ public final class AdminRoutes {
         } catch (Exception e) {
             logger.warn("Staff <{}> could not activate a theme", session.getUsername(), e);
             ctx.status(500).json(Map.of("status", "The theme could not be activated."));
+        }
+    }
+
+    /** Only for a theme made on this server; the others belong to the marketplace. */
+    private static void deleteTheme(Context ctx) {
+        UserSession session = themeSession(ctx);
+
+        if (session == null) {
+            return;
+        }
+        if (!AccountRoutes.sameOrigin(ctx)) {
+            ctx.status(403).json(Map.of("status", "Cross-site requests are not allowed."));
+            return;
+        }
+
+        try {
+            ThemeService.removeOwn(MAPPER.readTree(ctx.body()).path("id").asText(), session.getUsername());
+            ctx.json(Map.of("status", "success"));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            ctx.status(400).json(Map.of("status", "The request is not valid JSON."));
+        } catch (IllegalArgumentException e) {
+            ctx.status(400).json(Map.of("status", e.getMessage()));
+        } catch (IOException e) {
+            logger.warn("Staff <{}> could not delete a theme", session.getUsername(), e);
+            ctx.status(500).json(Map.of("status", "The theme could not be deleted."));
         }
     }
 

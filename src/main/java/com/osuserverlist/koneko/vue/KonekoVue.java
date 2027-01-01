@@ -1,5 +1,6 @@
 package com.osuserverlist.koneko.vue;
 
+import com.osuserverlist.koneko.theme.ThemeService;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -66,6 +67,7 @@ public final class KonekoVue {
     private static final Pattern PLUGIN_HEAD_MARKER = marker("@pluginHead");
     private static final Pattern PLUGIN_BODY_MARKER = marker("@pluginBody");
     private static final Pattern META_TAGS_MARKER = marker("@metaTags");
+    private static final Pattern THEME_MARKER = marker("@themeStyle");
     private static final String META_ATTR = "koneko.meta";
 
     /** Per-request HTML title and OpenGraph/Twitter card values. */
@@ -141,6 +143,7 @@ public final class KonekoVue {
     // Filled by the plugin host at boot. They stay null when no plugin is
     // loaded, which keeps a plugin-free site byte for byte what it was.
     private static volatile Supplier<String> pluginComponents;
+    private static volatile Supplier<String> pluginStaffComponents;
     private static volatile Supplier<String> pluginHead;
     private static volatile Supplier<String> pluginBodyEnd;
     private static volatile BiConsumer<Context, String> renderHook;
@@ -167,10 +170,11 @@ public final class KonekoVue {
      * plugin, plus whatever they asked to put in the head and at the end of the
      * body.
      */
-    public static void setPluginSources(Supplier<String> components, Supplier<String> head,
-            Supplier<String> bodyEnd) {
+    public static void setPluginSources(Supplier<String> components, Supplier<String> staffComponents,
+            Supplier<String> head, Supplier<String> bodyEnd) {
 
         pluginComponents = components;
+        pluginStaffComponents = staffComponents;
         pluginHead = head;
         pluginBodyEnd = bodyEnd;
     }
@@ -218,6 +222,8 @@ public final class KonekoVue {
                 : siteName;
         html = html.replace("@pageTitle", escapeHtml(pageTitle));
         html = replace(html, META_TAGS_MARKER, renderMetaTags(meta, siteName));
+        html = html.replace("@themeAttributes", ThemeService.htmlAttributes());
+        html = replace(html, THEME_MARKER, ThemeService.head(ctx.path()));
         html = replace(html, PLUGIN_HEAD_MARKER, fromPlugin(pluginHead));
         html = replace(html, PLUGIN_BODY_MARKER, fromPlugin(pluginBodyEnd));
         html = versionAssets(html);
@@ -447,6 +453,7 @@ public final class KonekoVue {
         if (isStaff && component != null && component.startsWith("admin-")) {
             builder.append(adminSharedComponents());
             builder.append(adminViews());
+            builder.append(fromPlugin(pluginStaffComponents));
         } else if (component != null) {
             // For ordinary routes, serve ONLY the single view required by the active page.
             // Other pages (e.g. reset-password, verify, admin) are never leaked into the page.

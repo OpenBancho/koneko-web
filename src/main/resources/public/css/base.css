@@ -226,8 +226,7 @@ body {
     max-width: 100%;
     background: var(--page-bg);
     color: var(--text);
-    /* Torus (the original face) leads; M PLUS Rounded 1c covers whatever Torus lacks (Cyrillic, Japanese). */
-    font-family: "Torus", "M PLUS Rounded 1c", "Yu Gothic UI", "Hiragino Sans", Meiryo, "Segoe UI", sans-serif;
+    font-family: var(--font);
     font-size: var(--size-5);
     overflow-x: clip;
 }

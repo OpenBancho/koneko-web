@@ -86,8 +86,8 @@
 }
 
 .admin-badge.is-good {
-    background: rgba(87, 217, 119, 0.18);
-    color: #9be8ad;
+    background: color-mix(in srgb, var(--good) 18%, transparent);
+    color: var(--good);
 }
 
 .admin-request-list {

@@ -1,116 +1,8 @@
-/*
- * The front page: the picture, the figures of the server, and rows of cards.
- */
-.hero-band {
-    position: relative;
-    margin: 0 var(--bleed);
-    padding: 128px calc(-1 * var(--bleed)) 116px;
-    background: var(--band) center / cover;
-    text-align: center;
-    overflow: hidden;
-}
+
 
 /* The picture reaches up behind the bar. */
 .page > .nav:has(~ .hero-band) {
     margin-bottom: -64px;
-}
-
-.page > .hero-band {
-    margin-bottom: 0;
-}
-
-/* The figures are the header of the sheet and reach into the picture. */
-.page > .stat-strip {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin-top: -48px;
-    margin-bottom: 0;
-    padding-top: var(--space-6);
-    padding-bottom: var(--space-6);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: var(--panel);
-    text-align: center;
-}
-
-.stat-strip-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: var(--space-1) var(--space-4);
-}
-
-.stat-strip-item + .stat-strip-item {
-    border-left: 1px solid var(--hair);
-}
-
-.stat-strip-value {
-    font-variant-numeric: tabular-nums;
-    font-size: var(--size-8);
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.stat-strip-label {
-    color: var(--muted);
-    font-size: var(--size-3);
-}
-
-.home-grid {
-    position: relative;
-    display: grid;
-    gap: var(--gap-section);
-    margin-right: calc(-1 * var(--gutter));
-    margin-left: calc(-1 * var(--gutter));
-    padding: var(--gap-section) var(--gutter) 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-
-.stat-strip ~ .home-grid {
-    border-radius: 0;
-}
-
-.home-grid > * {
-    min-width: 0;
-}
-
-/* As many cards next to each other as fit, all as tall as the tallest. The ones that wrap share the row they get. */
-.home-row,
-.home-news {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap-section);
-}
-
-.home-row > *,
-.home-news > * {
-    flex: 1 1 300px;
-    min-width: 0;
-}
-
-.home-side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-section);
-    min-width: 0;
-}
-
-.home-side > .card:last-child {
-    flex: 1;
-}
-
-/* Next to each other there is no room for a picture beside the text. */
-.home-news .news-card {
-    flex-direction: column;
-}
-
-.home-news .news-card-picture {
-    flex: none;
-    width: 100%;
-    max-width: none;
-    height: 140px;
-    min-height: 0;
 }
 
 .home-list {
@@ -121,18 +13,6 @@
 
 .home-list-row:first-child {
     padding-top: 0;
-}
-
-.home-daily,
-.home-daily:hover {
-    display: grid;
-    gap: var(--space-1);
-    font-weight: 400;
-    text-decoration: none;
-}
-
-.home-daily:hover {
-    background: color-mix(in srgb, var(--panel), var(--text) 5%);
 }
 
 .hero-description {
@@ -150,35 +30,6 @@
     list-style: none;
 }
 
-@media (max-width: 1159px) {
-    .page > .stat-strip,
-    .home-grid {
-        border-radius: 0;
-    }
-}
-
-@media (max-width: 760px) {
-    .hero-band {
-        padding-top: 108px;
-        padding-bottom: 88px;
-    }
-
-    .page > .stat-strip {
-        grid-template-columns: 1fr 1fr;
-        gap: var(--space-4) 0;
-    }
-
-    .stat-strip-item:nth-child(3) {
-        border-left: 0;
-    }
-}
-
-.hero-actions {
-    display: flex;
-    gap: var(--space-4);
-    margin-top: var(--space-7);
-    flex-wrap: wrap;
-}
 
 .hero-video-bg {
     position: absolute;
@@ -204,20 +55,6 @@
     z-index: 1;
 }
 
-.hero-logo {
-    display: grid;
-    place-items: center;
-    width: 84px;
-    height: 84px;
-    margin: 0 auto var(--space-6);
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: var(--size-8);
-    font-weight: 700;
-    overflow: hidden;
-}
-
 .hero-logo img {
     width: 100%;
     height: 100%;
@@ -241,42 +78,12 @@
     object-fit: contain;
 }
 
-.hero-tagline {
-    margin: 0 0 var(--space-7);
-    color: #f1edf7;
-    font-size: var(--size-4);
-}
-
-.hero-band .hero-actions {
-    justify-content: center;
-}
-
-.hero-actions .button,
-.hero-actions .button-ghost {
-    min-height: 48px;
-    padding: 0 var(--space-8);
-    font-size: var(--size-5);
-}
-
 .hero-band:not([style*="url("]):not(.has-video-bg) {
-    background-image: url("/css/band.svg");
-    background-position: center top;
-    background-size: auto;
+    background: linear-gradient(180deg, transparent 30%, var(--page-bg)), var(--pattern), var(--band);
 }
 
-.hero-inner {
-    position: relative;
-    z-index: 2;
-    margin: 0 auto;
-    max-width: 900px;
-}
-
-.hero-title {
-    margin: 0 0 var(--space-4);
-    font-weight: 700;
-    line-height: 1.05;
-    font-size: clamp(2.2rem, 3vw + 1rem, 3.4rem);
-    letter-spacing: -0.02em;
+.hero-band:not([style*="url("]):not(.has-video-bg)::before {
+    display: none;
 }
 
 .home-list-row {
@@ -299,16 +106,6 @@
     object-fit: cover;
     background: var(--inset);
     flex: none;
-}
-
-/* The position in the best scores list: same width as an avatar, so the two
-   panels line up side by side. */
-.home-list-rank {
-    width: 36px;
-    flex: none;
-    text-align: center;
-    font-weight: 600;
-    color: var(--muted);
 }
 
 .home-list-main {
@@ -337,28 +134,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.home-list-pp {
-    flex: none;
-    font-weight: 600;
-    color: var(--accent);
-}
-
-.home-list-pp .unit {
-    font-size: var(--size-2);
-    margin-left: 2px;
-    color: var(--muted);
-}
-
-.home-daily:hover {
-    text-decoration: none;
-}
-
-.home-daily-title {
-    color: var(--accent);
-    font-size: var(--size-6);
-    font-weight: 700;
 }
 
 .best-replay-bar {
@@ -531,26 +306,235 @@
     overflow: hidden;
 }
 
-@media (min-width: 901px) {
-    /* Two thirds and one third; three narrow ones also fill a row. */
-    .home-row > * {
-        flex: 1 1 28%;
-    }
-
-    .home-row > .home-wide {
-        flex: 2 1 56%;
-    }
-
-    /* Without a video the best scores open the page. */
-    .home-row:not(:has(.best-replay)) > .home-scores {
-        order: -1;
-    }
-}
-
 /* Pressed, not read: a double click or a slow drag must not mark it. */
 .hero-logo,
 .hero-actions,
-.stat-strip {
+.stat-strip,
+.home-daily {
     -webkit-user-select: none;
     user-select: none;
+}
+
+/* The picture runs behind the bar and into the page. The text stands on the left, the figures on the right; theme.css has
+   the other ways. */
+.hero-band {
+    position: relative;
+    margin: 0 var(--bleed);
+    padding: 136px calc(-1 * var(--bleed)) 72px;
+    background: var(--band) center / cover;
+    color: #fff;
+    overflow: hidden;
+}
+
+.page > .hero-band {
+    margin-bottom: 0;
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    align-items: center;
+    gap: var(--space-9);
+}
+
+.hero-logo {
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 85px;
+    margin: 0 0 var(--space-5);
+    background: var(--accent);
+    clip-path: var(--hexagon);
+    color: var(--accent-ink);
+    font-size: var(--size-8);
+    font-weight: 700;
+}
+
+.hero-title {
+    margin: 0;
+    font-size: clamp(2.2rem, 3vw + 1rem, 3.4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.hero-tagline {
+    max-width: 46ch;
+    margin: var(--space-4) 0 0;
+    color: #f1edf7;
+    font-size: var(--size-6);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+}
+
+.hero-band .hero-actions .button {
+    min-height: 48px;
+    padding: 0 var(--space-8);
+    font-size: var(--size-5);
+}
+
+.hero-band .button-ghost {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.hero-band .button-ghost:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* The first figure, who is online, is the large one. */
+.stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: var(--space-6);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-lg);
+    background: rgba(12, 10, 16, 0.58);
+    backdrop-filter: blur(14px);
+}
+
+.stat-strip-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.stat-strip-item.is-online {
+    grid-column: 1 / -1;
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.stat-strip-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: var(--size-3);
+}
+
+.is-online > .stat-strip-label::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #6fe28a;
+    box-shadow: 0 0 0 4px rgba(111, 226, 138, 0.2);
+}
+
+.stat-strip-value {
+    margin: 0;
+    font-size: var(--size-7);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.is-online > .stat-strip-value {
+    font-size: 3rem;
+    line-height: 1.05;
+}
+
+/* As many cards next to each other as fit, all as tall as the tallest. The ones that wrap share the row they get. */
+.home-grid {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-section);
+    margin-right: calc(-1 * var(--gutter));
+    margin-left: calc(-1 * var(--gutter));
+    padding: var(--gap-section) var(--gutter) 0;
+}
+
+.home-grid > * {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+.home-grid > .home-full {
+    flex-basis: 100%;
+}
+
+@media (min-width: 901px) {
+    /* Two thirds and one third; three narrow ones also fill a row. */
+    .home-grid > * {
+        flex: 1 1 28%;
+    }
+
+    .home-grid > .home-wide {
+        flex: 2 1 56%;
+    }
+}
+
+/* One large, the others beside it. */
+.home-news {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-5);
+}
+
+.home-daily,
+.home-daily:hover {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    background: var(--pattern), linear-gradient(100deg, var(--accent-tint), transparent 70%), var(--panel);
+    color: var(--text);
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.home-daily-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 48px;
+    background: var(--accent);
+    clip-path: var(--hexagon);
+    color: var(--accent-ink);
+    font-size: var(--size-6);
+}
+
+.home-daily-text {
+    display: grid;
+    flex: 1 1 240px;
+}
+
+.home-daily-title {
+    font-size: var(--size-6);
+    font-weight: 700;
+}
+
+.mini-avatar {
+    flex: none;
+    border-radius: var(--radius-sm);
+    background: var(--inset-deep);
+    object-fit: cover;
+}
+
+@media (max-width: 860px) {
+    .hero-band {
+        padding-top: 108px;
+        padding-bottom: 48px;
+    }
+
+    .hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-7);
+    }
 }

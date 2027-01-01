@@ -29,27 +29,10 @@
     letter-spacing: -0.01em;
 }
 
-.profile-ranks {
-    display: flex;
-    gap: var(--space-8);
-    margin-bottom: var(--space-5);
-}
-
 .profile-rank {
     display: flex;
     flex-direction: column;
     gap: 2px;
-}
-
-.profile-rank-label {
-    font-size: var(--size-3);
-    color: var(--muted);
-}
-
-.profile-rank-value {
-    font-size: var(--size-7);
-    color: var(--accent-soft);
-    font-weight: 700;
 }
 
 .profile-facts > div {
@@ -176,13 +159,6 @@
     height: 100%;
 }
 
-/* Medals, pp and time played, the short row under the ranks. */
-.profile-quick {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4) var(--space-8);
-}
-
 .profile-quick-item {
     display: flex;
     flex-direction: column;
@@ -253,11 +229,7 @@
     margin: 0;
     border-radius: 0;
     /* Without a banner the strip shows the pattern of the page header in the colour of the section. */
-    background-color: var(--band, var(--inset));
-    background-image: url("/css/band.svg");
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
+    background: var(--pattern), var(--band, var(--inset));
 }
 
 /* The line under the cover. Its own offset is gone: the avatar alone
@@ -354,12 +326,6 @@
     font-weight: 600;
 }
 
-/* The ranks are the numbers a profile is about. */
-.profile-left .profile-rank-value {
-    font-size: var(--size-8);
-    line-height: 1.2;
-}
-
 /* Where the player drifted through the world ranking, under the positions.
    It is drawn without a frame or a fill of its own: the block already sits
    inside the profile card, and a bordered box would read as a second panel. */
@@ -402,17 +368,6 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-}
-
-.grade-mark {
-    font-size: var(--size-7);
-    font-weight: 700;
-    line-height: 1;
-}
-
-.grade-value {
-    font-size: var(--size-1);
-    color: var(--muted);
 }
 
 .graph-plot {
@@ -468,23 +423,117 @@
     color: var(--muted);
 }
 
-.medals {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-}
-
 .medal {
     position: relative;
     line-height: 0;
 }
 
+.profile-ranks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-9);
+}
+
+.profile-rank-label {
+    color: var(--muted);
+    font-size: var(--size-3);
+}
+
+.profile-rank-value {
+    font-size: var(--size-8);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.profile-rank:first-child .profile-rank-value {
+    color: var(--accent-soft);
+}
+
+.profile-rank-value .unit {
+    margin-left: 2px;
+    color: var(--muted);
+    font-size: var(--size-4);
+    font-weight: 400;
+}
+
+.profile-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-7);
+}
+
+.grade-value {
+    font-size: var(--size-3);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.medals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
 .medal-icon {
     width: 62px;
     height: 62px;
-    border-radius: 50%;
-    transition: transform 0.12s ease;
+    transition: transform 0.18s var(--ease);
+}
+
+/* Most played: the cover, the map, and how often. */
+.played-map {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 52px;
+    margin-bottom: var(--space-1);
+    padding-right: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--raise);
+    color: var(--text);
+    font-weight: 400;
+    overflow: hidden;
+}
+
+.played-map:hover {
+    background: var(--raise-strong);
+    text-decoration: none;
+}
+
+.played-map-cover {
+    align-self: stretch;
+    flex: 0 0 92px;
+    background: var(--inset-deep) center / cover;
+}
+
+.played-map-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.played-map-text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.played-map-text strong .muted {
+    font-weight: 400;
+}
+
+.played-map-count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.played-map-count .fas {
+    font-size: var(--size-1);
 }
 
 .medal:hover .medal-icon {
@@ -541,18 +590,6 @@
 
 .played:last-child {
     border-bottom: none;
-}
-
-.played-title {
-    color: inherit;
-    text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.played-title:hover {
-    color: var(--accent);
 }
 
 .played-count {

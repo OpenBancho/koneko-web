@@ -29,10 +29,10 @@
 
                 <label class="field">
                     <span class="field-label">Day</span>
-                    <select v-model="date" @change="loadDay">
+                    <select-box><select v-model="date" @change="loadDay">
                         <option v-for="day in days" :key="day.date" :value="day.date">{{ dayName(day.date) }} ({{
                             fmtNumber(day.players) }})</option>
-                    </select>
+                    </select></select-box>
                 </label>
             </section>
 

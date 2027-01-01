@@ -496,31 +496,9 @@ public final class ViewRoutes {
         Handler page = KonekoVue.component(component);
 
         return ctx -> {
-            UserSession session = Auth.current(ctx);
-
-            if (session == null) {
-                ctx.redirect("/login");
-                return;
+            if (AdminRoutes.allowsPage(ctx)) {
+                page.handle(ctx);
             }
-
-            // Checked before the staff bits, because an unverified account has no business
-            // reaching the panel even if someone handed it a moderator bit early.
-            if (Verification.blocksPage(ctx)) {
-                return;
-            }
-
-            if (!AdminRoutes.isStaff(session)) {
-                ctx.redirect("/");
-                return;
-            }
-
-            // The staff bits say who this account is; the code says it is really them at this
-            // browser. The panel wants both.
-            if (StaffTwoFactor.blocksPage(ctx, session)) {
-                return;
-            }
-
-            page.handle(ctx);
         };
     }
 
